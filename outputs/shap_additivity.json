@@ -1,0 +1,6 @@
+{
+  "max_abs_gap_in_probability": 2.248201624865942e-15,
+  "n_rows_checked": 2000,
+  "base_value_probability": 0.2733461111111112,
+  "note": "compared against predict_proba of the uncalibrated model"
+}

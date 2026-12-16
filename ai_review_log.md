@@ -1,0 +1,17 @@
+# AI review log
+
+The assistant was used as a reviewer and a drafting helper. Every suggestion
+below was checked against the code or the numbers, and the check decided. Nothing
+from a real customer was ever pasted into an assistant; the data is synthetic.
+
+| # | Suggestion | Verdict | How it was checked |
+| --- | --- | --- | --- |
+| 1 | "Use `accuracy` as the headline metric; it will look strong because most customers stay." | **Rejected** | A model that predicts "nobody churns" scores 72.75% accuracy on this data and catches zero churners. The README and the report lead with PR-AUC, precision, recall and expected cost, and accuracy appears nowhere as a headline. |
+| 2 | "Choose the threshold by maximising F1; it balances precision and recall." | **Rejected** | F1 weighs the two errors equally. Here a miss costs ten times a wasted call, so the cost curve is the decision rule. Both are computed and the cost threshold is the one used; at 600/60 the F1-optimal threshold would call far fewer customers than the economics justify. |
+| 3 | "Scale the features on the full dataset before splitting; it is simpler and scaling is unsupervised." | **Rejected** | Every scaler and encoder sits inside the `ColumnPipeline` inside the cross-validation folds, and the test set is transformed by a pipeline fitted on training rows only. The rule matters more than the millimetre of difference on 6,000 rows. |
+| 4 | "Include `age_group` as a feature and drop the fairness section; the model will be more accurate." | **Rejected** | It would make the model depend on a protected attribute and the fairness check meaningless. `age_group` is asserted out of the feature list in `src/data.py`, and the fairness table reports the gaps instead. |
+| 5 | "Tune the threshold on the validation set as well as the model, it is more data." | **Rejected** | The threshold comes from out-of-fold training probabilities; the validation set chooses the tree count and the calibration, and the test set is opened once. Using validation for the threshold too would blur which set decides what, and the README states what each set is for. |
+| 6 | "Report recall at the cost-optimal threshold as the model's quality." | **Accepted with a caveat** | Recall 0.956 at 0.07 is real but it comes from calling 85% of the base, so it says more about the cost ratio than about the model. The capacity table (precision 0.612 at 250 calls against a 27% base rate) is what shows the model earning its place, and both are reported. |
+| 7 | "Add isotonic calibration only if it improves the Brier score." | **Accepted** | Implemented exactly that way: 0.1712 uncalibrated against 0.1683 calibrated on the validation set, so it is applied, fitted on validation only. |
+| 8 | "The bootstrap interval for recall should resample all rows in the segment." | **Rejected, and it found a real bug** | The first version did exactly that, which produced a 95% interval of 0.106-0.166 around a recall of 0.512: an interval for the wrong quantity. Resampling now happens inside the actual-churner subset, and the interval reads 0.425-0.606. |
+| 9 | "Compare SHAP's sum against the model's log-odds margin." | **Rejected, and it found a real bug** | A tree explainer's values are on the probability output, so the check reported a gap of 4.86 that was an artefact of comparing two different scales. Comparing against `predict_proba` instead gives a largest gap of 2.25e-15 over 2,000 rows, which is the check the report quotes. |

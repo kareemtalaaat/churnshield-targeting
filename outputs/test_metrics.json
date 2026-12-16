@@ -1,0 +1,21 @@
+{
+  "pr_auc": 0.48284234586244007,
+  "roc_auc": 0.7189425896150573,
+  "precision": 0.3081017149615612,
+  "recall": 0.9559633027522936,
+  "tp": 521,
+  "fp": 1170,
+  "fn": 24,
+  "tn": 285,
+  "expected_cost_egp": 84600.0,
+  "cost_per_customer_egp": 42.3,
+  "n_called": 1691,
+  "base_rate": 0.2725,
+  "threshold": 0.07,
+  "selected_model": "random_forest_tuned",
+  "trees_from_early_stopping": 123,
+  "cv_pr_auc_search_lightgbm": 0.49776243050648006,
+  "cv_pr_auc_search_random_forest": 0.515300117418887,
+  "calibration_used": true,
+  "capacity_500_cutoff": 0.36296818941553155
+}

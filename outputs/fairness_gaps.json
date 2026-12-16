@@ -1,0 +1,16 @@
+[
+  {
+    "policy": "cost_optimal",
+    "threshold": 0.07,
+    "demographic_parity_difference": 0.12224569568190402,
+    "disparate_impact_ratio": 0.8673356370724792,
+    "equal_opportunity_difference": 0.04773536895674302
+  },
+  {
+    "policy": "capacity_500",
+    "threshold": 0.36296818941553155,
+    "demographic_parity_difference": 0.060102262637396264,
+    "disparate_impact_ratio": 0.7664207520228463,
+    "equal_opportunity_difference": 0.2219847328244275
+  }
+]

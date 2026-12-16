@@ -1,0 +1,4 @@
+model_a,model_b,mean_pr_auc_a,mean_pr_auc_b,mean_fold_difference,std_fold_difference,min_fold_difference,max_fold_difference,all_folds_favour_a,looks_like_noise
+logistic,random_forest,0.5175,0.50932,0.00818000000000002,0.018498837801332234,-0.007699999999999929,0.03159999999999996,False,True
+logistic,lightgbm,0.5175,0.47752,0.03998,0.02580071704429936,0.013000000000000012,0.06829999999999997,True,False
+random_forest,lightgbm,0.50932,0.47752,0.03179999999999998,0.023225201829047682,0.008899999999999963,0.06939999999999996,True,False
