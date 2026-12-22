@@ -1,10 +1,4 @@
-"""Run the whole ChurnShield project in the documented order.
-
-    python -m src.run_all
-
-Model and threshold are frozen on the training and validation sets before the
-test set is opened, and the test set is scored exactly once.
-"""
+"""Run the whole ChurnShield project in the documented order. python -m src.run_all Model and threshold are frozen on the training and validation sets before the test set is opened, and the test set is scored exactly once."""
 
 from __future__ import annotations
 
@@ -40,10 +34,7 @@ def plot_reliability(curves: dict, path) -> None:
 
 
 def capacity_analysis(val_frame: pd.DataFrame, proba: np.ndarray, threshold: float) -> pd.DataFrame:
-    """What the team can actually do: cost and recall for a fixed number of calls.
-
-    Reported on the validation set, never on the test set.
-    """
+    """What the team can actually do: cost and recall for a fixed number of calls. Reported on the validation set, never on the test set."""
     y = val_frame[TARGET].to_numpy()
     order = np.argsort(-proba)
     rows = []
@@ -116,10 +107,10 @@ def main() -> None:
     tuned.to_csv(OUT / "tuned_candidates.csv", index=False)
     print(tuned.to_string(index=False))
 
-    # selection rule, fixed before the test set is opened: highest cross-validated
-    # PR-AUC on the training set, except that a difference smaller than the
-    # fold-to-fold spread of the paired comparison is treated as a tie, and a tie
-    # goes to the tree model so that the explanations use a tree explainer.
+                                                                                  
+                                                                           
+                                                                                 
+                                                                           
     ranked = tuned.sort_values("cv_pr_auc", ascending=False).reset_index(drop=True)
     top_name, top_score = ranked.iloc[0]["model"], float(ranked.iloc[0]["cv_pr_auc"])
     rf_score = float(tuned.loc[tuned["model"] == "random_forest_tuned", "cv_pr_auc"].iloc[0])
@@ -276,9 +267,9 @@ def main() -> None:
         written.append(f"shap_waterfall_{test.iloc[idx][ID]}.png")
         if len(picked) == 3:
             break
-    # additivity is checked in probability space: for a tree explainer the SHAP
-    # values are on the model's probability output, so the sum plus the base value
-    # must reproduce predict_proba, not a log-odds margin
+                                                                               
+                                                                                  
+                                                         
     proba_raw = pipe.predict_proba(X_test)[:, 1]
     additivity = float(np.max(np.abs(shap_values.sum(axis=1) + base - proba_raw)))
     (OUT / "shap_additivity.json").write_text(

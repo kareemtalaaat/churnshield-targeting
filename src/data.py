@@ -1,9 +1,4 @@
-"""Load the customer table, define the features and make the three-way split.
-
-age_group is never a feature. It travels beside every split so the fairness
-check and the segment analysis can use it, and it is the one column this project
-is careful never to let the model see.
-"""
+"""Load the customer table, define the features and make the three-way split. age_group is never a feature. It travels beside every split so the fairness check and the segment analysis can use it, and it is the one column this project is careful never to let the model see."""
 
 from __future__ import annotations
 

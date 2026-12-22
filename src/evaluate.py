@@ -1,5 +1,4 @@
-"""Threshold by business cost, calibration, one-time test evaluation, fairness,
-segment errors, explanations and the retention call list."""
+"""Threshold by business cost, calibration, one-time test evaluation, fairness, segment errors, explanations and the retention call list."""
 
 from __future__ import annotations
 
@@ -116,8 +115,8 @@ def segment_analysis(df: pd.DataFrame, proba: np.ndarray, threshold: float,
     frame["error"] = (frame["pred"] != frame[TARGET]).astype(int)
     rows = []
     for name, g in frame.groupby(segment, observed=True):
-        # recall is a rate among actual churners, precision a rate among those called,
-        # so each interval is bootstrapped inside its own denominator
+                                                                                      
+                                                                     
         actual = g[g[TARGET] == 1]
         called = g[g["pred"] == 1]
         rec_lo, rec_hi = (

@@ -1,12 +1,4 @@
-"""Seeded synthetic telecom customer table for ChurnShield.
-
-10,000 customers, seed 42. The churn label comes from the documented rule in
-PLAN.md: risk rises with month-to-month contracts, support calls, late payments
-and monthly charges, and falls with tenure and longer contracts. The prepaid
-segment carries a deliberately weaker and noisier signal.
-
-    python -m src.generate_data
-"""
+"""Seeded synthetic telecom customer table for ChurnShield. 10,000 customers, seed 42. The churn label comes from the documented rule in PLAN.md: risk rises with month-to-month contracts, support calls, late payments and monthly charges, and falls with tenure and longer contracts. The prepaid segment carries a deliberately weaker and noisier signal. python -m src.generate_data"""
 
 from __future__ import annotations
 
@@ -27,13 +19,13 @@ def build() -> pd.DataFrame:
     age_group = rng.choice(AGE_GROUPS, size=n, p=[0.30, 0.45, 0.25])
     region = rng.choice(REGIONS, size=n, p=[0.38, 0.22, 0.24, 0.16])
 
-    # plan_type is correlated with age: a proxy for age is therefore possible
+                                                                             
     prepaid_p = np.select(
         [age_group == "18-30", age_group == "31-50"], [0.82, 0.52], default=0.34
     )
     plan_type = np.where(rng.random(n) < prepaid_p, "prepaid", "postpaid")
 
-    # longer contracts are more common among postpaid customers
+                                                               
     p_m2m = np.where(plan_type == "postpaid", 0.34, 0.72)
     p_one_year = np.where(plan_type == "postpaid", 0.31, 0.20)
     u = rng.random(n)
@@ -65,7 +57,7 @@ def build() -> pd.DataFrame:
 
     random_noise = rng.normal(0, 1, n).round(3)
 
-    # the churn rule, in log-odds, centred so the intercept sets the level
+                                                                          
     logit = (
         -2.78
         + 1.55 * (contract == "month-to-month")
@@ -76,7 +68,7 @@ def build() -> pd.DataFrame:
         - 0.028 * (tenure_months - 24.0)
         + 0.25 * random_noise
     )
-    # prepaid customers: the signal is weaker and noisier, so the model has less to learn
+                                                                                         
     prepaid = plan_type == "prepaid"
     logit = np.where(prepaid, -1.98 + 0.45 * (logit + 2.78) + 0.7 * rng.normal(0, 1, n), logit)
 

@@ -11,8 +11,8 @@ FIG = ROOT / "figures"
 
 SEED = 42
 N_CUSTOMERS = 10_000
-COST_FN = 600.0   # EGP lost margin for a churner nobody called
-COST_FP = 60.0    # EGP for a call and offer to a customer who would have stayed
+COST_FN = 600.0                                                
+COST_FP = 60.0                                                                  
 AGE_GROUPS = ["18-30", "31-50", "51+"]
 REGIONS = ["Cairo", "Alexandria", "Delta", "Upper Egypt"]
 PLANS = ["prepaid", "postpaid"]
