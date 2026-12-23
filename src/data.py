@@ -37,6 +37,12 @@ def split(df: pd.DataFrame):
     train, val = train_test_split(
         train_val, test_size=val_share, stratify=train_val[TARGET], random_state=SEED
     )
+    id_sets = [set(part[ID]) for part in (train, val, test)]
+    assert not (id_sets[0] & id_sets[1]), "customer_id overlap between train and validation"
+    assert not (id_sets[0] & id_sets[2]), "customer_id overlap between train and test"
+    assert not (id_sets[1] & id_sets[2]), "customer_id overlap between validation and test"
+    print(f"customer_id overlap check: 0 shared ids across the three splits "
+          f"({len(id_sets[0])} / {len(id_sets[1])} / {len(id_sets[2])})")
     for name, part in (("train", train), ("val", val), ("test", test)):
         print(f"{name:5s} n={len(part):5,} churn rate={part[TARGET].mean():.3%}")
     return train.reset_index(drop=True), val.reset_index(drop=True), test.reset_index(drop=True)

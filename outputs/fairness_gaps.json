@@ -1,16 +1,16 @@
 [
   {
     "policy": "cost_optimal",
-    "threshold": 0.07,
-    "demographic_parity_difference": 0.12224569568190402,
-    "disparate_impact_ratio": 0.8673356370724792,
-    "equal_opportunity_difference": 0.04773536895674302
+    "threshold": 0.09,
+    "demographic_parity_difference": 0.09257524856629007,
+    "disparate_impact_ratio": 0.9034198321945692,
+    "equal_opportunity_difference": 0.017565055762081783
   },
   {
     "policy": "capacity_500",
-    "threshold": 0.36296818941553155,
-    "demographic_parity_difference": 0.060102262637396264,
-    "disparate_impact_ratio": 0.7664207520228463,
-    "equal_opportunity_difference": 0.2219847328244275
+    "threshold": 0.3484668723849149,
+    "demographic_parity_difference": 0.0741229394840166,
+    "disparate_impact_ratio": 0.7520999468367889,
+    "equal_opportunity_difference": 0.1540659851301115
   }
 ]

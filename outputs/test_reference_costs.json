@@ -1,0 +1,27 @@
+{
+  "reference_costs_test": {
+    "call_nobody_egp": 325200.0,
+    "call_everyone_egp": 87480.0,
+    "n_churners": 542,
+    "n_non_churners": 1458
+  },
+  "policy_cost_at_threshold": {
+    "threshold": 0.09,
+    "tp": 534,
+    "fp": 1293,
+    "fn": 8,
+    "tn": 165,
+    "cost_egp": 82380.0,
+    "cost_per_customer": 41.19
+  },
+  "policy_cost_at_0_50": {
+    "threshold": 0.5,
+    "tp": 110,
+    "fp": 61,
+    "fn": 432,
+    "tn": 1397,
+    "cost_egp": 262860.0,
+    "cost_per_customer": 131.43
+  },
+  "note": "every reference and every policy cost below is computed on the test set, the same rows the policy is scored on"
+}

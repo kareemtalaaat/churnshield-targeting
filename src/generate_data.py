@@ -66,7 +66,6 @@ def build() -> pd.DataFrame:
         + 0.42 * late_payments_6m
         + 0.0038 * (monthly_charges - 200.0)
         - 0.028 * (tenure_months - 24.0)
-        + 0.25 * random_noise
     )
                                                                                          
     prepaid = plan_type == "prepaid"

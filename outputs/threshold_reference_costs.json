@@ -1,6 +1,6 @@
 {
-  "call_nobody_egp": 981000.0,
-  "call_everyone_egp": 261900.0,
-  "n_churners": 1635,
-  "n_non_churners": 4365
+  "call_nobody_egp": 975000.0,
+  "call_everyone_egp": 262500.0,
+  "n_churners": 1625,
+  "n_non_churners": 4375
 }

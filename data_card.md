@@ -36,8 +36,11 @@ In log-odds, before the prepaid adjustment:
 + 0.42 x late_payments_6m
 + 0.0038 x (monthly_charges - 200)
 - 0.028 x (tenure_months - 24)
-+ 0.25 x random_noise
 ```
+
+`random_noise` is deliberately **not** in the rule. It is a standard normal draw
+carried as a feature so the project can show what an uninformative column does:
+its permutation importance is 0.0002 with an interval that straddles zero.
 
 For prepaid customers the same rule is compressed towards the average
 (`-1.98 + 0.45 x (logit + 2.78) + 0.7 x noise`), so the signal is weaker and

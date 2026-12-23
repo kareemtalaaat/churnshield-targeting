@@ -5,11 +5,13 @@ retention team use to decide who gets a retention call, when a missed churner
 costs about 600 EGP in lost margin and a call to someone who would have stayed
 costs about 60 EGP?
 
-**Short answer.** A tuned random forest, with isotonic calibration, and a
-threshold of **0.07**. On a test set opened once it reaches **PR-AUC 0.483** and
-**ROC-AUC 0.719**, calls 1,691 of 2,000 customers, catches 521 of 545 churners
-(recall 0.956) at precision 0.308, and costs **84,600 EGP** in expectation against
-981,000 EGP for calling nobody and 261,900 EGP for calling everyone.
+**Short answer.** A tuned random forest, no calibration (the out-of-sample check
+rejected it), and a threshold of **0.09**. On a test set opened once it reaches
+**PR-AUC 0.506** and **ROC-AUC 0.719**, calls 1,827 of 2,000 customers, catches
+534 of 542 churners (recall 0.985) at precision 0.292, and costs **82,380 EGP**
+against **325,200 EGP** for calling nobody and **87,480 EGP** for calling
+everyone, all three measured on the same test rows. At a plain 0.50 threshold the
+same test set costs 262,860 EGP.
 
 ## Data, in one paragraph
 
@@ -92,23 +94,30 @@ Both call lists ship: `retention_call_list.csv` at the cost-optimal threshold an
 ## Calibration
 
 Brier score on the validation set: **0.1712 uncalibrated, 0.1683 after isotonic**.
-The improvement is small but real, isotonic is fitted on validation only, and it
-is applied. The reliability diagram is `figures/reliability_diagram.png`.
+The comparison is out of sample: isotonic is fitted on the first half of the
+validation rows and scored on the second half, where it raised the Brier score
+from 0.1716 to 0.1727. The gain is negative, so **calibration is not applied** and
+the shipped probabilities are the forest's own. The reliability diagram,
+`figures/reliability_diagram.png`, is drawn on that held-out half, so it shows the
+model as it behaves rather than as it was fitted.
 
 ## The test set, once
 
 | Metric | Value |
 | --- | --- |
-| PR-AUC | 0.4828 |
+| PR-AUC | 0.5060 |
 | ROC-AUC | 0.7189 |
-| Precision / recall at 0.07 | 0.308 / 0.956 |
-| Confusion matrix | TP 521, FP 1,170, FN 24, TN 285 |
-| Expected cost | 84,600 EGP (42.30 EGP per customer) |
-| Customers called | 1,691 of 2,000 |
-| Capacity-500 list | 462 customers, precision 0.500, recall 0.424 |
+| Precision / recall at 0.09 | 0.292 / 0.985 |
+| Confusion matrix | TP 534, FP 1,293, FN 8, TN 165 |
+| Expected cost at 0.09 | 82,380 EGP (41.19 EGP per customer) |
+| Expected cost at 0.50 | 262,860 EGP (131.43 EGP per customer) |
+| Reference, call nobody | 325,200 EGP |
+| Reference, call everyone | 87,480 EGP |
+| Customers called | 1,827 of 2,000 |
+| Capacity-500 list | 531 customers, precision 0.493, recall 0.483 |
 
-PR-AUC on the test set (0.483) sits slightly below the cross-validated 0.515,
-which is the ordinary optimism of a cross-validated estimate, not a surprise.
+PR-AUC on the test set (0.506) sits just below the cross-validated 0.512, which is
+the ordinary optimism of a cross-validated estimate, not a surprise.
 
 ## Fairness by age group
 

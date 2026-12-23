@@ -109,18 +109,36 @@ def compare(train, imbalance: bool = False) -> list[dict]:
     return rows
 
 
+LIGHTGBM_SPACE = {
+    "model__n_estimators": [200, 300, 400, 600],
+    "model__num_leaves": [15, 31, 63],
+    "model__learning_rate": [0.02, 0.05, 0.1],
+    "model__min_child_samples": [10, 20, 40],
+    "model__subsample": [0.7, 0.9, 1.0],
+    "model__colsample_bytree": [0.7, 0.9, 1.0],
+}
+
+RANDOM_FOREST_SPACE = {
+    "model__n_estimators": [200, 300],
+    "model__max_depth": [None, 6, 10, 16],
+    "model__min_samples_leaf": [1, 5, 10, 20],
+    "model__max_features": ["sqrt", 0.5, 1.0],
+}
+
+
+def search_spaces() -> dict:
+    """The exact grids the two searches draw from, so the report can print them."""
+    return {"lightgbm": LIGHTGBM_SPACE, "random_forest": RANDOM_FOREST_SPACE,
+            "lightgbm_n_iter": 15, "random_forest_n_iter": 6,
+            "scoring": "average_precision",
+            "cv": f"StratifiedKFold({N_FOLDS}, shuffle=True, seed {SEED})"}
+
+
 def tune_lightgbm(train) -> tuple[dict, float]:
     """Randomized search on the training set only."""
     X, y = train.drop(columns=["churn", "customer_id", "age_group"]), train["churn"]
     pipe = candidates()["lightgbm"]
-    space = {
-        "model__n_estimators": [200, 300, 400, 600],
-        "model__num_leaves": [15, 31, 63],
-        "model__learning_rate": [0.02, 0.05, 0.1],
-        "model__min_child_samples": [10, 20, 40],
-        "model__subsample": [0.7, 0.9, 1.0],
-        "model__colsample_bytree": [0.7, 0.9, 1.0],
-    }
+    space = LIGHTGBM_SPACE
     search = RandomizedSearchCV(
         pipe, space, n_iter=15, scoring="average_precision", cv=make_cv(),
         random_state=SEED, n_jobs=1, refit=False,
@@ -191,12 +209,7 @@ def tune_random_forest(train, n_iter: int = 6):
     """Randomized search for the random forest on the training set only."""
     X, y = train.drop(columns=["churn", "customer_id", "age_group"]), train["churn"]
     pipe = candidates()["random_forest"]
-    space = {
-        "model__n_estimators": [200, 300],
-        "model__max_depth": [None, 6, 10, 16],
-        "model__min_samples_leaf": [1, 5, 10, 20],
-        "model__max_features": ["sqrt", 0.5, 1.0],
-    }
+    space = RANDOM_FOREST_SPACE
     search = RandomizedSearchCV(
         pipe, space, n_iter=n_iter, scoring="average_precision", cv=make_cv(),
         random_state=SEED, n_jobs=-1, refit=True,

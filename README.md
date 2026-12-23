@@ -87,21 +87,33 @@ Three design choices are deliberate and documented there:
 
 | Candidate | PR-AUC | ROC-AUC |
 | --- | --- | --- |
-| Prior baseline | 0.2725 ± 0.0000 | 0.5000 ± 0.0000 |
-| Logistic regression | 0.5175 ± 0.0195 | 0.7251 ± 0.0161 |
-| Random forest | 0.5093 ± 0.0179 | 0.7202 ± 0.0103 |
-| LightGBM | 0.4775 ± 0.0206 | 0.6970 ± 0.0162 |
-| Random forest, tuned and calibrated (**selected**) | 0.5153 (CV) | 0.7189 (test) |
+| Prior baseline | 0.2708 ± 0.0000 | 0.5000 ± 0.0000 |
+| Logistic regression | 0.5086 ± 0.0275 | 0.7208 ± 0.0125 |
+| Random forest | 0.5038 ± 0.0221 | 0.7162 ± 0.0161 |
+| LightGBM | 0.4695 ± 0.0265 | 0.6889 ± 0.0137 |
+| Random forest, tuned (**selected**) | 0.5120 (CV) | 0.7189 (test) |
 
-Logistic minus forest is +0.0082 ± 0.0185 across the five folds and changes sign,
-so the top two are tied; the forest takes the tie. Logistic minus LightGBM is
-+0.0400 ± 0.0258 and positive on every fold, so that gap is real. Class weights
-changed nothing material (0.5099 / 0.5091 / 0.4812) because they move the
-probabilities, not the ranking.
+Logistic minus forest is +0.0048 ± 0.0083 across the five folds and changes sign
+(it runs from -0.0094 to +0.0125), so the top two are tied; the forest takes the
+tie. Logistic minus LightGBM is +0.0391 ± 0.0114 and positive on every fold, so
+that gap is real. Class weights changed nothing material (0.5036 / 0.5026 /
+0.4667) because they move the probabilities, not the ranking. The two randomized
+searches are documented in `outputs/tuning_search_space.json`: LightGBM drew 15
+of 972 combinations over n_estimators 200-600, num_leaves 15-63, learning rate
+0.02-0.1, min_child_samples 10-40 and subsample / colsample 0.7-1.0; the forest
+drew 8 of 96 over n_estimators 200-300, max_depth None/6/10/16,
+min_samples_leaf 1-20 and max_features sqrt/0.5/1.0, both scored by average
+precision on five stratified folds of the training set.
 
-**Test set, once:** PR-AUC 0.4828, ROC-AUC 0.7189, precision 0.308, recall 0.956,
-confusion matrix TP 521 / FP 1,170 / FN 24 / TN 285, expected cost **84,600 EGP**
-against 981,000 EGP for calling nobody and 261,900 EGP for calling everyone.
+**Test set, once:** PR-AUC 0.5060, ROC-AUC 0.7189, precision 0.292, recall 0.985,
+confusion matrix TP 534 / FP 1,293 / FN 8 / TN 165, expected cost **82,380 EGP**
+(41.19 EGP per customer). The comparison is like for like: on the same 2,000 test
+rows, calling nobody costs **325,200 EGP** (542 churners x 600) and calling
+everyone costs **87,480 EGP** (1,458 non-churners x 60), so the policy saves
+242,820 EGP against the first and 5,100 EGP against the second. At a plain 0.50
+threshold the same test set costs **262,860 EGP** (131.43 per customer), which is
+why the threshold matters more than the model. Every one of those numbers is
+computed on the test set, in `outputs/test_reference_costs.json`.
 
 ---
 
@@ -109,9 +121,9 @@ against 981,000 EGP for calling nobody and 261,900 EGP for calling everyone.
 
 | Cost per missed churner | Threshold | Share called | Recall | Expected cost |
 | --- | --- | --- | --- | --- |
-| 300 EGP | 0.17 | 71.9% | 0.900 | 219,720 EGP |
-| **600 EGP** | **0.07** | **93.3%** | **0.994** | **243,660 EGP** |
-| 1,200 EGP | 0.07 | 93.3% | 0.994 | 249,060 EGP |
+| 300 EGP | 0.18 | 69.5% | 0.884 | 220,860 EGP |
+| **600 EGP** | **0.09** | **91.2%** | **0.985** | **246,720 EGP** |
+| 1,200 EGP | 0.07 | 94.2% | 0.994 | 254,340 EGP |
 
 A customer is worth calling once their churn probability passes
 60 / (60 + 600) = 9.1%, and most customers clear that. **The cost-optimal policy
@@ -121,13 +133,19 @@ measured on the validation set:
 
 | Calls | Precision | Recall | Expected cost |
 | --- | --- | --- | --- |
-| 250 | 0.612 | 0.281 | 241,020 EGP |
-| 500 | 0.516 | 0.473 | 186,720 EGP |
-| 1,000 | 0.394 | 0.723 | 126,960 EGP |
+| 250 | 0.580 | 0.268 | 243,900 EGP |
+| 500 | 0.488 | 0.451 | 193,560 EGP |
+| 1,000 | 0.399 | 0.738 | 121,260 EGP |
 
-Both lists ship: `outputs/retention_call_list.csv` at 0.07 and
-`outputs/retention_call_list_capacity_500.csv` at the top 500 (cutoff 0.363; on
-the test set that list is 462 customers at precision 0.500 and recall 0.424).
+Both lists ship: `outputs/retention_call_list.csv` at 0.09, which is 1,827 of
+2,000 test customers at precision 0.292 and recall 0.985, and
+`outputs/retention_call_list_capacity_500.csv` at the top-500 cutoff (0.348; on
+the test set that list is 531 customers at precision 0.493 and recall 0.483).
+
+Calibration is decided out of sample, not in it: isotonic regression is fitted on
+the first half of the validation rows and scored on the second half. It made the
+Brier score worse there (0.1727 against 0.1716, a loss of 0.0011), so the shipped
+probabilities are the forest's own and no calibration is applied.
 
 ---
 
@@ -137,22 +155,29 @@ the test set that list is 462 customers at precision 0.500 and recall 0.424).
 
 | Feature | Importance |
 | --- | --- |
-| contract | 0.0971 |
-| plan_type | 0.0381 |
-| late_payments_6m | 0.0362 |
-| support_calls_90d | 0.0213 |
-| monthly_charges | 0.0189 |
-| tenure_months | 0.0157 |
-| **random_noise** | **0.0057** |
-| data_usage_gb | 0.0037 |
-| region | 0.0021 |
+| contract | 0.0981 ± 0.0104 |
+| plan_type | 0.0355 ± 0.0065 |
+| support_calls_90d | 0.0311 ± 0.0055 |
+| late_payments_6m | 0.0235 ± 0.0057 |
+| monthly_charges | 0.0229 ± 0.0033 |
+| tenure_months | 0.0203 ± 0.0054 |
+| data_usage_gb | 0.0085 ± 0.0057 |
+| region | 0.0067 ± 0.0031 |
+| **random_noise** | **0.0002 ± 0.0018** |
 
-`random_noise` sits near the bottom, which is what a column that cannot matter
-should do. SHAP values from a tree explainer give the bar plot, the beeswarm and
-**three waterfall plots for three customers** in `figures/`, one from each age
-group. Additivity is checked: the SHAP sum plus the base value reproduces
-`predict_proba` to **2.25e-15** across all 2,000 test rows
-(`outputs/shap_additivity.json`).
+The figure is `figures/permutation_importance.png`. `random_noise` sits at the
+bottom with an interval that straddles zero, which is what a column with no
+signal should do: it is a standard normal draw and it is not part of the churn
+rule, so it cannot matter.
+
+SHAP is reported in **log-odds**, the boosted model's raw margin, not in
+probability: `figures/shap_bar.png`, `figures/shap_beeswarm.png` and three
+waterfall plots in `figures/`, one for the highest-risk customer in each age
+group. Additivity is checked against the raw margin: the SHAP sum plus the base
+value reproduces it to **1.55e-15** across all 2,000 test rows
+(`outputs/shap_units.json`). The forest, which is the model that scores, has no
+additive margin, so its feature effects are the permutation table above; the
+log-odds attributions come from the boosted candidate, and the file says so.
 
 ---
 
@@ -160,38 +185,50 @@ group. Additivity is checked: the SHAP sum plus the base value reproduces
 
 | Policy | Group | n | Base rate | Selection rate | TPR | FPR |
 | --- | --- | --- | --- | --- | --- | --- |
-| cost-optimal 0.07 | 18-30 | 573 | 0.262 | 0.921 | 0.987 | 0.898 |
-| cost-optimal 0.07 | 31-50 | 914 | 0.289 | 0.824 | 0.947 | 0.774 |
-| cost-optimal 0.07 | 51+ | 513 | 0.255 | 0.799 | 0.939 | 0.751 |
-| capacity-500 0.363 | 18-30 | 573 | 0.262 | 0.197 | 0.320 | 0.154 |
-| capacity-500 0.363 | 31-50 | 914 | 0.289 | 0.237 | 0.424 | 0.162 |
-| capacity-500 0.363 | 51+ | 513 | 0.255 | 0.257 | 0.542 | 0.160 |
+| cost-optimal 0.09 | 18-30 | 627 | 0.255 | 0.959 | 0.975 | 0.953 |
+| cost-optimal 0.09 | 31-50 | 903 | 0.298 | 0.907 | 0.993 | 0.871 |
+| cost-optimal 0.09 | 51+ | 470 | 0.240 | 0.866 | 0.982 | 0.829 |
+| capacity-500 0.348 | 18-30 | 627 | 0.255 | 0.225 | 0.381 | 0.171 |
+| capacity-500 0.348 | 31-50 | 903 | 0.298 | 0.299 | 0.535 | 0.199 |
+| capacity-500 0.348 | 51+ | 470 | 0.240 | 0.255 | 0.504 | 0.176 |
 
 | Gap | Cost-optimal | Capacity-500 |
 | --- | --- | --- |
-| Demographic parity difference | 0.122 | 0.060 |
-| Disparate impact ratio | 0.867 | 0.766 |
-| Equal opportunity difference | 0.048 | 0.222 |
+| Demographic parity difference | 0.093 | 0.074 |
+| Disparate impact ratio | 0.903 | 0.752 |
+| Equal opportunity difference | 0.018 | 0.154 |
 
 At the cost-optimal threshold the gaps look small only because the policy calls
 almost everyone. At the capacity limit, where the model actually chooses, the
-oldest group's churners are caught at 54.2% against 32.0% for the youngest. The
-18-30 group is 82% prepaid and prepaid carries the weaker signal, so this is
-consistent with the model doing worse where the data is noisier. It is a real
-fairness finding for the manager, and `age_group` is not a feature.
+oldest group's churners are caught at 50.4% and the middle group's at 53.5%,
+against 38.1% for the youngest, and the selection rate for 18-30 is 0.225 against
+0.299 for 31-50. The 18-30 group is mostly prepaid and the prepaid segment is
+where the model is weakest (section 9 gives the numbers), so this is consistent
+with the model doing worse where the signal is thinner. It is a real fairness
+finding for the manager, and `age_group` is not a feature.
 
 ---
 
 ## 9. Segment errors
 
 `outputs/segment_errors.csv` reports n, churn rate, error rate, recall and
-precision with bootstrap 95% intervals for region, contract and tenure band, on
-the validation set at the capacity cutoff. The finding that matters is in
-`error_analysis_notes.md`: **recall is 0.608 on month-to-month contracts, 0.055
-on one-year and 0 on two-year**, and the month-to-month interval (0.562-0.654)
-does not overlap the one-year interval (0.011-0.110). A two-year customer who is
-about to leave will almost never appear on the call list. That is the policy
-working as designed at these costs, and the manager should know it.
+precision with bootstrap 95% intervals for region, contract, tenure band and plan
+type, on the validation set at the capacity cutoff. Segments under 100 rows are
+flagged rather than interpreted.
+
+**Contract.** Recall is **0.569 on month-to-month** (95% interval 0.522-0.620),
+**0.064 on one-year** (0.021-0.117) and **0.000 on two-year**. The month-to-month
+interval does not overlap the one-year interval. A two-year customer who is about
+to leave will almost never appear on the call list.
+
+**Plan type, the weaker-signal segment.** Prepaid is built to be harder than
+postpaid, and it is: at the same capacity cutoff the model catches **0.278 of
+prepaid churners against 0.696 of postpaid**, with precision 0.393 against 0.565
+and an error rate of 0.327 against 0.212. Prepaid is 1,115 of the 2,000 validation
+rows and 202 of the 280 churners missed at the capacity policy, so the misses are
+concentrated exactly where the signal is thinnest.
+`error_analysis_notes.md` lists the highest-risk missed customers with their
+numbers.
 
 ---
 

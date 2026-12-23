@@ -33,12 +33,26 @@ def plot_reliability(curves: dict, path) -> None:
     plt.close(fig)
 
 
+def plot_permutation(table: pd.DataFrame, path) -> None:
+    """Horizontal bars of permutation importance on the test set, with error bars."""
+    ordered = table.iloc[::-1]
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    ax.barh(ordered["feature"], ordered["importance_mean"], xerr=ordered["importance_std"],
+            color="#2f6fb0")
+    ax.set_xlabel("drop in PR-AUC when the column is shuffled")
+    ax.set_title("Permutation importance on the test set")
+    ax.grid(axis="x", alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+
+
 def capacity_analysis(val_frame: pd.DataFrame, proba: np.ndarray, threshold: float) -> pd.DataFrame:
     """What the team can actually do: cost and recall for a fixed number of calls. Reported on the validation set, never on the test set."""
     y = val_frame[TARGET].to_numpy()
     order = np.argsort(-proba)
     rows = []
-    for capacity in (250, 500, 1000, 2000, len(y)):
+    for capacity in (250, 500, 1000, 2000):
         idx = order[:capacity]
         tp = int(y[idx].sum())
         fp = int(capacity - tp)
@@ -106,6 +120,8 @@ def main() -> None:
     ).sort_values("cv_pr_auc", ascending=False)
     tuned.to_csv(OUT / "tuned_candidates.csv", index=False)
     print(tuned.to_string(index=False))
+    (OUT / "tuning_search_space.json").write_text(json.dumps(models.search_spaces(), indent=2) + "\n")
+    print("tuning search spaces written to outputs/tuning_search_space.json")
 
                                                                                   
                                                                            
@@ -159,14 +175,17 @@ def main() -> None:
     val_proba = pipe.predict_proba(X_val)[:, 1]
     capacity_500 = float(np.sort(val_proba)[-500])
     calib = evaluate.calibration_decision(val_proba, val[TARGET].to_numpy())
-    curves = {"uncalibrated": evaluate.reliability(val_proba, val[TARGET].to_numpy())}
+    curves = {"uncalibrated": evaluate.reliability(calib["check_proba"], calib["check_y"])}
     if calib["use_calibration"]:
-        curves["isotonic"] = evaluate.reliability(
-            calib["isotonic"].predict(val_proba), val[TARGET].to_numpy()
+        curves["isotonic, out of sample"] = evaluate.reliability(
+            calib["isotonic_check"].predict(calib["check_proba"]), calib["check_y"]
         )
     plot_reliability(curves, FIG / "reliability_diagram.png")
-    print(f"Brier uncalibrated {calib['brier_uncalibrated']:.4f} | isotonic "
-          f"{calib['brier_isotonic']:.4f} | use calibration: {calib['use_calibration']}")
+    print(f"Brier on the held-out half of validation: uncalibrated "
+          f"{calib['brier_uncalibrated']:.4f} | isotonic {calib['brier_isotonic']:.4f} | "
+          f"gain {calib['brier_gain_out_of_sample']:.4f} | use calibration: "
+          f"{calib['use_calibration']} (isotonic fitted on {calib['fit_rows']} rows, "
+          f"scored on the other {calib['check_rows']})")
 
     print("\n=== capacity view on the validation set ===")
     capacity = capacity_analysis(val, val_proba, threshold)
@@ -184,6 +203,7 @@ def main() -> None:
             evaluate.segment_analysis(val_frame, val_proba, capacity_500, "region"),
             evaluate.segment_analysis(val_frame, val_proba, capacity_500, "contract"),
             evaluate.segment_analysis(val_frame, val_proba, capacity_500, "tenure_band"),
+            evaluate.segment_analysis(val_frame, val_proba, capacity_500, "plan_type"),
         ],
         ignore_index=True,
     )
@@ -199,9 +219,32 @@ def main() -> None:
     policies = {"cost_optimal": threshold, "capacity_500": capacity_500}
     (OUT / "policies.json").write_text(json.dumps(policies, indent=2) + "\n")
 
-    metrics = evaluate.test_metrics(test[TARGET].to_numpy(), test_proba, threshold)
+    y_test = test[TARGET].to_numpy()
+    metrics = evaluate.test_metrics(y_test, test_proba, threshold)
+    refs_test = evaluate.reference_costs(y_test)
+    cost_at_best = evaluate.expected_cost(y_test, test_proba, threshold)
+    cost_at_half = evaluate.expected_cost(y_test, test_proba, 0.5)
+    (OUT / "test_reference_costs.json").write_text(
+        json.dumps(
+            {"reference_costs_test": refs_test, "policy_cost_at_threshold": cost_at_best,
+             "policy_cost_at_0_50": cost_at_half,
+             "note": "every reference and every policy cost below is computed on the test set, "
+                     "the same rows the policy is scored on"},
+            indent=2) + "\n")
+    print(f"\nreference costs on the test set: {refs_test}")
+    print(f"policy cost at threshold {threshold:.2f}: {cost_at_best['cost_egp']:.0f} EGP "
+          f"({cost_at_best['cost_per_customer']:.2f} per customer)")
+    print(f"policy cost at threshold 0.50: {cost_at_half['cost_egp']:.0f} EGP "
+          f"({cost_at_half['cost_per_customer']:.2f} per customer)")
+    print(f"saving against call-nobody: "
+          f"{refs_test['call_nobody_egp'] - cost_at_best['cost_egp']:.0f} EGP | against "
+          f"call-everyone: {refs_test['call_everyone_egp'] - cost_at_best['cost_egp']:.0f} EGP")
     metrics.update(
         {"threshold": threshold, "selected_model": selected,
+         "reference_cost_call_nobody_egp": refs_test["call_nobody_egp"],
+         "reference_cost_call_everyone_egp": refs_test["call_everyone_egp"],
+         "cost_at_threshold_0_50_egp": cost_at_half["cost_egp"],
+         "cost_at_threshold_0_50_per_customer": cost_at_half["cost_per_customer"],
          "trees_from_early_stopping": best_iter,
          "cv_pr_auc_search_lightgbm": lgb_cv, "cv_pr_auc_search_random_forest": rf_cv,
          "calibration_used": calib["use_calibration"],
@@ -225,25 +268,26 @@ def main() -> None:
     print(json.dumps(gap_rows, indent=2))
 
     print("\n=== explanations ===")
-    perm = evaluate.permutation_table(pipe, X_test, test[TARGET].to_numpy())
+    perm = evaluate.permutation_table(pipe, X_test, y_test)
     perm.to_csv(OUT / "permutation_importance.csv", index=False)
     print(perm.round(4).to_string(index=False))
+    plot_permutation(perm, FIG / "permutation_importance.png")
 
-    prep = pipe.named_steps["prep"]
-    feature_names = list(prep.get_feature_names_out())
-    X_trans = prep.transform(X_test)
-    explainer = shap.TreeExplainer(pipe.named_steps["model"])
-    shap_values = explainer.shap_values(X_trans)
-    if isinstance(shap_values, list):
-        shap_values = shap_values[1]
-    if shap_values.ndim == 3:
-        shap_values = shap_values[:, :, 1]
-    base = explainer.expected_value
-    if isinstance(base, (list, np.ndarray)):
-        base = float(np.ravel(base)[-1])
+    print("\n=== SHAP contributions in log-odds, from the boosted model ===")
+    prep_lgb = lgb_pipe.named_steps["prep"]
+    feature_names = list(prep_lgb.get_feature_names_out())
+    X_lgb = prep_lgb.transform(X_test)
+    if hasattr(X_lgb, "toarray"):
+        X_lgb = X_lgb.toarray()
+    X_lgb = np.asarray(X_lgb, dtype=float)
+    booster = lgb_pipe.named_steps["model"].booster_
+    contrib = np.asarray(booster.predict(X_lgb, pred_contrib=True))
+    shap_values = contrib[:, :-1]
+    base = float(contrib[0, -1])
+    raw_margin = np.asarray(booster.predict(X_lgb, raw_score=True))
     expl_all = shap.Explanation(
-        values=shap_values, base_values=np.full(len(X_trans), base),
-        data=X_trans, feature_names=feature_names,
+        values=shap_values, base_values=np.full(len(X_lgb), base),
+        data=X_lgb, feature_names=feature_names,
     )
     shap.plots.bar(expl_all, show=False)
     plt.savefig(FIG / "shap_bar.png", dpi=150, bbox_inches="tight")
@@ -267,19 +311,21 @@ def main() -> None:
         written.append(f"shap_waterfall_{test.iloc[idx][ID]}.png")
         if len(picked) == 3:
             break
-                                                                               
-                                                                                  
-                                                         
-    proba_raw = pipe.predict_proba(X_test)[:, 1]
-    additivity = float(np.max(np.abs(shap_values.sum(axis=1) + base - proba_raw)))
-    (OUT / "shap_additivity.json").write_text(
-        json.dumps({"max_abs_gap_in_probability": additivity,
-                    "n_rows_checked": int(len(proba_raw)),
-                    "base_value_probability": float(base),
-                    "note": "compared against predict_proba of the uncalibrated model"}, indent=2) + "\n")
+    additivity = float(np.max(np.abs(shap_values.sum(axis=1) + base - raw_margin)))
+    (OUT / "shap_units.json").write_text(
+        json.dumps(
+            {"units": "log-odds, the boosted model's raw margin",
+             "explained_model": "lightgbm_tuned",
+             "scored_model": selected,
+             "max_abs_gap_in_log_odds": additivity,
+             "n_rows_checked": int(len(raw_margin)),
+             "base_value_log_odds": base,
+             "note": "the forest has no additive margin, so the effects of the scored model "
+                     "are reported as permutation importance on the test set instead"},
+            indent=2) + "\n")
     print(f"waterfall plots written: {written}")
-    print(f"SHAP additivity: largest gap between the SHAP sum plus base and "
-          f"predict_proba is {additivity:.2e} over {len(proba_raw)} test rows")
+    print(f"SHAP additivity: the largest gap between the SHAP sum plus the base value and the "
+          f"raw margin is {additivity:.2e} log-odds over {len(raw_margin)} test rows")
 
     print("\n=== the retention call lists ===")
     for name, cut in policies.items():

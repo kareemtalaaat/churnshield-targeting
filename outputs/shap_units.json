@@ -1,0 +1,9 @@
+{
+  "units": "log-odds, the boosted model's raw margin",
+  "explained_model": "lightgbm_tuned",
+  "scored_model": "random_forest_tuned",
+  "max_abs_gap_in_log_odds": 1.5543122344752192e-15,
+  "n_rows_checked": 2000,
+  "base_value_log_odds": -1.0772586894712033,
+  "note": "the forest has no additive margin, so the effects of the scored model are reported as permutation importance on the test set instead"
+}

@@ -10,8 +10,8 @@ The full table is `outputs/segment_errors.csv`.
 
 | Segment | n | Churn rate | Recall (95% CI) | Precision (95% CI) |
 | --- | --- | --- | --- | --- |
-| contract: month-to-month | 1,122 | 0.371 | 0.608 (0.562-0.654) | 0.516 (0.471-0.559) |
-| contract: one-year | 460 | 0.198 | 0.055 (0.011-0.110) | 0.500 (0.200-0.800) |
+| contract: month-to-month | 1,076 | 0.388 | 0.569 (0.522-0.620) | 0.487 (0.444-0.534) |
+| contract: one-year | 504 | 0.187 | 0.064 (0.021-0.117) | 0.545 (0.273-0.818) |
 | contract: two-year | 418 | 0.091 | 0.000 (0.000-0.000) | — (nothing called) |
 | tenure: 1-12 months | 698 | 0.394 | 0.549 (0.491-0.607) | 0.547 (0.489-0.609) |
 | tenure: 13-24 months | 610 | 0.267 | 0.509 (0.429-0.589) | 0.485 (0.409-0.556) |
@@ -25,10 +25,10 @@ The full table is `outputs/segment_errors.csv`.
 ## The finding that matters
 
 **The model is close to blind on customers who are not on a month-to-month
-contract.** Recall is 0.055 on one-year contracts and exactly 0 on two-year
-contracts, against 0.608 on month-to-month. The intervals do not overlap: the
-month-to-month recall interval starts at 0.562, the one-year interval ends at
-0.110. With 418 two-year customers and 38 churners among them, a recall of zero
+contract.** Recall is 0.064 on one-year contracts and exactly 0 on two-year
+contracts, against 0.569 on month-to-month. The intervals do not overlap: the
+month-to-month recall interval starts at 0.522, the one-year interval ends at
+0.117. With 420 two-year customers and 29 churners among them, a recall of zero
 is not a small-sample accident in the same way, but it does mean the interval is
 degenerate and the finding is "none of the 38 were called", not "the rate is
 exactly zero".
@@ -63,3 +63,44 @@ for prepaid customers specifically.
   group sizes, and the intervals overlap.
 - The segment analysis is on 2,000 validation customers. It is a screen, not a
   verdict, and it is why every number carries an interval.
+
+## The weaker-signal segment, with numbers
+
+The generator builds prepaid customers to carry a thinner and noisier signal than
+postpaid. At the capacity-500 cutoff on the validation set the model behaves
+exactly as that predicts:
+
+| Segment | n | Churn rate | Recall | Precision | Error rate |
+| --- | --- | --- | --- | --- | --- |
+| prepaid | 1,115 | 0.284 | 0.278 | 0.393 | 0.327 |
+| postpaid | 885 | 0.253 | 0.696 | 0.565 | 0.212 |
+
+Prepaid recall is 0.278 against 0.696 for postpaid, so the model misses about
+seven in ten prepaid churners at the same cut-off that catches seven in ten
+postpaid ones. Prepaid is 56% of the validation rows and 202 of the 280 churners
+the capacity policy misses on the test set (postpaid accounts for the other 78),
+so the misses are concentrated where the signal is thinnest rather than spread
+evenly.
+
+## The highest-risk churners the capacity policy misses
+
+`outputs/false_negatives.csv` holds all 280 of them, sorted by the model's own
+probability, with a median probability of 0.248. The ten nearest the cutoff:
+
+| customer | age group | plan | contract | tenure | monthly charge | support calls | late payments | churn probability |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C07281 | 31-50 | prepaid | month-to-month | 2 | 83.21 | 2 | 0 | 0.348 |
+| C06318 | 31-50 | prepaid | month-to-month | 29 | 89.58 | 2 | 3 | 0.348 |
+| C05703 | 18-30 | prepaid | month-to-month | 7 | 94.49 | 0 | 3 | 0.347 |
+| C04232 | 18-30 | prepaid | month-to-month | 9 | 110.34 | 0 | 2 | 0.346 |
+| C08661 | 18-30 | postpaid | month-to-month | 18 | 258.73 | 0 | 0 | 0.345 |
+| C02774 | 18-30 | prepaid | month-to-month | 6 | 83.46 | 2 | 2 | 0.343 |
+| C02372 | 31-50 | prepaid | month-to-month | 10 | 60.84 | 2 | 2 | 0.342 |
+| C00525 | 18-30 | prepaid | month-to-month | 18 | 102.78 | 3 | 1 | 0.341 |
+| C05780 | 18-30 | postpaid | month-to-month | 33 | 219.65 | 2 | 0 | 0.341 |
+| C01709 | 51+ | prepaid | month-to-month | 11 | 78.12 | 0 | 3 | 0.340 |
+
+The pattern is consistent: month-to-month prepaid customers with short tenure and
+low monthly charges, sitting just under a cutoff chosen to fit 500 calls, not to
+catch every churner. Their probabilities are around 0.34, not 0.05, so the ranking
+is not blind to them; the capacity limit is what excludes them.
