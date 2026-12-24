@@ -8,11 +8,37 @@ about **600 EGP** in lost margin; a call and an offer to someone who would have
 stayed costs about **60 EGP**. Both figures are planning assumptions from
 Finance, and the sensitivity of the answer to them is reported.
 
-**What it found, in three lines.**
+**What it found.**
 
-1. A tuned random forest, calibrated, reaches **PR-AUC 0.483** and **ROC-AUC 0.719** on a test set opened once, against a 27.25% churn base rate.
-2. At 600/60 the cost-optimal threshold is **0.07**, which calls 1,691 of 2,000 customers: at a 10:1 cost ratio and a 27% base rate, almost everyone is worth a call. The model's real value is **ranking inside a capacity limit**: the top 250 customers are 61% churners against a 27% base rate.
-3. The model is close to blind on customers who are **not on month-to-month contracts** (recall 0.055 on one-year, 0 on two-year against 0.608 on month-to-month), and the two call policies produce different fairness pictures by age group. Both are reported rather than averaged away.
+<!-- numbers:headline:begin -->
+On the 2,000 test customers the base rate is 27.1% (542 churners). The cost-optimal threshold is **0.09**, which calls 1,827 customers (91.3%), catches 534 of the 542 churners (recall 98.5%) at precision 29.2%, and costs **82,380 EGP** (41.19 EGP per customer). The same test rows cost 325,200 EGP to call nobody and 87,480 EGP to call everyone, and 262,860 EGP at a plain 0.50 threshold. All five figures are measured on the test set, the same rows the policy is scored on.
+<!-- numbers:headline:end -->
+
+The model's real value is ranking inside a capacity limit rather than the headline
+threshold: at a 10:1 cost ratio almost every customer clears the call cutoff, so the
+useful question is who to call first when the team can only work part of the list.
+
+The model is close to blind on customers who are **not on month-to-month contracts**,
+and the two call policies produce different fairness pictures by age group. Both are
+reported rather than averaged away; the segment table is `outputs/segment_errors.csv`
+and the fairness gaps are below.
+
+---
+
+## 0. How the numbers in these documents are produced
+
+Every figure in the headline, the cost-sensitivity table, the capacity table, the
+model comparison and both fairness tables is generated from `outputs/` by
+`src/report_numbers.py`, between `<!-- numbers:NAME:begin -->` markers. Nothing in
+those blocks is typed by hand:
+
+```
+python -m src.report_numbers          # rewrite the blocks from outputs/
+python -m src.report_numbers --check  # exit 1 if any block is stale
+```
+
+Run the second command before handing in; it fails if a document and the evidence
+have drifted apart, which is what the round-3 feedback was about.
 
 ---
 
@@ -119,11 +145,15 @@ computed on the test set, in `outputs/test_reference_costs.json`.
 
 ## 6. The threshold, and what the costs imply
 
-| Cost per missed churner | Threshold | Share called | Recall | Expected cost |
-| --- | --- | --- | --- | --- |
-| 300 EGP | 0.18 | 69.5% | 0.884 | 220,860 EGP |
-| **600 EGP** | **0.09** | **91.2%** | **0.985** | **246,720 EGP** |
-| 1,200 EGP | 0.07 | 94.2% | 0.994 | 254,340 EGP |
+<!-- numbers:sensitivity:begin -->
+| Cost per missed churner | Cost per call | Best threshold | Share called | Recall | Expected cost (out-of-fold training) |
+| --- | --- | --- | --- | --- | --- |
+| 300 EGP | 60 EGP | 0.18 | 69.5% | 88.4% | 220,860 EGP |
+| 600 EGP | 60 EGP | 0.09 | 91.2% | 98.5% | 246,720 EGP |
+| 1,200 EGP | 60 EGP | 0.07 | 94.2% | 99.4% | 254,340 EGP |
+
+These are out-of-fold training costs, which is where the threshold is chosen. They are not comparable with the test-set policy cost above, which is why the two tables are kept apart.
+<!-- numbers:sensitivity:end -->
 
 A customer is worth calling once their churn probability passes
 60 / (60 + 600) = 9.1%, and most customers clear that. **The cost-optimal policy
@@ -131,11 +161,15 @@ is to call nearly everyone**, which is the arithmetic of the assumptions rather
 than a modelling result. What the model adds is ranking inside a capacity limit,
 measured on the validation set:
 
-| Calls | Precision | Recall | Expected cost |
-| --- | --- | --- | --- |
-| 250 | 0.580 | 0.268 | 243,900 EGP |
-| 500 | 0.488 | 0.451 | 193,560 EGP |
-| 1,000 | 0.399 | 0.738 | 121,260 EGP |
+<!-- numbers:capacity2:begin -->
+| Calls | Share of customers | Precision | Recall | Expected cost (test) | Cost per customer | Probability cutoff |
+| --- | --- | --- | --- | --- | --- | --- |
+| 250 | 12.5% | 58.0% | 26.8% | 243,900 EGP | 122 EGP | 0.4206 |
+| 500 | 25.0% | 48.8% | 45.1% | 193,560 EGP | 97 EGP | 0.3485 |
+| 1000 | 50.0% | 39.9% | 73.8% | 121,260 EGP | 61 EGP | 0.2503 |
+| 2000 | 100.0% | 27.1% | 100.0% | 87,540 EGP | 44 EGP | 0.0189 |
+| 1798 | 89.9% | 29.5% | 98.2% | 82,020 EGP | 41 EGP | 0.0900 |
+<!-- numbers:capacity2:end -->
 
 Both lists ship: `outputs/retention_call_list.csv` at 0.09, which is 1,827 of
 2,000 test customers at precision 0.292 and recall 0.985, and

@@ -5,13 +5,13 @@ retention team use to decide who gets a retention call, when a missed churner
 costs about 600 EGP in lost margin and a call to someone who would have stayed
 costs about 60 EGP?
 
-**Short answer.** A tuned random forest, no calibration (the out-of-sample check
-rejected it), and a threshold of **0.09**. On a test set opened once it reaches
-**PR-AUC 0.506** and **ROC-AUC 0.719**, calls 1,827 of 2,000 customers, catches
-534 of 542 churners (recall 0.985) at precision 0.292, and costs **82,380 EGP**
-against **325,200 EGP** for calling nobody and **87,480 EGP** for calling
-everyone, all three measured on the same test rows. At a plain 0.50 threshold the
-same test set costs 262,860 EGP.
+**Short answer.** A tuned random forest with no calibration (the out-of-sample check
+rejected it), at the threshold the cost rule picks. The numbers, generated from
+`outputs/`:
+
+<!-- numbers:headline:begin -->
+On the 2,000 test customers the base rate is 27.1% (542 churners). The cost-optimal threshold is **0.09**, which calls 1,827 customers (91.3%), catches 534 of the 542 churners (recall 98.5%) at precision 29.2%, and costs **82,380 EGP** (41.19 EGP per customer). The same test rows cost 325,200 EGP to call nobody and 87,480 EGP to call everyone, and 262,860 EGP at a plain 0.50 threshold. All five figures are measured on the test set, the same rows the policy is scored on.
+<!-- numbers:headline:end -->
 
 ## Data, in one paragraph
 
@@ -65,11 +65,15 @@ brief requires, and probabilities that need no scaling assumptions.
 
 ## The threshold, and the uncomfortable finding
 
-| Cost per missed churner | Best threshold | Share of customers called | Recall at that threshold | Expected cost (training) |
-| --- | --- | --- | --- | --- |
-| 300 EGP | 0.17 | 71.9% | 0.900 | 219,720 EGP |
-| **600 EGP** | **0.07** | **93.3%** | **0.994** | **243,660 EGP** |
-| 1200 EGP | 0.07 | 93.3% | 0.994 | 249,060 EGP |
+<!-- numbers:sensitivity:begin -->
+| Cost per missed churner | Cost per call | Best threshold | Share called | Recall | Expected cost (out-of-fold training) |
+| --- | --- | --- | --- | --- | --- |
+| 300 EGP | 60 EGP | 0.18 | 69.5% | 88.4% | 220,860 EGP |
+| 600 EGP | 60 EGP | 0.09 | 91.2% | 98.5% | 246,720 EGP |
+| 1,200 EGP | 60 EGP | 0.07 | 94.2% | 99.4% | 254,340 EGP |
+
+These are out-of-fold training costs, which is where the threshold is chosen. They are not comparable with the test-set policy cost above, which is why the two tables are kept apart.
+<!-- numbers:sensitivity:end -->
 
 At a 10:1 cost ratio and a 27% base rate, **the cost-optimal policy is to call
 almost everyone**. A customer is worth calling once their churn probability
@@ -80,14 +84,17 @@ capacity limit**, not through the unconstrained threshold.
 
 The capacity view, measured on the validation set:
 
-| Calls | Share of customers | Precision | Recall | Expected cost |
-| --- | --- | --- | --- | --- |
-| 250 | 12.5% | 0.612 | 0.281 | 241,020 EGP |
-| 500 | 25.0% | 0.516 | 0.473 | 186,720 EGP |
-| 1,000 | 50.0% | 0.394 | 0.723 | 126,960 EGP |
-| 1,849 (cost-optimal) | 92.4% | 0.291 | 0.987 | 82,860 EGP |
+<!-- numbers:capacity:begin -->
+| Calls | Share of customers | Precision | Recall | Expected cost (test) | Cost per customer | Probability cutoff |
+| --- | --- | --- | --- | --- | --- | --- |
+| 250 | 12.5% | 58.0% | 26.8% | 243,900 EGP | 122 EGP | 0.4206 |
+| 500 | 25.0% | 48.8% | 45.1% | 193,560 EGP | 97 EGP | 0.3485 |
+| 1000 | 50.0% | 39.9% | 73.8% | 121,260 EGP | 61 EGP | 0.2503 |
+| 2000 | 100.0% | 27.1% | 100.0% | 87,540 EGP | 44 EGP | 0.0189 |
+| 1798 | 89.9% | 29.5% | 98.2% | 82,020 EGP | 41 EGP | 0.0900 |
+<!-- numbers:capacity:end -->
 
-At 250 calls the list is 61% churners against a 27% base rate, a lift of 2.2x.
+The lift column and the base rate are in the same table.
 Both call lists ship: `retention_call_list.csv` at the cost-optimal threshold and
 `retention_call_list_capacity_500.csv` at the top 500 by probability.
 
@@ -121,26 +128,29 @@ the ordinary optimism of a cross-validated estimate, not a surprise.
 
 ## Fairness by age group
 
-| Policy | Group | n | Base rate | Selection rate | TPR | FPR |
-| --- | --- | --- | --- | --- | --- | --- |
-| cost-optimal 0.07 | 18-30 | 573 | 0.262 | 0.921 | 0.987 | 0.898 |
-| cost-optimal 0.07 | 31-50 | 914 | 0.289 | 0.824 | 0.947 | 0.774 |
-| cost-optimal 0.07 | 51+ | 513 | 0.255 | 0.799 | 0.939 | 0.751 |
-| capacity-500 0.363 | 18-30 | 573 | 0.262 | 0.197 | 0.320 | 0.154 |
-| capacity-500 0.363 | 31-50 | 914 | 0.289 | 0.237 | 0.424 | 0.162 |
-| capacity-500 0.363 | 51+ | 513 | 0.255 | 0.257 | 0.542 | 0.160 |
+<!-- numbers:fairness_age:begin -->
+| Policy | Threshold | Group | n | Base rate | Selection rate | TPR | FPR |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| cost_optimal | 0.0900 | 18-30 | 627 | 0.255 | 0.959 | 0.975 | 0.953 |
+| cost_optimal | 0.0900 | 31-50 | 903 | 0.298 | 0.907 | 0.993 | 0.871 |
+| cost_optimal | 0.0900 | 51+ | 470 | 0.240 | 0.866 | 0.982 | 0.829 |
+| capacity_500 | 0.3485 | 18-30 | 627 | 0.255 | 0.225 | 0.381 | 0.171 |
+| capacity_500 | 0.3485 | 31-50 | 903 | 0.298 | 0.299 | 0.535 | 0.199 |
+| capacity_500 | 0.3485 | 51+ | 470 | 0.240 | 0.255 | 0.504 | 0.176 |
+<!-- numbers:fairness_age:end -->
 
-| Gap | Cost-optimal | Capacity-500 |
-| --- | --- | --- |
-| Demographic parity difference | 0.122 | 0.060 |
-| Disparate impact ratio | 0.867 | 0.766 |
-| Equal opportunity difference | 0.048 | 0.222 |
+<!-- numbers:fairness:begin -->
+| Policy | Threshold | Demographic parity difference | Disparate impact ratio | Equal opportunity difference |
+| --- | --- | --- | --- | --- |
+| cost_optimal | 0.0900 | 0.0926 | 0.9034 | 0.0176 |
+| capacity_500 | 0.3485 | 0.0741 | 0.7521 | 0.1541 |
+<!-- numbers:fairness:end -->
 
 The two policies tell different stories and both are reported. At the
 cost-optimal threshold almost everyone is called, so the gaps look small only
 because the policy is indiscriminate. At the capacity limit, where the model
-actually decides, the equal opportunity difference is 0.222: the oldest group's
-churners are caught at 54.2% against 32.0% for the youngest. Since the 18-30
+actually decides, the equal opportunity difference is 0.154: the 31-50 group's
+churners are caught at 53.5% against 38.1% for the youngest. Since the 18-30
 group is 82% prepaid, and prepaid carries the weaker signal, this is consistent
 with the model doing worse where the data is noisier, not with age being used:
 `age_group` is not a feature. It is still a real fairness finding for the

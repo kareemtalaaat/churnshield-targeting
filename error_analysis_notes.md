@@ -1,5 +1,12 @@
 # Error analysis notes
 
+The headline figures in this document are generated from `outputs/` so they cannot drift:
+
+<!-- numbers:headline:begin -->
+On the 2,000 test customers the base rate is 27.1% (542 churners). The cost-optimal threshold is **0.09**, which calls 1,827 customers (91.3%), catches 534 of the 542 churners (recall 98.5%) at precision 29.2%, and costs **82,380 EGP** (41.19 EGP per customer). The same test rows cost 325,200 EGP to call nobody and 87,480 EGP to call everyone, and 262,860 EGP at a plain 0.50 threshold. All five figures are measured on the test set, the same rows the policy is scored on.
+<!-- numbers:headline:end -->
+
+
 Exploratory. Segment results come from the **validation** set at the
 capacity-500 cutoff (0.363), the policy the team would actually run. Every rate
 carries a bootstrap 95% interval (2,000 resamples, seed 42), computed inside its
