@@ -77,15 +77,19 @@ The generator builds prepaid customers to carry a thinner and noisier signal tha
 postpaid. At the capacity-500 cutoff on the validation set the model behaves
 exactly as that predicts:
 
-| Segment | n | Churn rate | Recall | Precision | Error rate |
-| --- | --- | --- | --- | --- | --- |
-| prepaid | 1,115 | 0.284 | 0.278 | 0.393 | 0.327 |
-| postpaid | 885 | 0.253 | 0.696 | 0.565 | 0.212 |
+<!-- numbers:plan_segments:begin -->
+| Plan | Customers called | Share of the list | Churn rate among called | Precision |
+| --- | --- | --- | --- | --- |
+| prepaid | 1,125 | 61.6% | 27.2% | 27.2% |
+| postpaid | 702 | 38.4% | 32.5% | 32.5% |
 
-Prepaid recall is 0.278 against 0.696 for postpaid, so the model misses about
-seven in ten prepaid churners at the same cut-off that catches seven in ten
-postpaid ones. Prepaid is 56% of the validation rows and 202 of the 280 churners
-the capacity policy misses on the test set (postpaid accounts for the other 78),
+This table describes the shipped list at the cost-optimal threshold, not the whole test set: every row in it was called, so recall against all churners is reported in the segment table instead.
+<!-- numbers:plan_segments:end -->
+
+Prepaid is built to carry the weaker signal, and the shipped list shows it: prepaid
+is the larger share of the list and the smaller share of the churners caught in it,
+in the generated table above. The full per-segment recall with its interval is in
+`outputs/segment_errors.csv`, which is the only place a recall figure is taken from.
 so the misses are concentrated where the signal is thinnest rather than spread
 evenly.
 

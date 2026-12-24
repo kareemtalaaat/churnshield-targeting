@@ -56,18 +56,23 @@ noisier there.
 Resulting churn rate: **27.25%**, inside the 15-30% the brief requires. The
 generator asserts this and fails loudly if a change pushes it out of range.
 
-| Segment | Churn rate |
-| --- | --- |
-| 18-30 | 27.0% |
-| 31-50 | 28.9% |
-| 51+ | 24.6% |
-| prepaid | 27.3% |
-| postpaid | 27.1% |
+<!-- numbers:data_check:begin -->
+| Segment | Customers | Churn rate |
+| --- | --- | --- |
+| 18-30 | 3,043 | 26.9% |
+| 31-50 | 4,515 | 28.7% |
+| 51+ | 2,442 | 24.2% |
+| postpaid | 4,291 | 27.0% |
+| prepaid | 5,709 | 27.2% |
+| month-to-month | 5,566 | 37.3% |
+| one-year | 2,431 | 18.6% |
+| two-year | 2,003 | 8.9% |
+<!-- numbers:data_check:end -->
 
 ## The three deliberate design choices
 
-1. **A proxy for age exists.** `age_group` has different churn base rates (24.6%
-   to 28.9%) and is correlated with `plan_type` (82% of 18-30 customers are
+1. **A proxy for age exists.** `age_group` has different churn base rates (see the
+   generated table above) and is correlated with `plan_type` (82% of 18-30 customers are
    prepaid against 34% of 51+) and with `data_usage_gb`. A model that never sees
    age can still pick up a proxy for it, which is exactly what the fairness check
    is for.

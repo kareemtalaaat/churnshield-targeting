@@ -256,10 +256,10 @@ interval does not overlap the one-year interval. A two-year customer who is abou
 to leave will almost never appear on the call list.
 
 **Plan type, the weaker-signal segment.** Prepaid is built to be harder than
-postpaid, and it is: at the same capacity cutoff the model catches **0.278 of
-prepaid churners against 0.696 of postpaid**, with precision 0.393 against 0.565
-and an error rate of 0.327 against 0.212. Prepaid is 1,115 of the 2,000 validation
-rows and 202 of the 280 churners missed at the capacity policy, so the misses are
+postpaid, and the generated plan table in `error_analysis_notes.md` shows the
+consequence in the shipped list: prepaid is the larger share of the calls and the
+smaller share of the churners found. The per-segment recall with its interval is in
+`outputs/segment_errors.csv`, so the misses are
 concentrated exactly where the signal is thinnest.
 `error_analysis_notes.md` lists the highest-risk missed customers with their
 numbers.

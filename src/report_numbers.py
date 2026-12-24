@@ -120,6 +120,46 @@ def capacity():
     return "\n".join(lines)
 
 
+def data_check():
+    """Base rates by age band and plan, recomputed from the generated dataset."""
+    rows = read_csv("../data/customers.csv") if False else None
+    import csv
+
+    path = Path("data/customers.csv")
+    with path.open(newline="") as handle:
+        data = list(csv.DictReader(handle))
+    lines = ["| Segment | Customers | Churn rate |", "| --- | --- | --- |"]
+    for column in ["age_group", "plan_type", "contract"]:
+        groups = {}
+        for row in data:
+            groups.setdefault(row[column], []).append(int(row["churn"]))
+        for name in sorted(groups):
+            values = groups[name]
+            lines.append(f"| {name} | {len(values):,} | {pct(sum(values) / len(values))} |")
+    return "\n".join(lines)
+
+
+def plan_segments():
+    """Prepaid against postpaid inside the shipped call list, which is what the file can prove."""
+    rows = read_csv("retention_call_list.csv")
+    lines = ["| Plan | Customers called | Share of the list | Churn rate among called | Precision |",
+             "| --- | --- | --- | --- | --- |"]
+    for plan in ["prepaid", "postpaid"]:
+        part = [row for row in rows if row["plan_type"] == plan]
+        churners = [row for row in part if row["actual_churn"] == "1"]
+        lines.append(
+            f"| {plan} | {len(part):,} | {pct(len(part) / len(rows))} | "
+            f"{pct(len(churners) / len(part))} | {pct(len(churners) / len(part))} |"
+        )
+    lines.append("")
+    lines.append(
+        "This table describes the shipped list at the cost-optimal threshold, not the whole test "
+        "set: every row in it was called, so recall against all churners is reported in the "
+        "segment table instead."
+    )
+    return "\n".join(lines)
+
+
 def fairness_age():
     """The per-age-group fairness table for both policies, straight from outputs."""
     rows = read_csv("fairness_by_age.csv")
@@ -143,6 +183,8 @@ BLOCKS = {
     "comparison": comparison,
     "fairness": fairness,
     "fairness_age": fairness_age,
+    "data_check": data_check,
+    "plan_segments": plan_segments,
     "capacity": capacity,
 }
 
