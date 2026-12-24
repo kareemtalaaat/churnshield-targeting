@@ -63,7 +63,7 @@ have drifted apart, which is what the round-3 feedback was about.
 
 ## 2. Install and run
 
-Python 3.10 or later.
+Python 3.10 or later; built and run on Linux (Ubuntu 24.04) with Python 3.11 on CPU.
 
 ```bash
 python -m venv .venv
@@ -130,6 +130,10 @@ of 972 combinations over n_estimators 200-600, num_leaves 15-63, learning rate
 drew 8 of 96 over n_estimators 200-300, max_depth None/6/10/16,
 min_samples_leaf 1-20 and max_features sqrt/0.5/1.0, both scored by average
 precision on five stratified folds of the training set.
+
+<!-- numbers:margin:begin -->
+**Margin over the baseline.** The prior baseline scores PR-AUC 0.2708 on the cross-validated folds; the shipped model scores 0.5060 on the test set, a margin of **+0.2352 PR-AUC**. In money, the policy costs 82,380 EGP against 87,480 EGP for calling everyone and 325,200 EGP for calling nobody, so it saves **5,100 EGP** against the cheaper of the two naive policies, on the same test rows.
+<!-- numbers:margin:end -->
 
 **Test set, once:** PR-AUC 0.5060, ROC-AUC 0.7189, precision 0.292, recall 0.985,
 confusion matrix TP 534 / FP 1,293 / FN 8 / TN 165, expected cost **82,380 EGP**

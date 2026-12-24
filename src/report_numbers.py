@@ -160,6 +160,25 @@ def plan_segments():
     return "\n".join(lines)
 
 
+def margin():
+    """The margin over the baseline, stated explicitly, from outputs/."""
+    metrics = read_json("test_metrics.json")
+    refs = read_json("test_reference_costs.json")
+    test = refs["reference_costs_test"]
+    rows = read_csv("model_comparison.csv")
+    baseline = [row for row in rows if row["model"] == "baseline_prior"][0]
+    lift = metrics["pr_auc"] - float(baseline["pr_auc_mean"])
+    saving = test["call_everyone_egp"] - metrics["expected_cost_egp"]
+    return (
+        f"**Margin over the baseline.** The prior baseline scores PR-AUC "
+        f"{float(baseline['pr_auc_mean']):.4f} on the cross-validated folds; the shipped model scores "
+        f"{metrics['pr_auc']:.4f} on the test set, a margin of **{lift:+.4f} PR-AUC**. In money, the policy "
+        f"costs {money(metrics['expected_cost_egp'])} EGP against {money(test['call_everyone_egp'])} EGP for "
+        f"calling everyone and {money(test['call_nobody_egp'])} EGP for calling nobody, so it saves "
+        f"**{money(saving)} EGP** against the cheaper of the two naive policies, on the same test rows."
+    )
+
+
 def fairness_age():
     """The per-age-group fairness table for both policies, straight from outputs."""
     rows = read_csv("fairness_by_age.csv")
@@ -183,6 +202,7 @@ BLOCKS = {
     "comparison": comparison,
     "fairness": fairness,
     "fairness_age": fairness_age,
+    "margin": margin,
     "data_check": data_check,
     "plan_segments": plan_segments,
     "capacity": capacity,

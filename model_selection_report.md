@@ -98,6 +98,10 @@ The lift column and the base rate are in the same table.
 Both call lists ship: `retention_call_list.csv` at the cost-optimal threshold and
 `retention_call_list_capacity_500.csv` at the top 500 by probability.
 
+<!-- numbers:margin:begin -->
+**Margin over the baseline.** The prior baseline scores PR-AUC 0.2708 on the cross-validated folds; the shipped model scores 0.5060 on the test set, a margin of **+0.2352 PR-AUC**. In money, the policy costs 82,380 EGP against 87,480 EGP for calling everyone and 325,200 EGP for calling nobody, so it saves **5,100 EGP** against the cheaper of the two naive policies, on the same test rows.
+<!-- numbers:margin:end -->
+
 ## Calibration
 
 Brier score on the validation set: **0.1712 uncalibrated, 0.1683 after isotonic**.
