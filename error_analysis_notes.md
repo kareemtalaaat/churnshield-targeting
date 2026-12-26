@@ -20,7 +20,7 @@ The segment table uses validation predictions at the validation capacity cutoff.
 | plan_type: prepaid | 1115 | 0.284 | 0.327 | 0.278 (0.230–0.328) | 0.393 (0.326–0.455) |
 | plan_type: postpaid | 885 | 0.253 | 0.212 | 0.696 (0.634–0.754) | 0.565 (0.507–0.623) |
 
-Groups marked with an asterisk have a small sample. A zero recall with a degenerate bootstrap interval means no observed churners were called in that sample. It does not prove the population recall is zero.
+No segment in this table has fewer than 100 rows, so the small-sample flag is not set anywhere; the smallest is tenure_band 49-72 with n=242. A zero recall with a degenerate bootstrap interval means no observed churners were called in that sample. It does not prove the population recall is zero.
 
 The lowest contract recall was 0.000 for two-year (n=420); the highest was 0.569 for month-to-month (n=1076). Review how the cutoff affects these groups before changing the policy.
 

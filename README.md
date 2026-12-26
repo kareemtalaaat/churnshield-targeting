@@ -12,7 +12,7 @@ The capacity policy uses a cutoff chosen on validation data. Its test list can c
 
 ## Run locally
 
-Run these commands from the repository root.
+Run these commands from the repository root, in this order. The first trains the models and writes the evidence, the second explains the frozen model, and the third rebuilds the reports from the evidence.
 
 On macOS or Linux
 
@@ -21,6 +21,8 @@ python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m src.run_all
+python -m src.explain
+python -m src.report_numbers
 python -m src.report_numbers --check
 ~~~
 
@@ -30,16 +32,18 @@ On Windows PowerShell
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe -m src.run_all
+.venv\Scripts\python.exe -m src.explain
+.venv\Scripts\python.exe -m src.report_numbers
 .venv\Scripts\python.exe -m src.report_numbers --check
 ~~~
 
-The pipeline generates the data if it is missing, trains the models, writes evidence and figures, and refreshes the reports. A GitHub Actions workflow also runs the checks on Linux.
+The pipeline generates the data if it is missing, trains the models, writes evidence and figures, and the last step refreshes the reports. A GitHub Actions workflow runs the same commands on Linux.
 
-The recorded run used Python 3.11.9 on Windows. The seed was 42. Model timings and small numerical differences can vary by platform.
+The full run took 1.9 minutes on one core, inside the brief's 15-minute budget. The committed evidence was produced with Python 3.10.12 on Linux; an earlier run on Windows with Python 3.11.9 gave the same metrics to four decimals, and only the fit times differ. The seed is 42.
 
 ## Data and method
 
-The generated table has 10,000 customers and a churn rate of 27.1%. The training, validation and test splits contain 6,000, 2,000 and 2,000 rows. The age group is excluded from model features and retained for fairness checks.
+The generated table has 10,000 customers and a churn rate of 27.1%. The training, validation and test splits contain 6,000, 2,000 and 2,000 rows, with churn rates of 27.08%, 27.05% and 27.10%. 0 customer ids are shared between the splits. The age group is excluded from model features and retained for fairness checks. The split check is saved in `outputs/split_check.txt`.
 
 Candidates use the same 5 stratified training folds. Preprocessing is fitted inside each fold. Thresholds use out-of-fold training probabilities, calibration is checked on a held-out part of validation, and the test set is scored after selection.
 
@@ -47,14 +51,18 @@ Candidates use the same 5 stratified training folds. Preprocessing is fitted ins
 
 | Model | Weighting | CV PR-AUC mean ± SD | CV ROC-AUC mean ± SD | Fit time (s) |
 | --- | --- | --- | --- | --- |
-| baseline_prior | plain | 0.2708 ± 0.0000 | 0.5000 ± 0.0000 | 0.02 |
-| logistic | plain | 0.5086 ± 0.0275 | 0.7208 ± 0.0125 | 0.03 |
-| random_forest | plain | 0.5038 ± 0.0221 | 0.7162 ± 0.0161 | 0.95 |
-| lightgbm | plain | 0.4695 ± 0.0265 | 0.6889 ± 0.0137 | 0.26 |
-| baseline_prior | class_weight | 0.2708 ± 0.0000 | 0.5000 ± 0.0000 | 0.02 |
-| logistic | class_weight | 0.5036 ± 0.0275 | 0.7208 ± 0.0120 | 0.03 |
-| random_forest | class_weight | 0.5026 ± 0.0239 | 0.7163 ± 0.0165 | 0.91 |
-| lightgbm | class_weight | 0.4667 ± 0.0256 | 0.6848 ± 0.0138 | 0.26 |
+| baseline_prior | plain | 0.2708 ± 0.0000 | 0.5000 ± 0.0000 | 0.01 |
+| logistic | plain | 0.5086 ± 0.0275 | 0.7208 ± 0.0125 | 0.01 |
+| random_forest | plain | 0.5038 ± 0.0221 | 0.7162 ± 0.0161 | 0.96 |
+| lightgbm | plain | 0.4695 ± 0.0265 | 0.6889 ± 0.0137 | 0.55 |
+| baseline_prior | class_weight | 0.2708 ± 0.0000 | 0.5000 ± 0.0000 | 0.01 |
+| logistic | class_weight | 0.5036 ± 0.0275 | 0.7208 ± 0.0120 | 0.01 |
+| random_forest | class_weight | 0.5026 ± 0.0239 | 0.7163 ± 0.0165 | 1.00 |
+| lightgbm | class_weight | 0.4667 ± 0.0256 | 0.6848 ± 0.0138 | 0.54 |
+
+## Retention call list
+
+`retention_call_list.csv` holds the 1,827 test customers scored at or above the chosen threshold of 0.09, sorted by churn probability, with the plan, contract and tenure the manager needs to prepare the call.
 
 ## Files
 
@@ -62,12 +70,14 @@ Candidates use the same 5 stratified training folds. Preprocessing is fitted ins
 | --- | --- |
 | `PLAN.md` | Original project plan |
 | `data_card.md` | Synthetic data and generation rule |
-| `model_selection_report.md` | Comparison, cost, calibration and fairness |
+| `model_selection_report.md` | Question, comparison, cost, calibration, fairness, segments and limitations |
 | `error_analysis_notes.md` | Exploratory segment results and missed customers |
+| `retention_call_list.csv` | Test customers at or above the chosen threshold, sorted by probability |
 | `ai_review_log.md` | Review of assistant suggestions |
-| `src/run_all.py` | End-to-end pipeline |
+| `src/run_all.py` | End-to-end pipeline: data, comparison, tuning, cost, test, fairness |
+| `src/explain.py` | Permutation importance and SHAP for the frozen model |
 | `src/report_numbers.py` | Generates and checks the reports |
-| `outputs/` | Evidence used by the reports |
+| `outputs/` | Evidence used by the reports, including `split_check.txt` |
 | `figures/` | Calibration and explanation plots |
 
 The reports are generated from `outputs/`. Edit the generator to change their wording. The check compares each complete document with its generated version and exits with an error if any differs.

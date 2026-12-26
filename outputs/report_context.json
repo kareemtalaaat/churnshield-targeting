@@ -35,16 +35,31 @@
     "prepaid_scale": 0.45,
     "prepaid_noise": 0.7
   },
-  "python": "3.11.9",
-  "platform": "Windows",
+  "split_check": {
+    "rows": {
+      "train": 6000,
+      "validation": 2000,
+      "test": 2000
+    },
+    "churn_rates": {
+      "train": 0.2708333333333333,
+      "validation": 0.2705,
+      "test": 0.271
+    },
+    "shared_customer_ids": 0
+  },
+  "python": "3.10.12",
+  "platform": "Linux",
   "calibration": {
     "brier_uncalibrated": 0.17160792025606394,
     "brier_isotonic": 0.17272270212025495,
+    "brier_base_rate": 0.198973,
     "use_calibration": false,
     "fit_rows": 1000,
     "check_rows": 1000
   },
   "selection": {
+    "runtime_seconds": 115.2,
     "selected": "random_forest_tuned",
     "top_model": "random_forest_tuned",
     "top_cv_pr_auc": 0.5120419775973527,

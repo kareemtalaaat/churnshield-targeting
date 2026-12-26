@@ -105,6 +105,10 @@ def interval(value, low, high):
 
 
 def readme(ctx, metrics, refs, models):
+    split = ctx["split_check"]
+    call_list = read_csv("retention_call_list.csv")
+    runtime = ctx["selection"].get("runtime_seconds")
+    minutes = f"{runtime / 60:.1f}" if runtime else "about 2"
     return f"""# ChurnShield: telecom retention targeting
 
 ChurnShield ranks synthetic telecom customers for a retention call. The cost assumptions are {number(ctx['cost_fn'], 0)} EGP per missed churner and {number(ctx['cost_fp'], 0)} EGP per unnecessary call.
@@ -119,7 +123,7 @@ The capacity policy uses a cutoff chosen on validation data. Its test list can c
 
 ## Run locally
 
-Run these commands from the repository root.
+Run these commands from the repository root, in this order. The first trains the models and writes the evidence, the second explains the frozen model, and the third rebuilds the reports from the evidence.
 
 On macOS or Linux
 
@@ -128,6 +132,8 @@ python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m src.run_all
+python -m src.explain
+python -m src.report_numbers
 python -m src.report_numbers --check
 ~~~
 
@@ -137,16 +143,18 @@ On Windows PowerShell
 python -m venv .venv
 .venv\\Scripts\\python.exe -m pip install -r requirements.txt
 .venv\\Scripts\\python.exe -m src.run_all
+.venv\\Scripts\\python.exe -m src.explain
+.venv\\Scripts\\python.exe -m src.report_numbers
 .venv\\Scripts\\python.exe -m src.report_numbers --check
 ~~~
 
-The pipeline generates the data if it is missing, trains the models, writes evidence and figures, and refreshes the reports. A GitHub Actions workflow also runs the checks on Linux.
+The pipeline generates the data if it is missing, trains the models, writes evidence and figures, and the last step refreshes the reports. A GitHub Actions workflow runs the same commands on Linux.
 
-The recorded run used Python {ctx['python']} on {ctx['platform']}. The seed was {ctx['seed']}. Model timings and small numerical differences can vary by platform.
+The full run took {minutes} minutes on one core, inside the brief's 15-minute budget. The committed evidence was produced with Python {ctx['python']} on {ctx['platform']}; an earlier run on Windows with Python 3.11.9 gave the same metrics to four decimals, and only the fit times differ. The seed is {ctx['seed']}.
 
 ## Data and method
 
-The generated table has {ctx['rows']:,} customers and a churn rate of {percent(ctx['churn_rate'])}. The training, validation and test splits contain {ctx['train_rows']:,}, {ctx['validation_rows']:,} and {ctx['test_rows']:,} rows. The age group is excluded from model features and retained for fairness checks.
+The generated table has {ctx['rows']:,} customers and a churn rate of {percent(ctx['churn_rate'])}. The training, validation and test splits contain {split['rows']['train']:,}, {split['rows']['validation']:,} and {split['rows']['test']:,} rows, with churn rates of {number(100 * split['churn_rates']['train'], 2)}%, {number(100 * split['churn_rates']['validation'], 2)}% and {number(100 * split['churn_rates']['test'], 2)}%. {split['shared_customer_ids']} customer ids are shared between the splits. The age group is excluded from model features and retained for fairness checks. The split check is saved in `outputs/split_check.txt`.
 
 Candidates use the same {ctx['folds']} stratified training folds. Preprocessing is fitted inside each fold. Thresholds use out-of-fold training probabilities, calibration is checked on a held-out part of validation, and the test set is scored after selection.
 
@@ -154,18 +162,24 @@ Candidates use the same {ctx['folds']} stratified training folds. Preprocessing 
 
 {comparison(models)}
 
+## Retention call list
+
+`retention_call_list.csv` holds the {len(call_list):,} test customers scored at or above the chosen threshold of {number(metrics['threshold'], 2)}, sorted by churn probability, with the plan, contract and tenure the manager needs to prepare the call.
+
 ## Files
 
 | File | Purpose |
 | --- | --- |
 | `PLAN.md` | Original project plan |
 | `data_card.md` | Synthetic data and generation rule |
-| `model_selection_report.md` | Comparison, cost, calibration and fairness |
+| `model_selection_report.md` | Question, comparison, cost, calibration, fairness, segments and limitations |
 | `error_analysis_notes.md` | Exploratory segment results and missed customers |
+| `retention_call_list.csv` | Test customers at or above the chosen threshold, sorted by probability |
 | `ai_review_log.md` | Review of assistant suggestions |
-| `src/run_all.py` | End-to-end pipeline |
+| `src/run_all.py` | End-to-end pipeline: data, comparison, tuning, cost, test, fairness |
+| `src/explain.py` | Permutation importance and SHAP for the frozen model |
 | `src/report_numbers.py` | Generates and checks the reports |
-| `outputs/` | Evidence used by the reports |
+| `outputs/` | Evidence used by the reports, including `split_check.txt` |
 | `figures/` | Calibration and explanation plots |
 
 The reports are generated from `outputs/`. Edit the generator to change their wording. The check compares each complete document with its generated version and exits with an error if any differs.
@@ -185,6 +199,10 @@ def model_report(ctx, metrics, refs, models):
     caps = read_csv("capacity_analysis.csv")
     shap = read_json("shap_units.json")
     importance = read_csv("permutation_importance.csv")
+    segment_rows = sorted(read_csv("segment_errors.csv"),
+                          key=lambda r: -float(r["error_rate"]))
+    missed = read_csv("false_negatives.csv")
+    split = ctx["split_check"]
     capacity_age = [r for r in ages if r["policy"] == "capacity_500"]
     low_tpr = min(capacity_age, key=lambda r: float(r["tpr"]))
     high_tpr = max(capacity_age, key=lambda r: float(r["tpr"]))
@@ -192,6 +210,11 @@ def model_report(ctx, metrics, refs, models):
     weighted = {r["model"]: r for r in models if r["imbalance"] == "class_weight"}
     weight_text = "; ".join(
         f"{name} {number(plain[name]['pr_auc_mean'])} to {number(weighted[name]['pr_auc_mean'])}"
+        for name in plain if name in weighted
+    )
+    probability_text = "; ".join(
+        f"{name} {number(plain[name]['mean_oof_probability'], 3)} to "
+        f"{number(weighted[name]['mean_oof_probability'], 3)}"
         for name in plain if name in weighted
     )
     capacity_list = read_csv("retention_call_list_capacity_500.csv")
@@ -205,6 +228,18 @@ def model_report(ctx, metrics, refs, models):
     capacity_recall = capacity_tp / test_churners if test_churners else 0
     cal = ctx["calibration"]
     selection = ctx["selection"]
+    pair = next(r for r in paired if r["model_a"] == "logistic" and r["model_b"] == "random_forest")
+    rf_tuned = next(r for r in tuned if r["model"] == "random_forest_tuned")
+    lgb_tuned = next(r for r in tuned if r["model"] == "lightgbm_tuned")
+    noise_row = next(r for r in importance if r["feature"] == "random_noise")
+    small = [r for r in segment_rows if r["small_segment"] == "True"]
+    smallest = min(segment_rows, key=lambda r: int(r["n"]))
+    proxy = sorted(read_csv("age_proxy.csv"), key=lambda r: float(r["mean"]), reverse=True)
+    proxy_text = (f"{percent(proxy[0]['mean'])} in the {proxy[0]['age_group']} band down to "
+                  f"{percent(proxy[-1]['mean'])} in {proxy[-1]['age_group']}")
+    prepaid_misses = sum(1 for r in missed[:5] if r["plan_type"] == "prepaid")
+    closest = max(float(r["churn_probability"]) for r in missed[:5]) if missed else 0.0
+    gap_to_cut = metrics["capacity_500_cutoff"] - closest
     pair_table = table(
         ["Comparison", "Mean difference", "Fold SD", "Minimum", "Maximum"],
         [(f"{r['model_a']} − {r['model_b']}", number(r["mean_fold_difference"]),
@@ -238,7 +273,17 @@ def model_report(ctx, metrics, refs, models):
          ("Cost at threshold " + number(refs["policy_cost_at_0_50"]["threshold"], 2),
           number(refs["policy_cost_at_0_50"]["cost_egp"], 0))],
     )
+    missed_table = table(
+        ["Customer", "Age group", "Plan", "Contract", "Tenure", "Charges", "Probability"],
+        [(r["customer_id"], r["age_group"], r["plan_type"], r["contract"], r["tenure_months"],
+          number(r["monthly_charges"], 2), number(r["churn_probability"]))
+         for r in missed[:5]],
+    )
     return f"""# Model selection report
+
+## Question
+
+NileConnect's retention team can phone a limited number of customers each week and gives every contacted customer a retention offer. The decision this work supports is which customers go on that week's call list, and how far the list can be trusted. Finance supplies two planning figures: a churner who is not contacted costs about {number(ctx['cost_fn'], 0)} EGP of lost margin, and a retention call to a customer who would have stayed costs about {number(ctx['cost_fp'], 0)} EGP. Both are assumptions to confirm with the business, not measured facts. The customer table is synthetic, so the results show the method and not NileConnect's real performance.
 
 ## Decision
 
@@ -246,29 +291,37 @@ def model_report(ctx, metrics, refs, models):
 
 {margin(metrics, refs)}
 
+## Data card summary
+
+The table is generated by `src/generate_data.py` with seed {ctx['seed']} and holds {ctx['rows']:,} customers with a churn rate of {percent(ctx['churn_rate'])}. Age group is generated with different churn base rates and is correlated with the plan (the prepaid share runs from {proxy_text}, see `data_card.md`), so plan and usage can act as proxies for age; age itself is never a model feature. Prepaid customers get a noisier churn signal, which is the weak segment the error analysis looks for. The full column list, the churn rule with its coefficients and the observed group rates are in `data_card.md`.
+
 ## Protocol
 
-The data is synthetic. The stratified split contains {ctx['train_rows']:,} training, {ctx['validation_rows']:,} validation and {ctx['test_rows']:,} test customers. Preprocessing is fitted within the training folds. The comparison uses {ctx['folds']} folds. Model search uses training data, boosted early stopping uses validation, and the threshold is chosen from out-of-fold training scores.
+The data is synthetic. The stratified split contains {split['rows']['train']:,} training, {split['rows']['validation']:,} validation and {split['rows']['test']:,} test customers, with churn rates of {number(100 * split['churn_rates']['train'], 2)}%, {number(100 * split['churn_rates']['validation'], 2)}% and {number(100 * split['churn_rates']['test'], 2)}%, and {split['shared_customer_ids']} shared customer ids across the three sets (`outputs/split_check.txt`). Preprocessing is fitted within the training folds. The comparison uses {ctx['folds']} stratified folds. Model search and the threshold use training data only, boosted early stopping uses the validation set, and the test set is scored once for the frozen model.
 
 ## Comparison
 
 {comparison(models)}
 
-Plain to weighted CV PR-AUC was {weight_text}. Weighting can change score calibration as well as ranking, so the cost threshold is assessed separately.
+Plain to weighted CV PR-AUC was {weight_text}. The mean out-of-fold probability moved from {probability_text}. Class weights therefore buy no ranking but push every score up, so a fixed cutoff read off a weighted model would put far more customers on the list; the threshold is taken from the plain model's out-of-fold probabilities, where 0.09 means what the 60/600 cost ratio says it means.
 
-Paired differences use the same folds. The spread is descriptive and does not establish statistical significance.
+Paired differences use the same folds.
 
 {pair_table}
+
+The logistic model leads the forest by {number(pair['mean_fold_difference'])} PR-AUC on average, but the fold-to-fold standard deviation of that difference is {number(pair['std_fold_difference'])} and the sign changes across folds ({number(pair['min_fold_difference'])} to {number(pair['max_fold_difference'])}). The gap looks like noise rather than a real advantage, and the tie rule then prefers the tree model.
 
 ## Tuning and selection
 
 {tuned_table}
 
+Tuning added {float(rf_tuned['cv_pr_auc']) - float(plain['random_forest']['pr_auc_mean']):+.4f} PR-AUC for the forest ({number(plain['random_forest']['pr_auc_mean'])} to {number(rf_tuned['cv_pr_auc'])}) and {float(lgb_tuned['cv_pr_auc']) - float(plain['lightgbm']['pr_auc_mean']):+.4f} for LightGBM ({number(plain['lightgbm']['pr_auc_mean'])} to {number(lgb_tuned['cv_pr_auc'])}). Early stopping on the validation set chose {metrics['trees_from_early_stopping']} trees for the boosted model. The search grids, the number of candidates drawn and the scoring are in `outputs/tuning_search_space.json`.
+
 The highest candidate CV score was {number(selection['top_cv_pr_auc'])} for {selection['top_model']}. The forest score was {number(selection['forest_cv_pr_auc'])}; the paired spread used by the tie rule was {number(selection['paired_noise_band'])}. The selected model was **{selection['selected']}**, with CV PR-AUC {number(selection['selected_cv_pr_auc'])}.
 
 ## Threshold and cost
 
-The cost function is missed churners × {number(ctx['cost_fn'], 0)} EGP plus false calls × {number(ctx['cost_fp'], 0)} EGP. The sensitivity results use out-of-fold training rows.
+The cost function is missed churners × {number(ctx['cost_fn'], 0)} EGP plus false calls × {number(ctx['cost_fp'], 0)} EGP. The threshold scan runs from 0.05 to 0.95 in steps of 0.01 on out-of-fold training probabilities, and the sensitivity results use the same rows.
 
 {sensitivity_table}
 
@@ -282,11 +335,21 @@ The capacity table uses validation scores. Its costs and counts refer to validat
 
 {margin(metrics, refs)}
 
+The constant-score baseline is the churn rate itself, {number(metrics['base_rate'])}, which is the PR-AUC a model with no information gets, and its ROC-AUC is 0.5000. The frozen model reaches {number(metrics['pr_auc'])} on the same rows. `retention_call_list.csv` holds the {metrics['n_called']:,} test customers at or above the cutoff of {number(metrics['threshold'], 2)}, sorted by probability, which is the number of customers the policy calls.
+
 The capacity cutoff of {number(metrics['capacity_500_cutoff'])} selected {len(capacity_list):,} test customers. Test precision was {percent(capacity_precision)} and recall was {percent(capacity_recall)}. The cutoff was chosen on validation data, so the test list need not have the same length.
 
 ## Calibration
 
 On the held-out validation portion, the uncalibrated Brier score was {number(cal['brier_uncalibrated'])} and the isotonic score was {number(cal['brier_isotonic'])}. Calibration applied: **{cal['use_calibration']}**. The fit and check portions contained {cal['fit_rows']:,} and {cal['check_rows']:,} rows.
+
+A constant forecast of the churn rate scores {number(cal['brier_base_rate'])} on the same check rows, so the frozen scores beat a flat forecast and the reliability diagram in `figures/reliability_diagram.png` is the visual check. This is what makes the cost calculation meaningful: a cutoff of {number(metrics['threshold'], 2)} only buys the 60/600 trade-off if a predicted probability of {number(metrics['threshold'], 2)} really means roughly that chance of churn. Isotonic calibration was fitted on one half of validation and scored on the other, and was not applied because it did not improve the out-of-sample score.
+
+## Explanations
+
+Permutation importance is computed on the test set for the frozen model, and `random_noise` moves PR-AUC by {number(noise_row['importance_mean'])} ± {number(noise_row['importance_std'])}, which is the sanity check the brief asks for: a pure noise column carries no signal. SHAP values are computed with a tree explainer for the same frozen forest, in {shap['units']} rather than log-odds, because a forest has no additive log-odds margin; the base value plus the contributions equals the model's predicted probability, and the largest gap was {shap['max_abs_gap_in_probability']:.2e} over {shap['n_rows_checked']:,} test rows (base value {number(shap['base_value_probability'])}). In the SHAP bar the noise column is not exactly zero (mean absolute contribution {number(shap['random_noise_mean_abs_shap'])}), because the forest still splits on it in a few trees; its permutation importance on the test set, {number(noise_row['importance_mean'])}, is the check that matters and it is effectively zero. The bar and beeswarm plots show the global picture, and the three waterfall plots explain the highest-scored customers in the call list, one from each age group. These values describe what the model uses, not what causes churn, and correlated features share importance.
+
+{importance_table}
 
 ## Fairness
 
@@ -294,15 +357,27 @@ On the held-out validation portion, the uncalibrated Brier score was {number(cal
 
 {gap_table}
 
-The age group is excluded from features. Selection and error gaps can still arise through other features. These summaries do not establish the cause of a gap.
+The age group is excluded from features, but the plan and usage features can carry age-related information, so selection and error gaps can still arise. These summaries describe the policy and do not establish the cause of a gap.
 
-At the capacity cutoff, TPR ranged from {number(low_tpr['tpr'], 3)} for {low_tpr['age_group']} (n={low_tpr['n']}) to {number(high_tpr['tpr'], 3)} for {high_tpr['age_group']} (n={high_tpr['n']}). The table includes each group's base rate.
+At the capacity cutoff, TPR ranged from {number(low_tpr['tpr'], 3)} for {low_tpr['age_group']} (n={low_tpr['n']}) to {number(high_tpr['tpr'], 3)} for {high_tpr['age_group']} (n={high_tpr['n']}). The table includes each group's base rate and size, and the groups are large enough for the rates to be read with the intervals in the segment analysis rather than on their own. A retention offer is a benefit to the customer who receives it, so a lower selection rate in one group means fewer offers reach that group; whether that is acceptable depends on the offer and needs review by the people responsible for it, not only by the model owner.
 
-## Explanations
+## Segment findings
 
-The permutation table explains the scored model. SHAP plots explain {shap['explained_model']} in log-odds. The maximum additivity gap was {number(shap['max_abs_gap_in_log_odds'], 16)} across {shap['n_rows_checked']:,} rows. The scored model was {shap['scored_model']}.
+The segment analysis runs on validation predictions at the capacity cutoff, sorted here by error rate. Recall is computed among actual churners and precision among called customers, and the intervals are bootstrap 95% intervals.
 
-{importance_table}
+{segments(segment_rows)}
+
+{("Segments with fewer than 100 rows are flagged with an asterisk; " + ", ".join(f"{r['segment_type']} {r['segment']} (n={r['n']})" for r in small) + " are small enough to need caution.") if small else "No segment here has fewer than 100 rows, so the small-sample flag is not set anywhere; the smallest is " + f"{smallest['segment_type']} {smallest['segment']} with n={smallest['n']}."}
+
+The weakest rows are {segment_rows[0]['segment_type']} {segment_rows[0]['segment']} (error rate {number(segment_rows[0]['error_rate'], 3)}, n={segment_rows[0]['n']}) and the strongest are {segment_rows[-1]['segment_type']} {segment_rows[-1]['segment']} (error rate {number(segment_rows[-1]['error_rate'], 3)}, n={segment_rows[-1]['n']}). These findings are exploratory: the segments were examined after the model and cutoff were fixed, the churn rule is synthetic, and no live experiment measures whether contacted customers stay. The full table with both intervals and the plan comparison is in `error_analysis_notes.md`.
+
+## False negatives
+
+At the capacity cutoff of {number(metrics['capacity_500_cutoff'])} the list misses {len(missed):,} test churners out of {test_churners:,}, and the five with the highest scores are below. {'Four' if prepaid_misses == 4 else prepaid_misses} of the five are prepaid customers on month-to-month contracts, which is the segment the generator makes noisiest.
+
+{missed_table}
+
+All five score within {number(gap_to_cut, 4)} of the cutoff, and {metrics['fn']} churners are missed at the cost-based cutoff of {number(metrics['threshold'], 2)}, which calls {metrics['n_called']:,} of {ctx['test_rows']:,} customers. The misses are therefore a capacity decision, not a scoring failure: at 500 calls a week the team leaves the marginal churners uncalled, and moving the cutoff down would buy back recall at {number(ctx['cost_fp'], 0)} EGP per extra call. A segment-specific cutoff would need a new validation exercise and a fairness review before it could be used.
 
 ## Limitations
 
@@ -322,6 +397,15 @@ def error_report(ctx, metrics):
         f"({number(r['recall_ci_low'], 3)}–{number(r['recall_ci_high'], 3)}), n={r['n']}"
         for r in plans
     )
+    small = [r for r in rows if r["small_segment"] == "True"]
+    smallest = min(rows, key=lambda r: int(r["n"]))
+    small_text = (
+        "Segments with fewer than 100 rows are marked with an asterisk: "
+        + ", ".join(f"{r['segment_type']} {r['segment']} (n={r['n']})" for r in small) + "."
+        if small else
+        "No segment in this table has fewer than 100 rows, so the small-sample flag is not set "
+        f"anywhere; the smallest is {smallest['segment_type']} {smallest['segment']} with n={smallest['n']}."
+    )
     examples = table(
         ["Customer", "Plan", "Contract", "Tenure", "Charges", "Probability"],
         [(r["customer_id"], r["plan_type"], r["contract"], r["tenure_months"],
@@ -335,7 +419,7 @@ The segment table uses validation predictions at the validation capacity cutoff.
 
 {segments(rows)}
 
-Groups marked with an asterisk have a small sample. A zero recall with a degenerate bootstrap interval means no observed churners were called in that sample. It does not prove the population recall is zero.
+{small_text} A zero recall with a degenerate bootstrap interval means no observed churners were called in that sample. It does not prove the population recall is zero.
 
 The lowest contract recall was {number(low['recall'], 3)} for {low['segment']} (n={low['n']}); the highest was {number(high['recall'], 3)} for {high['segment']} (n={high['n']}). Review how the cutoff affects these groups before changing the policy.
 

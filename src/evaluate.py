@@ -28,7 +28,7 @@ def expected_cost(y_true: np.ndarray, proba: np.ndarray, threshold: float,
 def scan_thresholds(y_true: np.ndarray, proba: np.ndarray,
                     cost_fn: float = COST_FN, cost_fp: float = COST_FP,
                     grid: np.ndarray | None = None) -> pd.DataFrame:
-    grid = np.round(np.arange(0.01, 0.951, 0.01), 2) if grid is None else grid
+    grid = np.round(np.arange(0.05, 0.951, 0.01), 2) if grid is None else grid
     return pd.DataFrame([expected_cost(y_true, proba, t, cost_fn, cost_fp) for t in grid])
 
 
@@ -65,9 +65,11 @@ def calibration_decision(val_proba: np.ndarray, val_y: np.ndarray) -> dict:
     iso_check = IsotonicRegression(out_of_bounds="clip").fit(fit_proba, fit_y)
     raw = brier_score_loss(check_y, check_proba)
     calibrated = brier_score_loss(check_y, iso_check.predict(check_proba))
+    flat = brier_score_loss(check_y, np.full(len(check_y), float(fit_y.mean())))
     use = calibrated < raw
     iso_full = IsotonicRegression(out_of_bounds="clip").fit(val_proba, val_y)
     return {"brier_uncalibrated": float(raw), "brier_isotonic": float(calibrated),
+            "brier_base_rate": float(flat),
             "brier_gain_out_of_sample": float(raw - calibrated),
             "use_calibration": bool(use), "isotonic": iso_full,
             "isotonic_check": iso_check, "fit_rows": int(half),

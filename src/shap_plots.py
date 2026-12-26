@@ -2,12 +2,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-def summary(values, features, names, folder):
+def summary(values, features, names, folder, label, unit):
     order = np.argsort(np.abs(values).mean(axis=0))
     fig, ax = plt.subplots(figsize=(8, 6))
     ax.barh(np.asarray(names)[order], np.abs(values[:, order]).mean(axis=0))
-    ax.set_xlabel("Mean absolute SHAP value (log-odds)")
-    ax.set_title("LightGBM feature contributions")
+    ax.set_xlabel(f"Mean absolute SHAP value ({unit})")
+    ax.set_title(f"{label} feature contributions")
     fig.tight_layout()
     fig.savefig(folder / "shap_bar.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
@@ -22,15 +22,15 @@ def summary(values, features, names, folder):
                           c=colour, cmap="coolwarm", vmin=0, vmax=1, s=8, alpha=0.6)
     ax.set_yticks(range(len(names)), np.asarray(names)[order])
     ax.axvline(0, color="grey", linewidth=0.8)
-    ax.set_xlabel("SHAP value (log-odds)")
-    ax.set_title("LightGBM SHAP summary")
+    ax.set_xlabel(f"SHAP value ({unit})")
+    ax.set_title(f"{label} SHAP summary")
     fig.colorbar(dots, ax=ax, label="Feature value, scaled within feature")
     fig.tight_layout()
     fig.savefig(folder / "shap_beeswarm.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 
-def waterfall(values, names, base, path):
+def waterfall(values, names, base, path, label, unit):
     order = np.argsort(np.abs(values))[::-1]
     ordered = values[order]
     starts = base + np.cumsum(np.r_[0.0, ordered[:-1]])
@@ -39,8 +39,8 @@ def waterfall(values, names, base, path):
             color=["#d65f5f" if value > 0 else "#4c78a8" for value in ordered])
     ax.set_yticks(range(len(order)), np.asarray(names)[order])
     ax.invert_yaxis()
-    ax.set_xlabel("Raw margin (log-odds)")
-    ax.set_title(f"LightGBM SHAP waterfall | base {base:.3f} → {base + values.sum():.3f}")
+    ax.set_xlabel("Predicted churn probability")
+    ax.set_title(f"{label} SHAP waterfall | base {base:.3f} to {base + values.sum():.3f}")
     fig.tight_layout()
     fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)

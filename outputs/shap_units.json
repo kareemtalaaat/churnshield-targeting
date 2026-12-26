@@ -1,9 +1,10 @@
 {
-  "units": "log-odds, the boosted model's raw margin",
-  "explained_model": "lightgbm_tuned",
+  "units": "predicted churn probability",
+  "explained_model": "random_forest_tuned",
   "scored_model": "random_forest_tuned",
-  "max_abs_gap_in_log_odds": 1.5543122344752192e-15,
+  "max_abs_gap_in_probability": 2.220446049250313e-15,
   "n_rows_checked": 2000,
-  "base_value_log_odds": -1.0772586894712033,
-  "note": "the forest has no additive margin, so the effects of the scored model are reported as permutation importance on the test set instead"
+  "base_value_probability": 0.27164666666666676,
+  "random_noise_mean_abs_shap": 0.006850639681505791,
+  "note": "a forest has no additive log-odds margin, so the contributions are in probability space: the base value plus the contributions equals the predicted probability of the frozen model"
 }

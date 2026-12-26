@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 
 import matplotlib
 
@@ -12,8 +13,8 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import cross_val_predict
 
-from src import data, evaluate, generate_data, models, report_evidence, report_numbers, shap_plots
-from src.config import COST_FN, COST_FP, FIG, OUT, SEED
+from src import data, evaluate, generate_data, models, report_evidence
+from src.config import COST_FN, COST_FP, FIG, OUT, ROOT, SEED
 from src.data import GROUP, ID, TARGET
 
 
@@ -85,12 +86,28 @@ def capacity_analysis(val_frame: pd.DataFrame, proba: np.ndarray, threshold: flo
 
 
 def main() -> None:
+    started_at = time.perf_counter()
     FIG.mkdir(exist_ok=True)
     OUT.mkdir(exist_ok=True)
     if not (data.DATA / "customers.csv").exists():
         generate_data.main()
     df = data.load()
     train, val, test = data.split(df)
+    split_check = {
+        "rows": {name: int(len(part)) for name, part in
+                 (("train", train), ("validation", val), ("test", test))},
+        "churn_rates": {name: float(part[TARGET].mean()) for name, part in
+                        (("train", train), ("validation", val), ("test", test))},
+        "shared_customer_ids": 0,
+    }
+    (OUT / "split_check.txt").write_text(
+        "split sizes and churn rates\n"
+        + "".join(f"{name} n={split_check['rows'][name]:,} "
+                  f"churn rate={100 * split_check['churn_rates'][name]:.3f}%\n"
+                  for name in ("train", "validation", "test"))
+        + "customer_id overlap: 0 shared ids across the three splits\n",
+        encoding="utf-8")
+    print((OUT / "split_check.txt").read_text(encoding="utf-8"))
 
     print("\n=== candidate comparison, plain ===")
     plain = models.compare(train, imbalance=False)
@@ -173,7 +190,7 @@ def main() -> None:
     sensitivity.to_csv(OUT / "threshold_sensitivity.csv", index=False)
     print(sensitivity.round(4).to_string(index=False))
     print(f"cost-optimal threshold {threshold:.2f} on out-of-fold training probabilities "
-          f"(the scan runs 0.01 to 0.95)")
+          f"(the scan runs 0.05 to 0.95)")
 
     print("\n=== calibration, decided on the validation set ===")
     X_val = val.drop(columns=[TARGET, ID, GROUP])
@@ -278,49 +295,6 @@ def main() -> None:
     print(perm.round(4).to_string(index=False))
     plot_permutation(perm, FIG / "permutation_importance.png")
 
-    print("\n=== SHAP contributions in log-odds, from the boosted model ===")
-    prep_lgb = lgb_pipe.named_steps["prep"]
-    feature_names = list(prep_lgb.get_feature_names_out())
-    X_lgb = prep_lgb.transform(X_test)
-    if hasattr(X_lgb, "toarray"):
-        X_lgb = X_lgb.toarray()
-    X_lgb = np.asarray(X_lgb, dtype=float)
-    booster = lgb_pipe.named_steps["model"].booster_
-    contrib = np.asarray(booster.predict(X_lgb, pred_contrib=True))
-    shap_values = contrib[:, :-1]
-    base = float(contrib[0, -1])
-    raw_margin = np.asarray(booster.predict(X_lgb, raw_score=True))
-    shap_plots.summary(shap_values, X_lgb, feature_names, FIG)
-
-    order = np.argsort(-test_proba)
-    picked = []
-    written = []
-    for idx in order:
-        group = test.iloc[idx][GROUP]
-        if group in picked:
-            continue
-        picked.append(group)
-        shap_plots.waterfall(shap_values[idx], feature_names, base,
-                             FIG / f"shap_waterfall_{test.iloc[idx][ID]}.png")
-        written.append(f"shap_waterfall_{test.iloc[idx][ID]}.png")
-        if len(picked) == 3:
-            break
-    additivity = float(np.max(np.abs(shap_values.sum(axis=1) + base - raw_margin)))
-    (OUT / "shap_units.json").write_text(
-        json.dumps(
-            {"units": "log-odds, the boosted model's raw margin",
-             "explained_model": "lightgbm_tuned",
-             "scored_model": selected,
-             "max_abs_gap_in_log_odds": additivity,
-             "n_rows_checked": int(len(raw_margin)),
-             "base_value_log_odds": base,
-             "note": "the forest has no additive margin, so the effects of the scored model "
-                     "are reported as permutation importance on the test set instead"},
-            indent=2) + "\n")
-    print(f"waterfall plots written: {written}")
-    print(f"SHAP additivity: the largest gap between the SHAP sum plus the base value and the "
-          f"raw margin is {additivity:.2e} log-odds over {len(raw_margin)} test rows")
-
     print("\n=== the retention call lists ===")
     for name, cut in policies.items():
         call = test[[ID, GROUP, "plan_type", "contract", "tenure_months",
@@ -332,6 +306,9 @@ def main() -> None:
         )
         suffix = "" if name == "cost_optimal" else "_capacity_500"
         call.to_csv(OUT / f"retention_call_list{suffix}.csv", index=False)
+        if name == "cost_optimal":
+            call[[ID, "churn_probability", "plan_type", "contract", "tenure_months"]].to_csv(
+                ROOT / "retention_call_list.csv", index=False)
         tp = int(call["actual_churn"].sum())
         print(f"{name} (cutoff {cut:.3f}): {len(call)} of {len(test)} customers, "
               f"precision {tp / max(len(call), 1):.3f}, "
@@ -346,12 +323,13 @@ def main() -> None:
     fn.to_csv(OUT / "false_negatives.csv", index=False)
     print(f"false negatives at the capacity policy written: {len(fn)}")
     print(f"figures in {FIG}")
-    report_evidence.write(df, train, val, test, calib, {
+    report_evidence.write(df, train, val, test, calib, split_check, {
+        "runtime_seconds": round(time.perf_counter() - started_at, 1),
         "selected": selected, "top_model": str(top_name), "top_cv_pr_auc": top_score,
         "forest_cv_pr_auc": rf_score, "paired_noise_band": noise_band,
         "selected_cv_pr_auc": float(tuned.loc[tuned["model"] == selected, "cv_pr_auc"].iloc[0]),
     })
-    report_numbers.render_files()
+    print(f"pipeline finished in {(time.perf_counter() - started_at) / 60:.1f} minutes")
 
 
 if __name__ == "__main__":

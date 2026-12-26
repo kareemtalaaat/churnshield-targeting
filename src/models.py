@@ -3,16 +3,19 @@
 from __future__ import annotations
 
 import json
+import time
 
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
+from sklearn.base import clone
 from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold, cross_validate
+from sklearn.metrics import average_precision_score, roc_auc_score
+from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
@@ -83,29 +86,36 @@ def candidates(imbalance: bool = False) -> dict[str, Pipeline]:
 
 
 def compare(train, imbalance: bool = False) -> list[dict]:
-    """Mean and spread of PR-AUC and ROC-AUC on identical stratified folds."""
+    """Mean and spread of PR-AUC and ROC-AUC on identical stratified folds, plus the mean out-of-fold probability."""
     cv = make_cv()
     X, y = train.drop(columns=["churn", "customer_id", "age_group"]), train["churn"]
     rows = []
     for name, pipe in candidates(imbalance).items():
-        scores = cross_validate(pipe, X, y, cv=cv,
-                                scoring={"pr": "average_precision", "roc": "roc_auc"}, n_jobs=1)
-        pr, roc = scores["test_pr"], scores["test_roc"]
-        elapsed = float(scores["fit_time"].mean())
+        pr, roc, fit_times, oof = [], [], [], np.zeros(len(y))
+        for fit_rows, score_rows in cv.split(X, y):
+            started = time.perf_counter()
+            fitted = clone(pipe).fit(X.iloc[fit_rows], y.iloc[fit_rows])
+            fit_times.append(time.perf_counter() - started)
+            proba = fitted.predict_proba(X.iloc[score_rows])[:, 1]
+            oof[score_rows] = proba
+            pr.append(average_precision_score(y.iloc[score_rows], proba))
+            roc.append(roc_auc_score(y.iloc[score_rows], proba))
         rows.append(
             {
                 "model": name,
                 "imbalance": "class_weight" if imbalance else "plain",
-                "pr_auc_mean": float(pr.mean()),
-                "pr_auc_std": float(pr.std()),
-                "roc_auc_mean": float(roc.mean()),
-                "roc_auc_std": float(roc.std()),
-                "fit_seconds": elapsed,
-                "fold_pr_auc": json.dumps(pr.tolist()),
+                "pr_auc_mean": float(np.mean(pr)),
+                "pr_auc_std": float(np.std(pr)),
+                "roc_auc_mean": float(np.mean(roc)),
+                "roc_auc_std": float(np.std(roc)),
+                "fit_seconds": float(np.mean(fit_times)),
+                "mean_oof_probability": float(oof.mean()),
+                "fold_pr_auc": json.dumps([float(value) for value in pr]),
             }
         )
-        print(f"{name:15s} PR-AUC {pr.mean():.4f} +/- {pr.std():.4f} | "
-              f"ROC-AUC {roc.mean():.4f} +/- {roc.std():.4f} | {elapsed:.1f}s")
+        print(f"{name:15s} PR-AUC {np.mean(pr):.4f} +/- {np.std(pr):.4f} | "
+              f"ROC-AUC {np.mean(roc):.4f} +/- {np.std(roc):.4f} | "
+              f"mean out-of-fold probability {oof.mean():.3f} | {np.mean(fit_times):.1f}s")
     return rows
 
 
@@ -212,7 +222,7 @@ def tune_random_forest(train, n_iter: int = 6):
     space = RANDOM_FOREST_SPACE
     search = RandomizedSearchCV(
         pipe, space, n_iter=n_iter, scoring="average_precision", cv=make_cv(),
-        random_state=SEED, n_jobs=2, refit=True,
+        random_state=SEED, n_jobs=1, refit=True,
     )
     search.fit(X, y)
     best = {k.replace("model__", ""): v for k, v in search.best_params_.items()}
