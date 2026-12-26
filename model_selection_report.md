@@ -1,139 +1,93 @@
-# Model selection report: ChurnShield
+# Model selection report
 
-**Question.** Which model and which probability threshold should NileConnect's
-retention team use to decide who gets a retention call, when a missed churner
-costs about 600 EGP in lost margin and a call to someone who would have stayed
-costs about 60 EGP?
+## Decision
 
-**Short answer.** A tuned random forest with no calibration (the out-of-sample check
-rejected it), at the threshold the cost rule picks. The numbers, generated from
-`outputs/`:
+The selected model is **random_forest_tuned**. On 2,000 test customers, PR-AUC (average precision) is **0.5060**, compared with **0.2710** for a constant-score baseline on the same test rows. At threshold 0.09, the policy calls 1,827 customers, with precision 29.2% and recall 98.5%.
 
-<!-- numbers:headline:begin -->
-On the 2,000 test customers the base rate is 27.1% (542 churners). The cost-optimal threshold is **0.09**, which calls 1,827 customers (91.3%), catches 534 of the 542 churners (recall 98.5%) at precision 29.2%, and costs **82,380 EGP** (41.19 EGP per customer). The same test rows cost 325,200 EGP to call nobody and 87,480 EGP to call everyone, and 262,860 EGP at a plain 0.50 threshold. All five figures are measured on the test set, the same rows the policy is scored on.
-<!-- numbers:headline:end -->
-
-## Data, in one paragraph
-
-10,000 synthetic customers from a documented generator with seed 42: 27.25%
-churn, split once into 6,000 / 2,000 / 2,000 stratified on churn. `age_group` is
-kept beside every split and is never a feature. `random_noise` is a column that
-cannot matter, and it behaves that way in the importance table. The full data
-card is in `data_card.md`.
+Test PR-AUC exceeds the constant-score test baseline by **+0.2350**. The policy costs **82,380 EGP**. Calling nobody costs 325,200 EGP and calling everyone costs 87,480 EGP on the same rows. The saving against the cheaper reference is **5,100 EGP**.
 
 ## Protocol
 
-| Step | What was done |
-| --- | --- |
-| Comparison | four candidates on the same 5 stratified folds of the training set, all preprocessing inside the pipeline |
-| Imbalance | every candidate re-run with class weights, to see whether weighting earns its place |
-| Tuning | randomized search on the training set for the boosted model and for the forest; the boosted model's tree count from early stopping on the validation set |
-| Selection | highest cross-validated PR-AUC, with a tie rule fixed in advance: a gap smaller than the fold-to-fold spread is a tie, and a tie goes to the tree model because the brief asks for tree explanations |
-| Threshold | scanned 0.01 to 0.95 on out-of-fold training probabilities, minimising 600 x false negatives + 60 x false positives |
-| Calibration | isotonic, fitted on the validation set, kept only because it improved the Brier score |
-| Test | opened once, after the model, the threshold and the calibration were frozen |
+The data is synthetic. The stratified split contains 6,000 training, 2,000 validation and 2,000 test customers. Preprocessing is fitted within the training folds. The comparison uses 5 folds. Model search uses training data, boosted early stopping uses validation, and the threshold is chosen from out-of-fold training scores.
 
-## Results
+## Comparison
 
-| Candidate | PR-AUC (mean ± sd) | ROC-AUC (mean ± sd) | Fit time |
-| --- | --- | --- | --- |
-| Prior baseline | 0.2725 ± 0.0000 | 0.5000 ± 0.0000 | 0.1 s |
-| Logistic regression | **0.5175 ± 0.0195** | 0.7251 ± 0.0161 | 0.2 s |
-| Random forest | 0.5093 ± 0.0179 | 0.7202 ± 0.0103 | 9.5 s |
-| LightGBM | 0.4775 ± 0.0206 | 0.6970 ± 0.0162 | 2.0 s |
+| Model | Weighting | CV PR-AUC mean ± SD | CV ROC-AUC mean ± SD | Fit time (s) |
+| --- | --- | --- | --- | --- |
+| baseline_prior | plain | 0.2708 ± 0.0000 | 0.5000 ± 0.0000 | 0.02 |
+| logistic | plain | 0.5086 ± 0.0275 | 0.7208 ± 0.0125 | 0.03 |
+| random_forest | plain | 0.5038 ± 0.0221 | 0.7162 ± 0.0161 | 0.95 |
+| lightgbm | plain | 0.4695 ± 0.0265 | 0.6889 ± 0.0137 | 0.26 |
+| baseline_prior | class_weight | 0.2708 ± 0.0000 | 0.5000 ± 0.0000 | 0.02 |
+| logistic | class_weight | 0.5036 ± 0.0275 | 0.7208 ± 0.0120 | 0.03 |
+| random_forest | class_weight | 0.5026 ± 0.0239 | 0.7163 ± 0.0165 | 0.91 |
+| lightgbm | class_weight | 0.4667 ± 0.0256 | 0.6848 ± 0.0138 | 0.26 |
 
-Class weights changed nothing that mattered: logistic 0.5099, random forest
-0.5091, LightGBM 0.4812. Weighting shifts the probabilities, not the ranking, and
-PR-AUC only sees the ranking. It is reported rather than used.
+Plain to weighted CV PR-AUC was baseline_prior 0.2708 to 0.2708; logistic 0.5086 to 0.5036; random_forest 0.5038 to 0.5026; lightgbm 0.4695 to 0.4667. Weighting can change score calibration as well as ranking, so the cost threshold is assessed separately.
 
-**Is the gap between the top two real?** No. Fold by fold, logistic minus random
-forest is +0.0082 on average with a standard deviation of 0.0185 across the five
-folds, and the sign flips (one fold the forest wins by 0.0077, another the
-logistic wins by 0.0316). Logistic minus LightGBM is +0.0400 ± 0.0258 and
-positive on all five folds, so that gap is real.
+Paired differences use the same folds. The spread is descriptive and does not establish statistical significance.
 
-| Tuned candidate | CV PR-AUC | Note |
+| Comparison | Mean difference | Fold SD | Minimum | Maximum |
+| --- | --- | --- | --- | --- |
+| logistic − random_forest | 0.0048 | 0.0083 | -0.0094 | 0.0126 |
+| logistic − lightgbm | 0.0391 | 0.0114 | 0.0286 | 0.0524 |
+| random_forest − lightgbm | 0.0343 | 0.0087 | 0.0221 | 0.0430 |
+
+## Tuning and selection
+
+| Candidate | CV PR-AUC | Parameters |
 | --- | --- | --- |
-| Logistic (untuned) | 0.5175 | the linear family's reference point |
-| Random forest (tuned) | 0.5153 | `n_estimators=300, min_samples_leaf=20, max_features=sqrt, max_depth=16` |
-| LightGBM (tuned) | 0.4978 | early stopping picked 123 trees on the validation set |
+| random_forest_tuned | 0.5120 | {"n_estimators": 300, "min_samples_leaf": 20, "max_features": "sqrt", "max_depth": 16} |
+| logistic | 0.5086 | {} |
+| lightgbm_tuned | 0.4928 | {"subsample": 0.9, "num_leaves": 15, "n_estimators": 300, "min_child_samples": 20, "learning_rate": 0.05, "colsample_bytree": 0.9} |
 
-**Selection.** Logistic leads the tuned forest by 0.0022, which is inside the
-fold-to-fold spread of 0.0258, so it is a tie and the tie goes to the forest. The
-cost of that choice is 0.0022 PR-AUC; what it buys is a tree explainer, which the
-brief requires, and probabilities that need no scaling assumptions.
+The highest candidate CV score was 0.5120 for random_forest_tuned. The forest score was 0.5120; the paired spread used by the tie rule was 0.0114. The selected model was **random_forest_tuned**, with CV PR-AUC 0.5120.
 
-## The threshold, and the uncomfortable finding
+## Threshold and cost
 
-<!-- numbers:sensitivity:begin -->
-| Cost per missed churner | Cost per call | Best threshold | Share called | Recall | Expected cost (out-of-fold training) |
+The cost function is missed churners × 600 EGP plus false calls × 60 EGP. The sensitivity results use out-of-fold training rows.
+
+| Miss cost | False-call cost | Threshold | Share called | Recall | OOF cost |
 | --- | --- | --- | --- | --- | --- |
-| 300 EGP | 60 EGP | 0.18 | 69.5% | 88.4% | 220,860 EGP |
-| 600 EGP | 60 EGP | 0.09 | 91.2% | 98.5% | 246,720 EGP |
-| 1,200 EGP | 60 EGP | 0.07 | 94.2% | 99.4% | 254,340 EGP |
+| 300 | 60 | 0.18 | 69.5% | 88.4% | 220,860 |
+| 600 | 60 | 0.09 | 91.2% | 98.5% | 246,720 |
+| 1,200 | 60 | 0.07 | 94.2% | 99.4% | 254,340 |
 
-These are out-of-fold training costs, which is where the threshold is chosen. They are not comparable with the test-set policy cost above, which is why the two tables are kept apart.
-<!-- numbers:sensitivity:end -->
+The capacity table uses validation scores. Its costs and counts refer to validation.
 
-At a 10:1 cost ratio and a 27% base rate, **the cost-optimal policy is to call
-almost everyone**. A customer is worth calling once their churn probability
-exceeds 60 / (60 + 600) = 9.1%, and most customers clear that bar. That is not a
-modelling failure, it is the arithmetic of the assumptions, and the honest
-consequence is that a model this size adds its value through **ranking inside a
-capacity limit**, not through the unconstrained threshold.
+| Validation calls | Share | Precision | Recall | Cost (EGP) | Cutoff |
+| --- | --- | --- | --- | --- | --- |
+| 250 | 12.5% | 58.0% | 26.8% | 243,900 | 0.4206 |
+| 500 | 25.0% | 48.8% | 45.1% | 193,560 | 0.3485 |
+| 1000 | 50.0% | 39.9% | 73.8% | 121,260 | 0.2503 |
+| 2000 | 100.0% | 27.1% | 100.0% | 87,540 | 0.0189 |
+| 1798 | 89.9% | 29.5% | 98.2% | 82,020 | 0.0900 |
 
-The capacity view, measured on the validation set:
+## Test result
 
-<!-- numbers:capacity:begin -->
-| Calls | Share of customers | Precision | Recall | Expected cost (test) | Cost per customer | Probability cutoff |
-| --- | --- | --- | --- | --- | --- | --- |
-| 250 | 12.5% | 58.0% | 26.8% | 243,900 EGP | 122 EGP | 0.4206 |
-| 500 | 25.0% | 48.8% | 45.1% | 193,560 EGP | 97 EGP | 0.3485 |
-| 1000 | 50.0% | 39.9% | 73.8% | 121,260 EGP | 61 EGP | 0.2503 |
-| 2000 | 100.0% | 27.1% | 100.0% | 87,540 EGP | 44 EGP | 0.0189 |
-| 1798 | 89.9% | 29.5% | 98.2% | 82,020 EGP | 41 EGP | 0.0900 |
-<!-- numbers:capacity:end -->
+| Metric | Test value |
+| --- | --- |
+| PR-AUC | 0.5060 |
+| Baseline PR-AUC | 0.2710 |
+| ROC-AUC | 0.7189 |
+| Precision | 0.2923 |
+| Recall | 0.9852 |
+| TP / FP / FN / TN | 534 / 1293 / 8 / 165 |
+| Policy cost (EGP) | 82,380 |
+| Cost per customer (EGP) | 41.19 |
+| Cost at threshold 0.50 | 262,860 |
 
-The lift column and the base rate are in the same table.
-Both call lists ship: `retention_call_list.csv` at the cost-optimal threshold and
-`retention_call_list_capacity_500.csv` at the top 500 by probability.
+Test PR-AUC exceeds the constant-score test baseline by **+0.2350**. The policy costs **82,380 EGP**. Calling nobody costs 325,200 EGP and calling everyone costs 87,480 EGP on the same rows. The saving against the cheaper reference is **5,100 EGP**.
 
-<!-- numbers:margin:begin -->
-**Margin over the baseline.** The prior baseline scores PR-AUC 0.2708 on the cross-validated folds; the shipped model scores 0.5060 on the test set, a margin of **+0.2352 PR-AUC**. In money, the policy costs 82,380 EGP against 87,480 EGP for calling everyone and 325,200 EGP for calling nobody, so it saves **5,100 EGP** against the cheaper of the two naive policies, on the same test rows.
-<!-- numbers:margin:end -->
+The capacity cutoff of 0.3485 selected 531 test customers. Test precision was 49.3% and recall was 48.3%. The cutoff was chosen on validation data, so the test list need not have the same length.
 
 ## Calibration
 
-Brier score on the validation set: **0.1712 uncalibrated, 0.1683 after isotonic**.
-The comparison is out of sample: isotonic is fitted on the first half of the
-validation rows and scored on the second half, where it raised the Brier score
-from 0.1716 to 0.1727. The gain is negative, so **calibration is not applied** and
-the shipped probabilities are the forest's own. The reliability diagram,
-`figures/reliability_diagram.png`, is drawn on that held-out half, so it shows the
-model as it behaves rather than as it was fitted.
+On the held-out validation portion, the uncalibrated Brier score was 0.1716 and the isotonic score was 0.1727. Calibration applied: **False**. The fit and check portions contained 1,000 and 1,000 rows.
 
-## The test set, once
+## Fairness
 
-| Metric | Value |
-| --- | --- |
-| PR-AUC | 0.5060 |
-| ROC-AUC | 0.7189 |
-| Precision / recall at 0.09 | 0.292 / 0.985 |
-| Confusion matrix | TP 534, FP 1,293, FN 8, TN 165 |
-| Expected cost at 0.09 | 82,380 EGP (41.19 EGP per customer) |
-| Expected cost at 0.50 | 262,860 EGP (131.43 EGP per customer) |
-| Reference, call nobody | 325,200 EGP |
-| Reference, call everyone | 87,480 EGP |
-| Customers called | 1,827 of 2,000 |
-| Capacity-500 list | 531 customers, precision 0.493, recall 0.483 |
-
-PR-AUC on the test set (0.506) sits just below the cross-validated 0.512, which is
-the ordinary optimism of a cross-validated estimate, not a surprise.
-
-## Fairness by age group
-
-<!-- numbers:fairness_age:begin -->
-| Policy | Threshold | Group | n | Base rate | Selection rate | TPR | FPR |
+| Policy | Threshold | Age group | n | Base rate | Selection | TPR | FPR |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | cost_optimal | 0.0900 | 18-30 | 627 | 0.255 | 0.959 | 0.975 | 0.953 |
 | cost_optimal | 0.0900 | 31-50 | 903 | 0.298 | 0.907 | 0.993 | 0.871 |
@@ -141,27 +95,32 @@ the ordinary optimism of a cross-validated estimate, not a surprise.
 | capacity_500 | 0.3485 | 18-30 | 627 | 0.255 | 0.225 | 0.381 | 0.171 |
 | capacity_500 | 0.3485 | 31-50 | 903 | 0.298 | 0.299 | 0.535 | 0.199 |
 | capacity_500 | 0.3485 | 51+ | 470 | 0.240 | 0.255 | 0.504 | 0.176 |
-<!-- numbers:fairness_age:end -->
 
-<!-- numbers:fairness:begin -->
-| Policy | Threshold | Demographic parity difference | Disparate impact ratio | Equal opportunity difference |
+| Policy | Threshold | Parity difference | Impact ratio | Opportunity difference |
 | --- | --- | --- | --- | --- |
 | cost_optimal | 0.0900 | 0.0926 | 0.9034 | 0.0176 |
 | capacity_500 | 0.3485 | 0.0741 | 0.7521 | 0.1541 |
-<!-- numbers:fairness:end -->
 
-The two policies tell different stories and both are reported. At the
-cost-optimal threshold almost everyone is called, so the gaps look small only
-because the policy is indiscriminate. At the capacity limit, where the model
-actually decides, the equal opportunity difference is 0.154: the 31-50 group's
-churners are caught at 53.5% against 38.1% for the youngest. Since the 18-30
-group is 82% prepaid, and prepaid carries the weaker signal, this is consistent
-with the model doing worse where the data is noisier, not with age being used:
-`age_group` is not a feature. It is still a real fairness finding for the
-retention manager.
+The age group is excluded from features. Selection and error gaps can still arise through other features. These summaries do not establish the cause of a gap.
 
-## Why this model, in one line each
+At the capacity cutoff, TPR ranged from 0.381 for 18-30 (n=627) to 0.535 for 31-50 (n=903). The table includes each group's base rate.
 
-- The forest beats the boosted model on all five folds and ties the logistic regression, so nothing is lost by choosing it.
-- Isotonic calibration improves the Brier score on data the fit never saw.
-- The threshold is the business decision, not a modelling default, and the capacity view is what the team can act on.
+## Explanations
+
+The permutation table explains the scored model. SHAP plots explain lightgbm_tuned in log-odds. The maximum additivity gap was 0.0000000000000016 across 2,000 rows. The scored model was random_forest_tuned.
+
+| Feature | PR-AUC drop | SD |
+| --- | --- | --- |
+| contract | 0.0981 | 0.0104 |
+| plan_type | 0.0355 | 0.0065 |
+| support_calls_90d | 0.0311 | 0.0055 |
+| late_payments_6m | 0.0235 | 0.0057 |
+| monthly_charges | 0.0229 | 0.0033 |
+| tenure_months | 0.0203 | 0.0054 |
+| data_usage_gb | 0.0085 | 0.0057 |
+| region | 0.0067 | 0.0031 |
+| random_noise | 0.0002 | 0.0018 |
+
+## Limitations
+
+The costs are planning assumptions. Results describe the synthetic generator and do not measure the effect of a retention offer. Segment findings are exploratory. The earlier submission already reported test results, so this rerun checks reproducibility and cannot provide a new blind test. A controlled campaign would be needed to measure actual retention impact.

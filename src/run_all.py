@@ -10,10 +10,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import shap
 from sklearn.model_selection import cross_val_predict
 
-from src import data, evaluate, models
+from src import data, evaluate, generate_data, models, report_evidence, report_numbers, shap_plots
 from src.config import COST_FN, COST_FP, FIG, OUT, SEED
 from src.data import GROUP, ID, TARGET
 
@@ -88,6 +87,8 @@ def capacity_analysis(val_frame: pd.DataFrame, proba: np.ndarray, threshold: flo
 def main() -> None:
     FIG.mkdir(exist_ok=True)
     OUT.mkdir(exist_ok=True)
+    if not (data.DATA / "customers.csv").exists():
+        generate_data.main()
     df = data.load()
     train, val, test = data.split(df)
 
@@ -113,7 +114,7 @@ def main() -> None:
             {"model": "lightgbm_tuned", "cv_pr_auc": lgb_cv, "params": json.dumps(lgb_params),
              "note": f"early stopping picked {best_iter} trees on the validation set"},
             {"model": "random_forest_tuned", "cv_pr_auc": rf_cv, "params": json.dumps(rf_params),
-             "note": "randomized search, 8 candidates, 5 stratified folds"},
+             "note": f"randomized search, {models.search_spaces()['random_forest_n_iter']} candidates"},
             {"model": "logistic", "cv_pr_auc": plain[1]["pr_auc_mean"],
              "params": "{}", "note": "untuned baseline of the linear family"},
         ]
@@ -140,13 +141,17 @@ def main() -> None:
         selected = top_name
         print(f"\nselected model: {selected} (highest cross-validated PR-AUC, gap "
               f"{top_score - rf_score:.4f} against the random forest)")
-    pipe = rf_pipe if selected == "random_forest_tuned" else lgb_pipe
-
     X_train = train.drop(columns=[TARGET, ID, GROUP])
     y_train = train[TARGET].to_numpy()
+    if selected == "random_forest_tuned":
+        pipe = rf_pipe
+    elif selected == "logistic":
+        pipe = models.candidates()["logistic"].fit(X_train, y_train)
+    else:
+        pipe = lgb_pipe
     print("\n=== out-of-fold probabilities on the training set, for the threshold ===")
     oof = cross_val_predict(
-        pipe, X_train, y_train, cv=models.make_cv(), method="predict_proba", n_jobs=-1
+        pipe, X_train, y_train, cv=models.make_cv(), method="predict_proba", n_jobs=1
     )[:, 1]
 
     threshold, scan = evaluate.best_threshold(y_train, oof)
@@ -285,16 +290,7 @@ def main() -> None:
     shap_values = contrib[:, :-1]
     base = float(contrib[0, -1])
     raw_margin = np.asarray(booster.predict(X_lgb, raw_score=True))
-    expl_all = shap.Explanation(
-        values=shap_values, base_values=np.full(len(X_lgb), base),
-        data=X_lgb, feature_names=feature_names,
-    )
-    shap.plots.bar(expl_all, show=False)
-    plt.savefig(FIG / "shap_bar.png", dpi=150, bbox_inches="tight")
-    plt.close()
-    shap.plots.beeswarm(expl_all, show=False)
-    plt.savefig(FIG / "shap_beeswarm.png", dpi=150, bbox_inches="tight")
-    plt.close()
+    shap_plots.summary(shap_values, X_lgb, feature_names, FIG)
 
     order = np.argsort(-test_proba)
     picked = []
@@ -304,10 +300,8 @@ def main() -> None:
         if group in picked:
             continue
         picked.append(group)
-        shap.plots.waterfall(expl_all[idx], show=False)
-        plt.savefig(FIG / f"shap_waterfall_{test.iloc[idx][ID]}.png", dpi=150,
-                    bbox_inches="tight")
-        plt.close()
+        shap_plots.waterfall(shap_values[idx], feature_names, base,
+                             FIG / f"shap_waterfall_{test.iloc[idx][ID]}.png")
         written.append(f"shap_waterfall_{test.iloc[idx][ID]}.png")
         if len(picked) == 3:
             break
@@ -352,6 +346,12 @@ def main() -> None:
     fn.to_csv(OUT / "false_negatives.csv", index=False)
     print(f"false negatives at the capacity policy written: {len(fn)}")
     print(f"figures in {FIG}")
+    report_evidence.write(df, train, val, test, calib, {
+        "selected": selected, "top_model": str(top_name), "top_cv_pr_auc": top_score,
+        "forest_cv_pr_auc": rf_score, "paired_noise_band": noise_band,
+        "selected_cv_pr_auc": float(tuned.loc[tuned["model"] == selected, "cv_pr_auc"].iloc[0]),
+    })
+    report_numbers.render_files()
 
 
 if __name__ == "__main__":

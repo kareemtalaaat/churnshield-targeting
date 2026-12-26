@@ -1,0 +1,55 @@
+{
+  "seed": 42,
+  "rows": 10000,
+  "churn_rate": 0.2708,
+  "train_rows": 6000,
+  "validation_rows": 2000,
+  "test_rows": 2000,
+  "test_fraction": 0.2,
+  "validation_fraction": 0.2,
+  "folds": 5,
+  "cost_fn": 600.0,
+  "cost_fp": 60.0,
+  "features": [
+    "region",
+    "plan_type",
+    "contract",
+    "tenure_months",
+    "monthly_charges",
+    "data_usage_gb",
+    "support_calls_90d",
+    "late_payments_6m",
+    "random_noise"
+  ],
+  "churn_rule": {
+    "intercept": -2.78,
+    "month_to_month": 1.55,
+    "one_year": 0.55,
+    "support_calls": 0.34,
+    "late_payments": 0.42,
+    "charges": 0.0038,
+    "charge_center": 200.0,
+    "tenure": -0.028,
+    "tenure_center": 24.0,
+    "prepaid_intercept": -1.98,
+    "prepaid_scale": 0.45,
+    "prepaid_noise": 0.7
+  },
+  "python": "3.11.9",
+  "platform": "Windows",
+  "calibration": {
+    "brier_uncalibrated": 0.17160792025606394,
+    "brier_isotonic": 0.17272270212025495,
+    "use_calibration": false,
+    "fit_rows": 1000,
+    "check_rows": 1000
+  },
+  "selection": {
+    "selected": "random_forest_tuned",
+    "top_model": "random_forest_tuned",
+    "top_cv_pr_auc": 0.5120419775973527,
+    "forest_cv_pr_auc": 0.5120419775973527,
+    "paired_noise_band": 0.011430365258762966,
+    "selected_cv_pr_auc": 0.5120419775973527
+  }
+}

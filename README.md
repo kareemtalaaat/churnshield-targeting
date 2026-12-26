@@ -1,282 +1,77 @@
 # ChurnShield: telecom retention targeting
 
-A cost-based, explained and fairness-checked churn model that turns customer
-scores into a retention call list, built for NileConnect's retention manager.
+ChurnShield ranks synthetic telecom customers for a retention call. The cost assumptions are 600 EGP per missed churner and 60 EGP per unnecessary call.
 
-**What it decides.** Who gets a retention call this week. A missed churner costs
-about **600 EGP** in lost margin; a call and an offer to someone who would have
-stayed costs about **60 EGP**. Both figures are planning assumptions from
-Finance, and the sensitivity of the answer to them is reported.
+## Result
 
-**What it found.**
+The selected model is **random_forest_tuned**. On 2,000 test customers, PR-AUC (average precision) is **0.5060**, compared with **0.2710** for a constant-score baseline on the same test rows. At threshold 0.09, the policy calls 1,827 customers, with precision 29.2% and recall 98.5%.
 
-<!-- numbers:headline:begin -->
-On the 2,000 test customers the base rate is 27.1% (542 churners). The cost-optimal threshold is **0.09**, which calls 1,827 customers (91.3%), catches 534 of the 542 churners (recall 98.5%) at precision 29.2%, and costs **82,380 EGP** (41.19 EGP per customer). The same test rows cost 325,200 EGP to call nobody and 87,480 EGP to call everyone, and 262,860 EGP at a plain 0.50 threshold. All five figures are measured on the test set, the same rows the policy is scored on.
-<!-- numbers:headline:end -->
+Test PR-AUC exceeds the constant-score test baseline by **+0.2350**. The policy costs **82,380 EGP**. Calling nobody costs 325,200 EGP and calling everyone costs 87,480 EGP on the same rows. The saving against the cheaper reference is **5,100 EGP**.
 
-The model's real value is ranking inside a capacity limit rather than the headline
-threshold: at a 10:1 cost ratio almost every customer clears the call cutoff, so the
-useful question is who to call first when the team can only work part of the list.
+The capacity policy uses a cutoff chosen on validation data. Its test list can contain a different number of customers than the validation target.
 
-The model is close to blind on customers who are **not on month-to-month contracts**,
-and the two call policies produce different fairness pictures by age group. Both are
-reported rather than averaged away; the segment table is `outputs/segment_errors.csv`
-and the fairness gaps are below.
+## Run locally
 
----
+Run these commands from the repository root.
 
-## 0. How the numbers in these documents are produced
+On macOS or Linux
 
-Every figure in the headline, the cost-sensitivity table, the capacity table, the
-model comparison and both fairness tables is generated from `outputs/` by
-`src/report_numbers.py`, between `<!-- numbers:NAME:begin -->` markers. Nothing in
-those blocks is typed by hand:
-
-```
-python -m src.report_numbers          # rewrite the blocks from outputs/
-python -m src.report_numbers --check  # exit 1 if any block is stale
-```
-
-Run the second command before handing in; it fails if a document and the evidence
-have drifted apart, which is what the round-3 feedback was about.
-
----
-
-## 1. What is in this repository
-
-| File | What it is |
-| --- | --- |
-| `PLAN.md` | the plan, written before any model was fitted: costs, splits, threshold rule, selection rule |
-| `data_card.md` | the generator, every column, the churn rule, the three deliberate design choices |
-| `model_selection_report.md` | the comparison, the noise analysis, tuning, the threshold, calibration, the one-time test result, fairness |
-| `error_analysis_notes.md` | segment errors with bootstrap intervals, and the two findings |
-| `ai_review_log.md` | nine assistant suggestions, what was accepted, what was rejected, and the number that decided |
-| `src/generate_data.py` | seeded generator for 10,000 customers |
-| `src/data.py` | load, feature lists, the stratified 60/20/20 split |
-| `src/models.py` | candidates, comparison, paired fold analysis, tuning, early stopping |
-| `src/evaluate.py` | cost threshold, calibration, fairness, segment errors, permutation importance, test metrics |
-| `src/run_all.py` | the whole project in the documented order |
-| `outputs/` | every number the reports quote |
-| `figures/` | reliability diagram, SHAP bar, beeswarm and three waterfall plots |
-
----
-
-## 2. Install and run
-
-Python 3.10 or later; built and run on Linux (Ubuntu 24.04) with Python 3.11 on CPU.
-
-```bash
+~~~bash
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python -m src.generate_data        # writes data/customers.csv, seed 42
-python -m src.run_all              # about 2 minutes end to end
-```
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m src.run_all
+python -m src.report_numbers --check
+~~~
 
-`data/customers.csv` is git-ignored and regenerated by the first command. Every
-table in `outputs/` is committed, so the numbers can be checked without running
-anything. Runtime on this machine: the generator takes 0.2 s, `run_all` about
-110 s, of which the random forest comparison and search are most of it.
+On Windows PowerShell
 
----
+~~~powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m src.run_all
+.venv\Scripts\python.exe -m src.report_numbers --check
+~~~
 
-## 3. The data
+The pipeline generates the data if it is missing, trains the models, writes evidence and figures, and refreshes the reports. A GitHub Actions workflow also runs the checks on Linux.
 
-10,000 synthetic customers, seed 42, **27.25% churn**, split once into 6,000
-training, 2,000 validation and 2,000 test customers, stratified on the label.
-`data_card.md` has the full dictionary and the churn rule.
+The recorded run used Python 3.11.9 on Windows. The seed was 42. Model timings and small numerical differences can vary by platform.
 
-Three design choices are deliberate and documented there:
+## Data and method
 
-- `age_group` has different base rates and is correlated with `plan_type`, so a **proxy** for age is possible. The fairness check exists to see whether the model picked it up.
-- `age_group` is **never a feature**; `src/data.py` asserts it.
-- The **prepaid** segment has a weaker, noisier churn signal, so the error analysis has something real to find.
+The generated table has 10,000 customers and a churn rate of 27.1%. The training, validation and test splits contain 6,000, 2,000 and 2,000 rows. The age group is excluded from model features and retained for fairness checks.
 
----
+Candidates use the same 5 stratified training folds. Preprocessing is fitted inside each fold. Thresholds use out-of-fold training probabilities, calibration is checked on a held-out part of validation, and the test set is scored after selection.
 
-## 4. Protocol
+## Candidate comparison
 
-| Step | What was done |
+| Model | Weighting | CV PR-AUC mean ± SD | CV ROC-AUC mean ± SD | Fit time (s) |
+| --- | --- | --- | --- | --- |
+| baseline_prior | plain | 0.2708 ± 0.0000 | 0.5000 ± 0.0000 | 0.02 |
+| logistic | plain | 0.5086 ± 0.0275 | 0.7208 ± 0.0125 | 0.03 |
+| random_forest | plain | 0.5038 ± 0.0221 | 0.7162 ± 0.0161 | 0.95 |
+| lightgbm | plain | 0.4695 ± 0.0265 | 0.6889 ± 0.0137 | 0.26 |
+| baseline_prior | class_weight | 0.2708 ± 0.0000 | 0.5000 ± 0.0000 | 0.02 |
+| logistic | class_weight | 0.5036 ± 0.0275 | 0.7208 ± 0.0120 | 0.03 |
+| random_forest | class_weight | 0.5026 ± 0.0239 | 0.7163 ± 0.0165 | 0.91 |
+| lightgbm | class_weight | 0.4667 ± 0.0256 | 0.6848 ± 0.0138 | 0.26 |
+
+## Files
+
+| File | Purpose |
 | --- | --- |
-| Split | stratified 60/20/20, seed 42, once |
-| Comparison | prior baseline, scaled logistic regression, random forest and LightGBM on the same 5 stratified folds of the training set, every scaler and encoder inside the pipeline |
-| Imbalance | all four re-run with class weights, and the comparison is reported |
-| Tuning | randomized search on the training set for the forest and the boosted model; the boosted model's tree count from **early stopping on the validation set** (123 trees) |
-| Selection | highest cross-validated PR-AUC, with a tie rule fixed in advance: a gap inside the fold-to-fold spread is a tie, and a tie goes to the tree model so the explanations use a tree explainer |
-| Threshold | scanned **0.01 to 0.95** on **out-of-fold training** probabilities, minimising 600 x FN + 60 x FP, with a sensitivity check at 300 and 1,200 |
-| Calibration | isotonic, fitted on the validation set, applied only because it improved the Brier score (0.1712 to 0.1683) |
-| Test | opened **once**, after the model, threshold and calibration were frozen |
+| `PLAN.md` | Original project plan |
+| `data_card.md` | Synthetic data and generation rule |
+| `model_selection_report.md` | Comparison, cost, calibration and fairness |
+| `error_analysis_notes.md` | Exploratory segment results and missed customers |
+| `ai_review_log.md` | Review of assistant suggestions |
+| `src/run_all.py` | End-to-end pipeline |
+| `src/report_numbers.py` | Generates and checks the reports |
+| `outputs/` | Evidence used by the reports |
+| `figures/` | Calibration and explanation plots |
 
----
+The reports are generated from `outputs/`. Edit the generator to change their wording. The check compares each complete document with its generated version and exits with an error if any differs.
 
-## 5. Results
+## Limits
 
-| Candidate | PR-AUC | ROC-AUC |
-| --- | --- | --- |
-| Prior baseline | 0.2708 ± 0.0000 | 0.5000 ± 0.0000 |
-| Logistic regression | 0.5086 ± 0.0275 | 0.7208 ± 0.0125 |
-| Random forest | 0.5038 ± 0.0221 | 0.7162 ± 0.0161 |
-| LightGBM | 0.4695 ± 0.0265 | 0.6889 ± 0.0137 |
-| Random forest, tuned (**selected**) | 0.5120 (CV) | 0.7189 (test) |
-
-Logistic minus forest is +0.0048 ± 0.0083 across the five folds and changes sign
-(it runs from -0.0094 to +0.0125), so the top two are tied; the forest takes the
-tie. Logistic minus LightGBM is +0.0391 ± 0.0114 and positive on every fold, so
-that gap is real. Class weights changed nothing material (0.5036 / 0.5026 /
-0.4667) because they move the probabilities, not the ranking. The two randomized
-searches are documented in `outputs/tuning_search_space.json`: LightGBM drew 15
-of 972 combinations over n_estimators 200-600, num_leaves 15-63, learning rate
-0.02-0.1, min_child_samples 10-40 and subsample / colsample 0.7-1.0; the forest
-drew 8 of 96 over n_estimators 200-300, max_depth None/6/10/16,
-min_samples_leaf 1-20 and max_features sqrt/0.5/1.0, both scored by average
-precision on five stratified folds of the training set.
-
-<!-- numbers:margin:begin -->
-**Margin over the baseline.** The prior baseline scores PR-AUC 0.2708 on the cross-validated folds; the shipped model scores 0.5060 on the test set, a margin of **+0.2352 PR-AUC**. In money, the policy costs 82,380 EGP against 87,480 EGP for calling everyone and 325,200 EGP for calling nobody, so it saves **5,100 EGP** against the cheaper of the two naive policies, on the same test rows.
-<!-- numbers:margin:end -->
-
-**Test set, once:** PR-AUC 0.5060, ROC-AUC 0.7189, precision 0.292, recall 0.985,
-confusion matrix TP 534 / FP 1,293 / FN 8 / TN 165, expected cost **82,380 EGP**
-(41.19 EGP per customer). The comparison is like for like: on the same 2,000 test
-rows, calling nobody costs **325,200 EGP** (542 churners x 600) and calling
-everyone costs **87,480 EGP** (1,458 non-churners x 60), so the policy saves
-242,820 EGP against the first and 5,100 EGP against the second. At a plain 0.50
-threshold the same test set costs **262,860 EGP** (131.43 per customer), which is
-why the threshold matters more than the model. Every one of those numbers is
-computed on the test set, in `outputs/test_reference_costs.json`.
-
----
-
-## 6. The threshold, and what the costs imply
-
-<!-- numbers:sensitivity:begin -->
-| Cost per missed churner | Cost per call | Best threshold | Share called | Recall | Expected cost (out-of-fold training) |
-| --- | --- | --- | --- | --- | --- |
-| 300 EGP | 60 EGP | 0.18 | 69.5% | 88.4% | 220,860 EGP |
-| 600 EGP | 60 EGP | 0.09 | 91.2% | 98.5% | 246,720 EGP |
-| 1,200 EGP | 60 EGP | 0.07 | 94.2% | 99.4% | 254,340 EGP |
-
-These are out-of-fold training costs, which is where the threshold is chosen. They are not comparable with the test-set policy cost above, which is why the two tables are kept apart.
-<!-- numbers:sensitivity:end -->
-
-A customer is worth calling once their churn probability passes
-60 / (60 + 600) = 9.1%, and most customers clear that. **The cost-optimal policy
-is to call nearly everyone**, which is the arithmetic of the assumptions rather
-than a modelling result. What the model adds is ranking inside a capacity limit,
-measured on the validation set:
-
-<!-- numbers:capacity2:begin -->
-| Calls | Share of customers | Precision | Recall | Expected cost (test) | Cost per customer | Probability cutoff |
-| --- | --- | --- | --- | --- | --- | --- |
-| 250 | 12.5% | 58.0% | 26.8% | 243,900 EGP | 122 EGP | 0.4206 |
-| 500 | 25.0% | 48.8% | 45.1% | 193,560 EGP | 97 EGP | 0.3485 |
-| 1000 | 50.0% | 39.9% | 73.8% | 121,260 EGP | 61 EGP | 0.2503 |
-| 2000 | 100.0% | 27.1% | 100.0% | 87,540 EGP | 44 EGP | 0.0189 |
-| 1798 | 89.9% | 29.5% | 98.2% | 82,020 EGP | 41 EGP | 0.0900 |
-<!-- numbers:capacity2:end -->
-
-Both lists ship: `outputs/retention_call_list.csv` at 0.09, which is 1,827 of
-2,000 test customers at precision 0.292 and recall 0.985, and
-`outputs/retention_call_list_capacity_500.csv` at the top-500 cutoff (0.348; on
-the test set that list is 531 customers at precision 0.493 and recall 0.483).
-
-Calibration is decided out of sample, not in it: isotonic regression is fitted on
-the first half of the validation rows and scored on the second half. It made the
-Brier score worse there (0.1727 against 0.1716, a loss of 0.0011), so the shipped
-probabilities are the forest's own and no calibration is applied.
-
----
-
-## 7. Explanations
-
-`outputs/permutation_importance.csv` (permutation, PR-AUC, test set):
-
-| Feature | Importance |
-| --- | --- |
-| contract | 0.0981 ± 0.0104 |
-| plan_type | 0.0355 ± 0.0065 |
-| support_calls_90d | 0.0311 ± 0.0055 |
-| late_payments_6m | 0.0235 ± 0.0057 |
-| monthly_charges | 0.0229 ± 0.0033 |
-| tenure_months | 0.0203 ± 0.0054 |
-| data_usage_gb | 0.0085 ± 0.0057 |
-| region | 0.0067 ± 0.0031 |
-| **random_noise** | **0.0002 ± 0.0018** |
-
-The figure is `figures/permutation_importance.png`. `random_noise` sits at the
-bottom with an interval that straddles zero, which is what a column with no
-signal should do: it is a standard normal draw and it is not part of the churn
-rule, so it cannot matter.
-
-SHAP is reported in **log-odds**, the boosted model's raw margin, not in
-probability: `figures/shap_bar.png`, `figures/shap_beeswarm.png` and three
-waterfall plots in `figures/`, one for the highest-risk customer in each age
-group. Additivity is checked against the raw margin: the SHAP sum plus the base
-value reproduces it to **1.55e-15** across all 2,000 test rows
-(`outputs/shap_units.json`). The forest, which is the model that scores, has no
-additive margin, so its feature effects are the permutation table above; the
-log-odds attributions come from the boosted candidate, and the file says so.
-
----
-
-## 8. Fairness by age group
-
-| Policy | Group | n | Base rate | Selection rate | TPR | FPR |
-| --- | --- | --- | --- | --- | --- | --- |
-| cost-optimal 0.09 | 18-30 | 627 | 0.255 | 0.959 | 0.975 | 0.953 |
-| cost-optimal 0.09 | 31-50 | 903 | 0.298 | 0.907 | 0.993 | 0.871 |
-| cost-optimal 0.09 | 51+ | 470 | 0.240 | 0.866 | 0.982 | 0.829 |
-| capacity-500 0.348 | 18-30 | 627 | 0.255 | 0.225 | 0.381 | 0.171 |
-| capacity-500 0.348 | 31-50 | 903 | 0.298 | 0.299 | 0.535 | 0.199 |
-| capacity-500 0.348 | 51+ | 470 | 0.240 | 0.255 | 0.504 | 0.176 |
-
-| Gap | Cost-optimal | Capacity-500 |
-| --- | --- | --- |
-| Demographic parity difference | 0.093 | 0.074 |
-| Disparate impact ratio | 0.903 | 0.752 |
-| Equal opportunity difference | 0.018 | 0.154 |
-
-At the cost-optimal threshold the gaps look small only because the policy calls
-almost everyone. At the capacity limit, where the model actually chooses, the
-oldest group's churners are caught at 50.4% and the middle group's at 53.5%,
-against 38.1% for the youngest, and the selection rate for 18-30 is 0.225 against
-0.299 for 31-50. The 18-30 group is mostly prepaid and the prepaid segment is
-where the model is weakest (section 9 gives the numbers), so this is consistent
-with the model doing worse where the signal is thinner. It is a real fairness
-finding for the manager, and `age_group` is not a feature.
-
----
-
-## 9. Segment errors
-
-`outputs/segment_errors.csv` reports n, churn rate, error rate, recall and
-precision with bootstrap 95% intervals for region, contract, tenure band and plan
-type, on the validation set at the capacity cutoff. Segments under 100 rows are
-flagged rather than interpreted.
-
-**Contract.** Recall is **0.569 on month-to-month** (95% interval 0.522-0.620),
-**0.064 on one-year** (0.021-0.117) and **0.000 on two-year**. The month-to-month
-interval does not overlap the one-year interval. A two-year customer who is about
-to leave will almost never appear on the call list.
-
-**Plan type, the weaker-signal segment.** Prepaid is built to be harder than
-postpaid, and the generated plan table in `error_analysis_notes.md` shows the
-consequence in the shipped list: prepaid is the larger share of the calls and the
-smaller share of the churners found. The per-segment recall with its interval is in
-`outputs/segment_errors.csv`, so the misses are
-concentrated exactly where the signal is thinnest.
-`error_analysis_notes.md` lists the highest-risk missed customers with their
-numbers.
-
----
-
-## 10. Limitations
-
-1. **The data is synthetic.** It encodes a churn rule written in advance, so the model can only recover that rule. Nothing here predicts real customers.
-2. **The cost figures are assumptions.** 600 EGP and 60 EGP come from Finance. The threshold moves from 0.17 to 0.07 when the miss cost moves from 300 to 600, and the report says so.
-3. **At the stated costs the optimal policy is to call almost everyone**, so the model's measured value is in ranking within a capacity limit, not in the threshold itself.
-4. **PR-AUC around 0.48 is modest.** The signal in the synthetic data is limited by design, and the honest reading is "better than random, far from decisive".
-5. **Two-year contracts are effectively excluded** by the threshold: their churn rate is 9.1% and their churners are not separable with these features.
-6. **The fairness gaps are reported, not fixed.** No mitigation (reweighting, per-group thresholds) was applied; the numbers show where a mitigation would be needed.
-7. **`plan_type` carries a proxy for age.** It is a legitimate customer attribute, but its importance (0.0381) is partly an age effect, and the fairness table is how that is kept visible.
-8. **The segment analysis is a screen on 2,000 validation customers**, not a verdict, and every rate carries an interval.
+These are synthetic customers and assumed costs. The policy has not been tested in a live retention campaign. Age is excluded from the features, but other features may act as proxies. Review the fairness and segment results before using a policy.

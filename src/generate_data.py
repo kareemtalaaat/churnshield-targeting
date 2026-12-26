@@ -7,6 +7,20 @@ import pandas as pd
 
 from src.config import (AGE_GROUPS, CONTRACTS, DATA, N_CUSTOMERS, PLANS, REGIONS, SEED)
 
+CHURN_RULE = {
+    "intercept": -2.78,
+    "month_to_month": 1.55,
+    "one_year": 0.55,
+    "support_calls": 0.34,
+    "late_payments": 0.42,
+    "charges": 0.0038,
+    "charge_center": 200.0,
+    "tenure": -0.028,
+    "tenure_center": 24.0,
+    "prepaid_intercept": -1.98,
+    "prepaid_scale": 0.45,
+    "prepaid_noise": 0.7,
+}
 
 def sigmoid(x: np.ndarray) -> np.ndarray:
     return 1.0 / (1.0 + np.exp(-x))
@@ -59,17 +73,20 @@ def build() -> pd.DataFrame:
 
                                                                           
     logit = (
-        -2.78
-        + 1.55 * (contract == "month-to-month")
-        + 0.55 * (contract == "one-year")
-        + 0.34 * support_calls_90d
-        + 0.42 * late_payments_6m
-        + 0.0038 * (monthly_charges - 200.0)
-        - 0.028 * (tenure_months - 24.0)
+        CHURN_RULE["intercept"]
+        + CHURN_RULE["month_to_month"] * (contract == "month-to-month")
+        + CHURN_RULE["one_year"] * (contract == "one-year")
+        + CHURN_RULE["support_calls"] * support_calls_90d
+        + CHURN_RULE["late_payments"] * late_payments_6m
+        + CHURN_RULE["charges"] * (monthly_charges - CHURN_RULE["charge_center"])
+        + CHURN_RULE["tenure"] * (tenure_months - CHURN_RULE["tenure_center"])
     )
                                                                                          
     prepaid = plan_type == "prepaid"
-    logit = np.where(prepaid, -1.98 + 0.45 * (logit + 2.78) + 0.7 * rng.normal(0, 1, n), logit)
+    prepaid_logit = (CHURN_RULE["prepaid_intercept"]
+                     + CHURN_RULE["prepaid_scale"] * (logit - CHURN_RULE["intercept"])
+                     + CHURN_RULE["prepaid_noise"] * rng.normal(0, 1, n))
+    logit = np.where(prepaid, prepaid_logit, logit)
 
     p = sigmoid(logit)
     churn = (rng.random(n) < p).astype(int)

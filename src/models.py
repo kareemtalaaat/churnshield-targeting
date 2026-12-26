@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import time
+import json
 
 import lightgbm as lgb
 import numpy as np
@@ -12,7 +12,7 @@ from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold, cross_val_score
+from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold, cross_validate
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
@@ -60,7 +60,7 @@ def candidates(imbalance: bool = False) -> dict[str, Pipeline]:
                     "model",
                     RandomForestClassifier(
                         n_estimators=300, min_samples_leaf=5, class_weight=cw,
-                        random_state=SEED, n_jobs=-1,
+                        random_state=SEED, n_jobs=2,
                     ),
                 ),
             ]
@@ -73,7 +73,7 @@ def candidates(imbalance: bool = False) -> dict[str, Pipeline]:
                     lgb.LGBMClassifier(
                         n_estimators=400, learning_rate=0.05, num_leaves=31,
                         subsample=0.9, colsample_bytree=0.9, random_state=SEED,
-                        verbose=-1,
+                        verbose=-1, n_jobs=2,
                         scale_pos_weight=(1 if not imbalance else 3.0),
                     ),
                 ),
@@ -88,10 +88,10 @@ def compare(train, imbalance: bool = False) -> list[dict]:
     X, y = train.drop(columns=["churn", "customer_id", "age_group"]), train["churn"]
     rows = []
     for name, pipe in candidates(imbalance).items():
-        start = time.perf_counter()
-        pr = cross_val_score(pipe, X, y, cv=cv, scoring="average_precision", n_jobs=1)
-        roc = cross_val_score(pipe, X, y, cv=cv, scoring="roc_auc", n_jobs=1)
-        elapsed = time.perf_counter() - start
+        scores = cross_validate(pipe, X, y, cv=cv,
+                                scoring={"pr": "average_precision", "roc": "roc_auc"}, n_jobs=1)
+        pr, roc = scores["test_pr"], scores["test_roc"]
+        elapsed = float(scores["fit_time"].mean())
         rows.append(
             {
                 "model": name,
@@ -101,7 +101,7 @@ def compare(train, imbalance: bool = False) -> list[dict]:
                 "roc_auc_mean": float(roc.mean()),
                 "roc_auc_std": float(roc.std()),
                 "fit_seconds": elapsed,
-                "fold_pr_auc": list(np.round(pr, 4)),
+                "fold_pr_auc": json.dumps(pr.tolist()),
             }
         )
         print(f"{name:15s} PR-AUC {pr.mean():.4f} +/- {pr.std():.4f} | "
@@ -166,17 +166,17 @@ def fit_with_early_stopping(train, val, params: dict):
                     min_child_samples=params.get("min_child_samples", 20),
                     subsample=params.get("subsample", 0.9),
                     colsample_bytree=params.get("colsample_bytree", 0.9),
-                    random_state=SEED, verbose=-1,
+                    random_state=SEED, verbose=-1, n_jobs=2,
                 ),
             ),
         ]
     )
-    pipe.fit(
-        X_tr, y_tr,
-        model__eval_set=[(pipe.named_steps["prep"].fit_transform(X_val), y_val)],
-        model__eval_metric="average_precision",
-        model__callbacks=[lgb.early_stopping(50, verbose=False)],
-    )
+    prep = pipe.named_steps["prep"]
+    model = pipe.named_steps["model"]
+    train_features = prep.fit_transform(X_tr)
+    val_features = prep.transform(X_val)
+    model.fit(train_features, y_tr, eval_set=[(val_features, y_val)],
+              eval_metric="average_precision", callbacks=[lgb.early_stopping(50, verbose=False)])
     best_iter = int(pipe.named_steps["model"].best_iteration_ or pipe.named_steps["model"].n_estimators)
     print(f"early stopping picked {best_iter} trees on the validation set")
     return pipe, best_iter
@@ -184,7 +184,7 @@ def fit_with_early_stopping(train, val, params: dict):
 
 def paired_comparison(rows: list[dict], top: list[str]) -> pd.DataFrame:
     """Fold-by-fold PR-AUC differences between candidates, to judge noise."""
-    by_model = {r["model"]: np.array(r["fold_pr_auc"], dtype=float) for r in rows}
+    by_model = {r["model"]: np.array(json.loads(r["fold_pr_auc"]), dtype=float) for r in rows}
     out = []
     for i in range(len(top)):
         for j in range(i + 1, len(top)):
@@ -212,7 +212,7 @@ def tune_random_forest(train, n_iter: int = 6):
     space = RANDOM_FOREST_SPACE
     search = RandomizedSearchCV(
         pipe, space, n_iter=n_iter, scoring="average_precision", cv=make_cv(),
-        random_state=SEED, n_jobs=-1, refit=True,
+        random_state=SEED, n_jobs=2, refit=True,
     )
     search.fit(X, y)
     best = {k.replace("model__", ""): v for k, v in search.best_params_.items()}
