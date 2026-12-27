@@ -1,6 +1,6 @@
 # Explain your work: ChurnShield
 
-The "Answer in writing" button on this activity returns "Not found." and the five questions never load, so the written explanation of the work is here and in the repository at this path.
+A short written explanation of the work, the decisions behind it and its limits.
 
 ## What the project does
 
