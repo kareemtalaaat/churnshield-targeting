@@ -176,6 +176,7 @@ Candidates use the same {ctx['folds']} stratified training folds. Preprocessing 
 | `error_analysis_notes.md` | Exploratory segment results and missed customers |
 | `retention_call_list.csv` | Test customers at or above the chosen threshold, sorted by probability |
 | `ai_review_log.md` | Review of assistant suggestions |
+| `EXPLAIN_YOUR_WORK.md` | Written explanation of the work, its decisions and its limits |
 | `src/run_all.py` | End-to-end pipeline: data, comparison, tuning, cost, test, fairness |
 | `src/explain.py` | Permutation importance and SHAP for the frozen model |
 | `src/report_numbers.py` | Generates and checks the reports |
