@@ -73,6 +73,17 @@ def plot_beeswarm(values: np.ndarray, X: pd.DataFrame) -> None:
     plt.close(fig)
 
 
+def plot_bar(summary: pd.DataFrame) -> None:
+    ordered = summary.iloc[::-1]
+    fig, ax = plt.subplots(figsize=(7, 4.6))
+    ax.barh(ordered["feature"], ordered["mean_abs_shap"], color=ORANGE)
+    ax.set_xlabel("mean absolute SHAP value (log-odds)")
+    ax.set_title("SHAP bar: average size of each column's contribution")
+    fig.tight_layout()
+    fig.savefig(FIG / "shap_bar.png")
+    plt.close(fig)
+
+
 def plot_waterfall(explanation, index: int, title: str, path) -> None:
     shap.plots.waterfall(explanation[index], max_display=10, show=False)
     fig = plt.gcf()
@@ -107,22 +118,29 @@ def run(pipe, test: pd.DataFrame, proba: np.ndarray) -> dict:
                .sort_values("mean_abs_shap", ascending=False).reset_index(drop=True))
     summary.to_csv(OUT / "shap_summary.csv", index=False)
     plot_beeswarm(values, sample)
+    plot_bar(summary)
 
     explanation = shap.Explanation(values=values, base_values=np.ravel(explainer.expected_value)[0],
                                    data=np.asarray(matrix), feature_names=list(sample.columns))
-    order = np.argsort(-proba)[:200]
-    riskiest = X.index.get_indexer(order)[0]
-    position = list(sample.index).index(riskiest) if riskiest in sample.index else 0
-    plot_waterfall(explanation, position, "Highest-scoring customer in the test rows",
-                   FIG / "shap_waterfall_highest_risk.png")
-
-    missed = np.where((y == 1) & (proba < 0.5))[0]
-    if len(missed):
-        missed_index = X.index[missed[0]]
-        if missed_index in sample.index:
-            plot_waterfall(explanation, list(sample.index).index(missed_index),
-                           "A churner the rule misses, scored below 0.5",
-                           FIG / "shap_waterfall_missed_churner.png")
+    sample_positions = {index: position for position, index in enumerate(sample.index)}
+    ranked = np.argsort(-proba)
+    chosen = []
+    for index in ranked:
+        if X.index[index] in sample_positions:
+            chosen.append(X.index[index])
+        if len(chosen) >= 1:
+            break
+    missed = [index for index in np.argsort(proba) if y[index] == 1 and X.index[index] in sample_positions]
+    picked = [(chosen[0], "shap_waterfall_highest_risk.png", "Highest-scoring customer in the test rows")]
+    if missed:
+        picked.append((missed[0], "shap_waterfall_missed_churner.png",
+                       "A churner the rule scores lowest"))
+    middle = [index for index in ranked if X.index[index] in sample_positions]
+    if middle:
+        picked.append((middle[len(middle) // 2], "shap_waterfall_middle_risk.png",
+                       "A customer in the middle of the ranked list"))
+    for index, filename, title in picked:
+        plot_waterfall(explanation, sample_positions[X.index[index]], title, FIG / filename)
     return {"additivity_check": check, "top_features": summary.head(5)["feature"].tolist()}
 
 

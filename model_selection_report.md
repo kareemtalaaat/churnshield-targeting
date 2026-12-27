@@ -32,7 +32,7 @@ logistic pipeline.
 | logistic_elasticnet | 0.5126 | 0.0252 | 0.7446 | 0.05 |
 | random_forest | 0.4865 | 0.0186 | 0.7310 | 1.66 |
 | extra_trees | 0.4572 | 0.0206 | 0.7100 | 1.57 |
-| lightgbm | 0.4761 | 0.0131 | 0.7208 | 0.29 |
+| lightgbm | 0.4761 | 0.0131 | 0.7208 | 0.30 |
 
 The baseline is a stratified dummy, which is the honest floor for a 25% positive class. The brief
 asks for a baseline, a logistic regression, a random forest and a boosted model; extremely
@@ -159,7 +159,7 @@ spent. Overall the mean predicted probability is
 | two-year | 713 | 0.145 | 0.094 | 0.0845 |
 | all | 2,400 | 0.326 | 0.257 | 0.1645 |
 
-The probabilities are close enough to use as a ranking and as a cutoff; they are not accurate enough
+`figures/reliability_diagram.png` draws the same check bin by bin. The probabilities are close enough to use as a ranking and as a cutoff; they are not accurate enough
 to be read as the money a single customer is worth, which is why the policy is expressed as a list
 and a cutoff rather than as an expected saving per customer.
 
@@ -198,7 +198,10 @@ SHAP, mean absolute value on a sample of 1200 test rows:
 The SHAP values were checked against the model's own margin before anything was plotted: the largest
 absolute gap between the summed contributions and the raw score is
 0.0000000000, against a tolerance of 1e-6, so the explanation
-adds up. The figures are `figures/permutation_pr_auc.png` and `figures/shap_beeswarm.png`.
+adds up. The figures are `figures/permutation_pr_auc.png`, `figures/shap_bar.png`,
+`figures/shap_beeswarm.png`, and three individual explanations in log-odds units:
+`figures/shap_waterfall_highest_risk.png`, `figures/shap_waterfall_middle_risk.png` and
+`figures/shap_waterfall_missed_churner.png`.
 
 The two methods agree on the top of the list, and neither is causal: a feature can matter because it
 carries another feature with it.
@@ -234,19 +237,28 @@ more than the point estimates suggest.
 
 ## 12. Errors by segment
 
-| Grouping | Segment | Customers | Churn rate | Error rate | Recall | Missed |
-| --- | --- | --- | --- | --- | --- | --- |
-| contract | monthly | 969 | 42.2% | 39.2% | 68.2% | 130 |
-| contract | annual | 720 | 18.5% | 19.6% | 15.8% | 112 |
-| contract | two-year | 711 | 10.5% | 10.4% | 1.3% | 74 |
-| region | Upper Egypt | 273 | 24.2% | 28.2% | 54.5% | 30 |
-| region | Delta | 499 | 28.1% | 26.1% | 47.1% | 74 |
-| region | Greater Cairo | 1,007 | 24.4% | 25.0% | 47.2% | 130 |
-| region | Alexandria | 482 | 27.6% | 23.2% | 51.9% | 64 |
-| region | Canal | 139 | 23.0% | 17.3% | 43.8% | 18 |
+| Grouping | Segment | Customers | Churn rate | Error rate | Recall | AUC | Small? |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| contract | monthly | 964 | 42.0% | 42.9% | 66.7% | 0.652 | no |
+| contract | annual | 723 | 20.1% | 21.0% | 13.8% | 0.660 | no |
+| contract | two-year | 713 | 9.4% | 10.0% | 0.0% | 0.646 | no |
+| payment method | cash | 554 | 35.0% | 35.7% | 68.6% | 0.744 | no |
+| payment method | wallet | 550 | 27.5% | 25.3% | 44.4% | 0.764 | no |
+| payment method | card | 1,296 | 21.0% | 23.1% | 33.1% | 0.741 | no |
+| tenure band (months, binned) | 0 | 306 | 44.8% | 40.2% | 73.0% | 0.695 | no |
+| tenure band (months, binned) | 1 | 942 | 33.5% | 36.2% | 55.1% | 0.691 | no |
+| tenure band (months, binned) | 2 | 744 | 17.9% | 19.0% | 12.0% | 0.714 | no |
+| tenure band (months, binned) | 3 | 408 | 7.6% | 7.8% | 0.0% | 0.572 | no |
 
-These are descriptive, not tests: the segments were not pre-registered, the intervals are wide on the
-small ones, and the table is there so that a manager can see which slice the rule serves badly.
+The analysis runs on the validation predictions, so it is not scored on the rows the rule was finally
+measured on. Three groupings are covered, one of them a binned numeric column (tenure in months). The
+intervals are in `outputs/segment_errors_validation.csv`, and every segment under 150 customers is
+flagged rather than read as a pattern. These are descriptive, not tests.
+
+The weakest group is the two-year contract: the generator caps the log-odds of a long-tenure two-year
+customer, so within that segment there is little for the model to rank, which is why its AUC and
+recall sit at the bottom of the table. That is a property of the design, written down in
+`data_card.md` before the model was fitted.
 
 ## 13. Limits
 

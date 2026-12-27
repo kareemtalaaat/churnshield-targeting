@@ -65,13 +65,16 @@ def main() -> None:
     check("the SHAP values add up to the model margin", shap_check["passed"])
 
     figures = ["churn_by_contract.png", "cost_curve_oof.png", "lift_by_decile.png",
-               "calibration_val.png", "fairness_selection_rate.png", "permutation_pr_auc.png",
-               "shap_beeswarm.png"]
+               "reliability_diagram.png", "fairness_selection_rate.png",
+               "permutation_pr_auc.png", "shap_bar.png", "shap_beeswarm.png",
+               "shap_waterfall_highest_risk.png", "shap_waterfall_middle_risk.png",
+               "shap_waterfall_missed_churner.png"]
     missing = [name for name in figures if not (FIG / name).exists()]
     check(f"every figure exists (missing: {missing})", not missing)
 
-    documents = ["README.md", "data_card.md", "model_selection_report.md", "notes_on_errors.md",
-                 "EXPLAIN_YOUR_WORK.md", "PLAN.md"]
+    documents = ["README.md", "data_card.md", "model_selection_report.md",
+                 "error_analysis_notes.md", "ai_review_log.md", "EXPLAIN_YOUR_WORK.md", "PLAN.md",
+                 "requirements.txt"]
     absent = [name for name in documents if not (ROOT / name).exists()]
     check(f"every document exists (missing: {absent})", not absent)
 

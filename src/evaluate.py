@@ -250,15 +250,20 @@ def segment_errors(df: pd.DataFrame, proba: np.ndarray, threshold: float,
         tp = int(((block["pred"] == 1) & (block[TARGET] == 1)).sum())
         fp = int(((block["pred"] == 1) & (block[TARGET] == 0)).sum())
         fn = int(((block["pred"] == 0) & (block[TARGET] == 1)).sum())
-        rec_lo, rec_hi = bootstrap_mean_ci(((block["pred"] == 1) & (block[TARGET] == 1))
-                                           .to_numpy(dtype=float))
+        churners = block[block[TARGET] == 1]
+        called = block[block["pred"] == 1]
+        rec_lo, rec_hi = bootstrap_mean_ci((churners["pred"] == 1).to_numpy(dtype=float))
+        prec_lo, prec_hi = bootstrap_mean_ci((called[TARGET] == 1).to_numpy(dtype=float))
+        auc = (float(roc_auc_score(block[TARGET], block["proba"]))
+               if block[TARGET].nunique() == 2 else float("nan"))
         rows.append({
-            "segment": str(name), "n": int(len(block)),
+            "segment": str(name), "n": int(len(block)), "auc": auc,
             "churn_rate": float(block[TARGET].mean()),
             "error_rate": float(block["wrong"].mean()),
             "recall": tp / (tp + fn) if (tp + fn) else float("nan"),
             "recall_ci_low": rec_lo, "recall_ci_high": rec_hi,
             "precision": tp / (tp + fp) if (tp + fp) else float("nan"),
+            "precision_ci_low": prec_lo, "precision_ci_high": prec_hi,
             "missed": fn, "false_alarms": fp,
             "small_segment": bool(len(block) < 150),
         })

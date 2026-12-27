@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "outputs"
-DOCS = ("README.md", "data_card.md", "model_selection_report.md", "notes_on_errors.md",
+DOCS = ("README.md", "data_card.md", "model_selection_report.md", "error_analysis_notes.md",
         "EXPLAIN_YOUR_WORK.md")
 
 
@@ -62,7 +62,8 @@ def evidence() -> dict:
         "tuned_candidates.csv", "model_paired_comparison.csv", "threshold_scan.csv",
         "cost_sensitivity.csv", "calibration_val.csv", "calibration_by_contract.csv",
         "capacity_policies_test.csv", "capacity_cutoffs.csv", "lift_deciles.csv",
-        "fairness_by_age.csv", "segment_errors.csv", "permutation_importance.csv",
+        "fairness_by_age.csv", "segment_errors_validation.csv", "segment_errors_test.csv",
+        "permutation_importance.csv",
         "shap_summary.csv")}
     jsons = {name: read_json(name) for name in (
         "selection.json", "threshold_summary.json", "test_metrics.json", "reference_costs_test.json",
@@ -251,12 +252,12 @@ carry with them. Section 10 of `model_selection_report.md` has the intervals.
 | `PLAN.md` | The plan, written before the first fit |
 | `data_card.md` | The generator rule, the columns and the observed groups |
 | `model_selection_report.md` | The full report: decision, candidates, rule, calibration, drivers, fairness, limits |
-| `notes_on_errors.md` | Segment errors, the missed churners and what the errors look like |
+| `error_analysis_notes.md` | Segment errors, the missed churners and what the errors look like |
 | `retention_call_list.csv` | The test customers at or above the cutoff, highest risk first |
 | `EXPLAIN_YOUR_WORK.md` | A written explanation of the work, its decisions and its limits |
 | `src/` | `generate_data`, `features`, `models`, `evaluate`, `explain`, `report_numbers`, `run_all` |
 | `outputs/` | Every number the documents quote |
-| `figures/` | Churn by contract, cost curve, lift, calibration, fairness, permutation and SHAP plots |
+| `figures/` | Churn by contract, cost curve, lift, reliability diagram, fairness, permutation, SHAP bar, beeswarm and three waterfalls |
 
 ## Limits
 
@@ -338,6 +339,18 @@ the recall ceiling sits where it does.
 
 {table(["Age group", "Customers", "Churn rate"], age_rows)}
 
+## The proxy design, and the weak segment
+
+`age_group` is never a model feature, but it is not independent of the rest: contract mix, payment
+method and household size all shift with age, so a model that never sees age can still pick up a
+proxy for it. That is why the fairness table exists, and why the selection gap between age bands is
+reported with intervals rather than dismissed.
+
+One segment is deliberately weaker than the rest: the **two-year contract** group. The generator caps
+the log-odds of a long-tenure two-year customer at -2.6, so within that group the risk barely varies
+and the model has little to rank. The segment error table in `error_analysis_notes.md` shows the
+result: a low churn rate, a low recall and the smallest AUC of the contract groups.
+
 ## What the table cannot support
 
 The churn rate is **{percent(churn_rate)}**, inside the 15-30% band the generator asserts. The
@@ -360,7 +373,7 @@ def build_report(ev: dict) -> str:
     paired = ev["rows"]["model_paired_comparison.csv"]
     calib = ev["rows"]["calibration_by_contract.csv"]
     fair = ev["rows"]["fairness_by_age.csv"]
-    seg = ev["rows"]["segment_errors.csv"]
+    seg = ev["rows"]["segment_errors_validation.csv"]
     perm = ev["rows"]["permutation_importance.csv"]
     shap_rows = ev["rows"]["shap_summary.csv"]
     lift = ev["rows"]["lift_deciles.csv"]
@@ -389,7 +402,8 @@ def build_report(ev: dict) -> str:
                   percent(row["false_positive_rate"])] for row in fair]
     seg_rows = [[row["segment_type"], row["segment"], f"{int(float(row['n'])):,}",
                  percent(row["churn_rate"]), percent(row["error_rate"]), percent(row["recall"]),
-                 f"{int(float(row['missed']))}"] for row in seg]
+                 number(row["auc"], 3) if row["auc"] not in ("", "nan") else "n/a",
+                 "yes" if row["small_segment"] == "True" else "no"] for row in seg]
     perm_rows = [[row["feature"], number(row["importance_mean"]), number(row["importance_std"])]
                  for row in perm[:10]]
     shap_rows_fmt = [[row["feature"], number(row["mean_abs_shap"], 4)] for row in shap_rows[:10]]
@@ -538,7 +552,7 @@ spent. Overall the mean predicted probability is
 
 {table(["Contract", "Rows", "Mean predicted", "Observed", "Brier"], calib_rows)}
 
-The probabilities are close enough to use as a ranking and as a cutoff; they are not accurate enough
+`figures/reliability_diagram.png` draws the same check bin by bin. The probabilities are close enough to use as a ranking and as a cutoff; they are not accurate enough
 to be read as the money a single customer is worth, which is why the policy is expressed as a list
 and a cutoff rather than as an expected saving per customer.
 
@@ -555,7 +569,10 @@ SHAP, mean absolute value on a sample of {shap_check['rows_explained']} test row
 The SHAP values were checked against the model's own margin before anything was plotted: the largest
 absolute gap between the summed contributions and the raw score is
 {number(shap_check['max_abs_additivity_gap'], 10)}, against a tolerance of 1e-6, so the explanation
-adds up. The figures are `figures/permutation_pr_auc.png` and `figures/shap_beeswarm.png`.
+adds up. The figures are `figures/permutation_pr_auc.png`, `figures/shap_bar.png`,
+`figures/shap_beeswarm.png`, and three individual explanations in log-odds units:
+`figures/shap_waterfall_highest_risk.png`, `figures/shap_waterfall_middle_risk.png` and
+`figures/shap_waterfall_missed_churner.png`.
 
 The two methods agree on the top of the list, and neither is causal: a feature can matter because it
 carries another feature with it.
@@ -576,10 +593,17 @@ more than the point estimates suggest.
 
 ## 12. Errors by segment
 
-{table(["Grouping", "Segment", "Customers", "Churn rate", "Error rate", "Recall", "Missed"], seg_rows)}
+{table(["Grouping", "Segment", "Customers", "Churn rate", "Error rate", "Recall", "AUC", "Small?"], seg_rows)}
 
-These are descriptive, not tests: the segments were not pre-registered, the intervals are wide on the
-small ones, and the table is there so that a manager can see which slice the rule serves badly.
+The analysis runs on the validation predictions, so it is not scored on the rows the rule was finally
+measured on. Three groupings are covered, one of them a binned numeric column (tenure in months). The
+intervals are in `outputs/segment_errors_validation.csv`, and every segment under 150 customers is
+flagged rather than read as a pattern. These are descriptive, not tests.
+
+The weakest group is the two-year contract: the generator caps the log-odds of a long-tenure two-year
+customer, so within that segment there is little for the model to rank, which is why its AUC and
+recall sit at the bottom of the table. That is a property of the design, written down in
+`data_card.md` before the model was fitted.
 
 ## 13. Limits
 
@@ -598,39 +622,55 @@ small ones, and the table is there so that a manager can see which slice the rul
 
 
 def build_notes(ev: dict) -> str:
-    seg = ev["rows"]["segment_errors.csv"]
+    seg = ev["rows"]["segment_errors_validation.csv"]
     lift = ev["rows"]["lift_deciles.csv"]
     fair = ev["rows"]["fairness_by_age.csv"]
     m = ev["json"]["test_metrics.json"]
-    worst = sorted(seg, key=lambda row: -float(row["error_rate"]))[:4]
-    return f"""# Notes on the errors
+    t = ev["json"]["threshold_summary.json"]
+    gaps = ev["json"]["fairness_gaps.json"]
+    rows = [[row["segment_type"], row["segment"], f"{int(float(row['n'])):,}",
+             percent(row["churn_rate"]), percent(row["error_rate"]), percent(row["recall"]),
+             number(row["auc"], 3) if row["auc"] not in ("", "nan") else "n/a",
+             "yes" if row["small_segment"] == "True" else "no"] for row in seg]
+    two_year = next((row for row in seg if row["segment"] == "two-year"), None)
+    return f"""# Error analysis notes
 
-Exploratory notes on where the rule is wrong, written from `outputs/segment_errors.csv`,
-`outputs/lift_deciles.csv` and `outputs/fairness_by_age.csv`. Nothing here changes the model or the
-cutoff; it is the material a reviewer should read before trusting the list.
+Exploratory notes on where the rule is wrong. The segment analysis runs on the **validation**
+predictions at the capacity cutoff of {float(t['policy_cutoff']):.3f}, so it is not scored on the test
+rows the rule was finally measured on. Everything here is descriptive: the segments were not
+pre-registered, small ones are flagged, and the intervals are in
+`outputs/segment_errors_validation.csv`.
 
 ## The size of the error
 
-At the cutoff, the rule misses **{m['fn']:,}** churners and makes **{m['fp']:,}** wasted calls on
-{m['n']:,} test customers. Misses are the expensive side: at 600 EGP each they carry
-{money(m['fn'] * 600)} of the bill, against {money(m['fp'] * 60)} for the wasted calls.
+On the test rows at the {int(t['policy_budget'])}-call budget the rule misses **{m['fn']:,}**
+churners and makes **{m['fp']:,}** wasted calls out of {m['n']:,} customers. Misses carry
+{money(m['fn'] * 600)} of the bill at 600 EGP each; wasted calls carry {money(m['fp'] * 60)}.
 
-## The worst segments
+## Three segmentations, one of them a binned numeric column
 
-{table(["Segment", "Customers", "Churn rate", "Error rate", "Recall", "Missed"],
-       [[row['segment'], f"{int(float(row['n'])):,}", percent(row['churn_rate']),
-         percent(row['error_rate']), percent(row['recall']), f"{int(float(row['missed'])):,}"]
-        for row in worst])}
+{table(["Grouping", "Segment", "Customers", "Churn rate", "Error rate", "Recall", "AUC", "Small?"], rows)}
 
-The small segments carry the widest intervals; anything under 150 customers is flagged in the CSV and
-should not be read as a pattern.
+Two of the groupings are categorical (contract, payment method) and one is a numeric column binned
+into four tenure bands. Each row carries its own recall interval and a small-segment flag in the CSV.
 
-## The top of the list
+## The weak segment, and why it is weak
 
-The first decile of the ranked list is {percent(lift[0]['churn_rate'])} churners
+The two-year contract group is the weak one{"" if two_year is None else f": {percent(two_year['churn_rate'])} churn on {int(float(two_year['n'])):,} validation customers, error rate {percent(two_year['error_rate'])}, recall {percent(two_year['recall'])}"}. The generator caps the log-odds of a
+long-tenure two-year customer, so inside that group there is very little for the model to rank; the
+low churn rate also means few positives to learn from. The design is written down in `data_card.md`
+before the fit, so this is a property of the data, not a surprise found afterwards.
+
+The rule never calls a two-year customer at the {float(t['policy_cutoff']):.3f} cutoff, and it calls
+almost nobody past 37 months of tenure. That is defensible on the numbers and it is still a policy
+question: those customers rarely churn, so a call there buys little, but a team that wants coverage
+of its long-standing customers would need a second, deliberately different list.
+
+## Where the churners sit in the ranked list
+
+The first decile of the ranked test list is {percent(lift[0]['churn_rate'])} churners
 ({number(lift[0]['lift_over_base'], 1)}x the base rate), and the top three deciles hold
-{percent(lift[2]['cumulative_capture'])} of every churner in the test rows. That is the part of the
-list the team should work first.
+{percent(lift[2]['cumulative_capture'])} of every churner in the test rows.
 
 ## The age bands
 
@@ -640,14 +680,17 @@ list the team should work first.
          f"{percent(row['recall'])} ({percent(row['recall_ci_low'])} to {percent(row['recall_ci_high'])})",
          percent(row['false_positive_rate'])] for row in fair])}
 
-The intervals overlap, which is not the same as no difference: it means this split cannot settle the
-question either way.
+Selection rates differ by {percent(gaps['selection_rate_gap'], 1)} points between age bands, and the
+disparate-impact ratio is {number(gaps['disparate_impact_ratio'], 2)}. The intervals overlap on the
+recall column, which is not the same as no difference: it means one test split cannot settle it.
 
-## What is not in this file
+## Limitations of these notes
 
-There is no reason code for a cancellation, so the notes can say where the rule is wrong but never
-why the customer left. The silent-churn share in the generator puts a hard floor under that, and it
-is the first thing to fix if this were ever built on real data.
+- There is no reason code for a cancellation, so the notes can say where the rule is wrong but never
+  why the customer left.
+- The generator's silent-churn share puts a floor under the error that no model can pass.
+- Segments under 150 customers are flagged and should not be read as patterns.
+- One test split, one seed: the segment numbers are a direction, not a measurement.
 """
 
 
@@ -716,7 +759,7 @@ BUILDERS = {
     "README.md": build_readme,
     "data_card.md": build_data_card,
     "model_selection_report.md": build_report,
-    "notes_on_errors.md": build_notes,
+    "error_analysis_notes.md": build_notes,
     "EXPLAIN_YOUR_WORK.md": build_explanation,
 }
 

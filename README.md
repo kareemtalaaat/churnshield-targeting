@@ -49,7 +49,7 @@ ones.
 | logistic_elasticnet | 0.5126 | 0.0252 | 0.7446 | 0.05 |
 | random_forest | 0.4865 | 0.0186 | 0.7310 | 1.66 |
 | extra_trees | 0.4572 | 0.0206 | 0.7100 | 1.57 |
-| lightgbm | 0.4761 | 0.0131 | 0.7208 | 0.29 |
+| lightgbm | 0.4761 | 0.0131 | 0.7208 | 0.30 |
 
 The winner was chosen after tuning, by comparing the two tunable families on the same folds:
 **logistic elasticnet**, on the grounds that the two tuned candidates are 0.0114 PR-AUC apart, inside the 0.0263 fold-to-fold spread, so the simpler model wins the tie.
@@ -109,12 +109,12 @@ carry with them. Section 10 of `model_selection_report.md` has the intervals.
 | `PLAN.md` | The plan, written before the first fit |
 | `data_card.md` | The generator rule, the columns and the observed groups |
 | `model_selection_report.md` | The full report: decision, candidates, rule, calibration, drivers, fairness, limits |
-| `notes_on_errors.md` | Segment errors, the missed churners and what the errors look like |
+| `error_analysis_notes.md` | Segment errors, the missed churners and what the errors look like |
 | `retention_call_list.csv` | The test customers at or above the cutoff, highest risk first |
 | `EXPLAIN_YOUR_WORK.md` | A written explanation of the work, its decisions and its limits |
 | `src/` | `generate_data`, `features`, `models`, `evaluate`, `explain`, `report_numbers`, `run_all` |
 | `outputs/` | Every number the documents quote |
-| `figures/` | Churn by contract, cost curve, lift, calibration, fairness, permutation and SHAP plots |
+| `figures/` | Churn by contract, cost curve, lift, reliability diagram, fairness, permutation, SHAP bar, beeswarm and three waterfalls |
 
 ## Limits
 

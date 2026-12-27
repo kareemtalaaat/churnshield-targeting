@@ -100,7 +100,7 @@ def plot_calibration(curve: pd.DataFrame, brier: float) -> None:
     ax.set_title(f"Calibration on the validation rows (Brier {brier:.3f})")
     ax.legend(fontsize=8)
     fig.tight_layout()
-    fig.savefig(FIG / "calibration_val.png")
+    fig.savefig(FIG / "reliability_diagram.png")
     plt.close(fig)
 
 
@@ -305,11 +305,19 @@ def main() -> None:
     save_json(gaps, "fairness_gaps.json")
     plot_fairness(fairness)
 
+    val_frame = val.copy()
+    val_frame["tenure_band"] = features.tenure_band(val_frame["tenure_months"]).astype(str)
+    segments_val = pd.concat([
+        evaluate.segment_errors(val_frame, val_proba, policy_cutoff, "contract").assign(segment_type="contract"),
+        evaluate.segment_errors(val_frame, val_proba, policy_cutoff, "payment_method").assign(segment_type="payment method"),
+        evaluate.segment_errors(val_frame, val_proba, policy_cutoff, "tenure_band").assign(segment_type="tenure band (months, binned)"),
+    ])
+    save(segments_val, "segment_errors_validation.csv")
     segments = pd.concat([
         evaluate.segment_errors(test, test_proba, policy_cutoff, "contract").assign(segment_type="contract"),
         evaluate.segment_errors(test, test_proba, policy_cutoff, "region").assign(segment_type="region"),
     ])
-    save(segments, "segment_errors.csv")
+    save(segments, "segment_errors_test.csv")
 
     capacity_test = []
     for budget, cutoff in capacity_lists.items():

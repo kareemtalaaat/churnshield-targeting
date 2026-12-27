@@ -67,6 +67,18 @@ the recall ceiling sits where it does.
 | 30-44 | 4,914 | 26.5% |
 | 45+ | 3,918 | 20.1% |
 
+## The proxy design, and the weak segment
+
+`age_group` is never a model feature, but it is not independent of the rest: contract mix, payment
+method and household size all shift with age, so a model that never sees age can still pick up a
+proxy for it. That is why the fairness table exists, and why the selection gap between age bands is
+reported with intervals rather than dismissed.
+
+One segment is deliberately weaker than the rest: the **two-year contract** group. The generator caps
+the log-odds of a long-tenure two-year customer at -2.6, so within that group the risk barely varies
+and the model has little to rank. The segment error table in `error_analysis_notes.md` shows the
+result: a low churn rate, a low recall and the smallest AUC of the contract groups.
+
 ## What the table cannot support
 
 The churn rate is **25.7%**, inside the 15-30% band the generator asserts. The
