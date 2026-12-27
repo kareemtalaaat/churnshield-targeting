@@ -1,0 +1,15 @@
+{
+  "winner": "logistic_elasticnet",
+  "reason": "the two tuned candidates are 0.0114 PR-AUC apart, inside the 0.0263 fold-to-fold spread, so the simpler model wins the tie",
+  "treatment": "oversample",
+  "params": {
+    "l1_ratio": 0.75,
+    "C": 0.03
+  },
+  "trees": null,
+  "tuned_cv_pr_auc": {
+    "lightgbm": 0.5015217471939842,
+    "logistic_elasticnet": 0.5129417106867816
+  },
+  "fold_noise": 0.02628918425667502
+}

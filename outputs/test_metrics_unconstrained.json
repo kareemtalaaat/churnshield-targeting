@@ -1,0 +1,17 @@
+{
+  "pr_auc": 0.5021271039320736,
+  "roc_auc": 0.7436085994958691,
+  "precision": 0.25708333333333333,
+  "recall": 1.0,
+  "tp": 617,
+  "fp": 1783,
+  "fn": 0,
+  "tn": 0,
+  "cost_egp": 106980.0,
+  "cost_per_customer": 44.575,
+  "n_called": 2400,
+  "base_rate": 0.25708333333333333,
+  "n": 2400,
+  "constant_score_pr_auc": 0.25708333333333333,
+  "policy": "unconstrained cost-optimal"
+}

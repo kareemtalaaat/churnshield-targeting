@@ -1,62 +1,60 @@
 {
   "lightgbm": {
-    "model__n_estimators": [
-      200,
+    "n_estimators": [
       300,
-      400,
-      600
+      500,
+      800
     ],
-    "model__num_leaves": [
+    "num_leaves": [
+      7,
       15,
-      31,
-      63
+      31
     ],
-    "model__learning_rate": [
+    "learning_rate": [
       0.02,
-      0.05,
-      0.1
+      0.04,
+      0.08
     ],
-    "model__min_child_samples": [
-      10,
-      20,
-      40
+    "min_child_samples": [
+      15,
+      25,
+      50
     ],
-    "model__subsample": [
+    "subsample": [
       0.7,
-      0.9,
+      0.85,
       1.0
     ],
-    "model__colsample_bytree": [
-      0.7,
-      0.9,
+    "colsample_bytree": [
+      0.6,
+      0.8,
       1.0
+    ],
+    "reg_lambda": [
+      0.0,
+      1.0,
+      5.0
     ]
   },
-  "random_forest": {
-    "model__n_estimators": [
-      200,
-      300
+  "logistic_elasticnet": {
+    "C": [
+      0.03,
+      0.1,
+      0.3,
+      1.0,
+      3.0
     ],
-    "model__max_depth": [
-      null,
-      6,
-      10,
-      16
-    ],
-    "model__min_samples_leaf": [
-      1,
-      5,
-      10,
-      20
-    ],
-    "model__max_features": [
-      "sqrt",
+    "l1_ratio": [
+      0.0,
+      0.25,
       0.5,
+      0.75,
       1.0
     ]
   },
-  "lightgbm_n_iter": 15,
-  "random_forest_n_iter": 6,
+  "lightgbm_n_iter": 20,
+  "logistic_n_iter": 10,
   "scoring": "average_precision",
-  "cv": "StratifiedKFold(5, shuffle=True, seed 42)"
+  "cv": "StratifiedKFold(n_splits=5, shuffle=True, random_state=2026)",
+  "cost_ratio_used_for_class_weights": 10.0
 }

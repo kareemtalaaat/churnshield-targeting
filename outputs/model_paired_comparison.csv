@@ -1,4 +1,2 @@
-model_a,model_b,mean_pr_auc_a,mean_pr_auc_b,mean_fold_difference,std_fold_difference,min_fold_difference,max_fold_difference,all_folds_favour_a,looks_like_noise
-logistic,random_forest,0.5086169972382517,0.5037905245246803,0.0048264727135713835,0.008336250694976451,-0.009449145072901122,0.012554774407763536,False,True
-logistic,lightgbm,0.5086169972382517,0.46947279765407207,0.03914419958417962,0.011430365258762966,0.028630214602202053,0.05242465574906807,True,False
-random_forest,lightgbm,0.5037905245246803,0.46947279765407207,0.03431772687060823,0.008719950623507618,0.022052350369826,0.043017732675605436,True,False
+model_a,model_b,mean_pr_auc_a,mean_pr_auc_b,mean_fold_difference,sd_fold_difference,folds_favouring_a,folds,inside_fold_noise
+lightgbm_tuned,logistic_elasticnet_tuned,0.501522,0.5129416000000001,-0.011419599999999985,0.011031265625484676,1,5,False

@@ -1,0 +1,44 @@
+{
+  "elapsed_seconds": 63.2,
+  "seed": 2026,
+  "rows": 12000,
+  "features": [
+    "tenure_months",
+    "tenure_band",
+    "monthly_fee_egp",
+    "avg_monthly_gb",
+    "fee_per_gb",
+    "gb_per_person",
+    "outage_minutes_90d",
+    "outage_step",
+    "outage_hours_per_month",
+    "support_tickets_90d",
+    "tickets_per_year",
+    "household_size",
+    "autopay",
+    "price_increase_6m",
+    "price_shock",
+    "contract_ord",
+    "region_Delta",
+    "region_Upper Egypt",
+    "region_Canal",
+    "region_Alexandria",
+    "payment_wallet",
+    "payment_cash"
+  ],
+  "excluded": [
+    "customer_id",
+    "age_group",
+    "churn"
+  ],
+  "cost_fn_egp": 600.0,
+  "cost_fp_egp": 60.0,
+  "python": "3.10.12",
+  "winner": "logistic_elasticnet",
+  "shap_check": {
+    "rows_explained": 1200,
+    "max_abs_additivity_gap": 5.551115123125783e-16,
+    "tolerance": 1e-06,
+    "passed": true
+  }
+}

@@ -1,16 +1,6 @@
-[
-  {
-    "policy": "cost_optimal",
-    "threshold": 0.09,
-    "demographic_parity_difference": 0.09257524856629007,
-    "disparate_impact_ratio": 0.9034198321945692,
-    "equal_opportunity_difference": 0.017565055762081783
-  },
-  {
-    "policy": "capacity_500",
-    "threshold": 0.3484668723849149,
-    "demographic_parity_difference": 0.0741229394840166,
-    "disparate_impact_ratio": 0.7520999468367889,
-    "equal_opportunity_difference": 0.1540659851301115
-  }
-]
+{
+  "selection_rate_gap": 0.19732884610388446,
+  "disparate_impact_ratio": 0.43402499140204054,
+  "recall_gap": 0.18718370029576076,
+  "false_positive_rate_gap": 0.17217218994587993
+}

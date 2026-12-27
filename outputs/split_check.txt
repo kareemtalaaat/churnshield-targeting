@@ -1,5 +1,9 @@
-split sizes and churn rates
-train n=6,000 churn rate=27.083%
-validation n=2,000 churn rate=27.050%
-test n=2,000 churn rate=27.100%
-customer_id overlap: 0 shared ids across the three splits
+ChurnShield split check
+rows in the table: 12,000
+customer_id overlaps across the three splits: 0
+
+train      n=7,200 churn rate=25.708%
+validation n=2,400 churn rate=25.708%
+test       n=2,400 churn rate=25.708%
+
+features used: 22; excluded: customer_id, age_group, churn

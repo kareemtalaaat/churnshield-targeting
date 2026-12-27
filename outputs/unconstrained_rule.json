@@ -1,0 +1,9 @@
+{
+  "unconstrained_threshold": 0.02,
+  "unconstrained_calls_on_training": 7200,
+  "unconstrained_cost_egp": 320940.0,
+  "training_rows": 7200,
+  "training_base_rate": 0.25708333333333333,
+  "break_even_probability": 0.09090909090909091,
+  "note": "the break-even probability is below the base rate, so the unconstrained optimum is to call almost everyone; the capacity rule is the decision"
+}

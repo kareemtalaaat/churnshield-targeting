@@ -1,0 +1,1197 @@
+customer_id,age_group,region,contract,autopay,tenure_months,monthly_fee_egp,support_tickets_90d,outage_minutes_90d,price_increase_6m,churn,churn_probability
+NC-011467,18-29,Delta,monthly,0,6,246.46,1,270,1,1,0.8754
+NC-008938,30-44,Delta,monthly,0,9,274.21,1,320,1,1,0.8728
+NC-002875,18-29,Delta,monthly,0,10,394.79,1,350,1,1,0.8582
+NC-005685,45+,Upper Egypt,monthly,0,4,363.56,2,326,0,1,0.8464
+NC-011967,30-44,Delta,monthly,0,14,292.92,2,287,1,1,0.8433
+NC-006862,18-29,Upper Egypt,monthly,0,11,373.56,1,338,1,1,0.8415
+NC-009607,18-29,Delta,monthly,0,4,389.89,2,54,1,1,0.8176
+NC-010646,45+,Upper Egypt,monthly,0,5,328.57,0,153,1,0,0.8154
+NC-000152,30-44,Delta,monthly,0,9,214.03,2,242,1,0,0.8023
+NC-000065,45+,Delta,monthly,0,6,284.69,1,424,0,1,0.8003
+NC-009731,18-29,Upper Egypt,monthly,0,13,338.01,1,281,1,1,0.7913
+NC-010288,18-29,Upper Egypt,monthly,0,4,259.75,0,240,1,0,0.7891
+NC-006207,45+,Greater Cairo,monthly,0,15,436.16,0,290,0,1,0.7831
+NC-008193,30-44,Upper Egypt,monthly,1,4,294.28,2,286,0,0,0.7829
+NC-006291,45+,Alexandria,monthly,0,13,296.21,0,87,1,1,0.782
+NC-011834,45+,Alexandria,monthly,0,1,314.74,1,78,1,1,0.7802
+NC-003914,30-44,Delta,monthly,0,6,375.3,0,150,1,1,0.7783
+NC-002121,30-44,Greater Cairo,monthly,0,10,281.59,0,55,1,1,0.7736
+NC-005184,30-44,Delta,monthly,0,3,240.37,2,316,0,1,0.773
+NC-002210,45+,Greater Cairo,monthly,0,6,346.63,0,173,1,1,0.7718
+NC-008290,30-44,Alexandria,monthly,0,5,228.54,0,133,1,1,0.7716
+NC-007645,30-44,Upper Egypt,monthly,0,6,336.57,0,85,1,1,0.7714
+NC-008896,18-29,Greater Cairo,monthly,0,8,375.0,1,19,1,1,0.7685
+NC-002295,30-44,Greater Cairo,monthly,0,5,298.46,1,108,1,0,0.7644
+NC-000680,18-29,Alexandria,monthly,0,8,397.49,1,35,1,1,0.7634
+NC-005643,18-29,Greater Cairo,monthly,0,6,212.43,1,66,1,1,0.7569
+NC-011411,45+,Alexandria,monthly,0,17,334.25,1,191,1,1,0.753
+NC-000612,18-29,Greater Cairo,monthly,0,4,351.61,1,130,0,0,0.7521
+NC-007363,45+,Delta,monthly,0,8,223.29,3,274,0,1,0.7469
+NC-009081,30-44,Alexandria,monthly,0,1,245.87,0,16,1,1,0.7459
+NC-011393,45+,Upper Egypt,monthly,0,10,216.69,1,307,0,0,0.7425
+NC-003149,30-44,Alexandria,monthly,0,4,297.46,0,6,1,1,0.7403
+NC-002516,30-44,Greater Cairo,monthly,0,12,342.13,0,109,1,0,0.736
+NC-000158,30-44,Upper Egypt,monthly,0,7,361.85,1,170,1,1,0.7334
+NC-003032,45+,Greater Cairo,monthly,0,6,364.27,0,22,1,1,0.7323
+NC-004846,30-44,Greater Cairo,monthly,0,16,304.2,0,65,1,1,0.7302
+NC-011686,30-44,Greater Cairo,monthly,0,9,370.74,2,38,1,1,0.7288
+NC-008944,18-29,Greater Cairo,monthly,0,16,408.1,2,167,1,0,0.7268
+NC-004845,18-29,Delta,monthly,0,5,277.41,1,20,1,1,0.7266
+NC-010820,30-44,Upper Egypt,monthly,1,3,246.2,2,245,0,1,0.7255
+NC-007509,30-44,Greater Cairo,monthly,0,3,300.48,0,14,1,0,0.7255
+NC-009824,18-29,Upper Egypt,monthly,0,5,317.81,0,185,1,0,0.7234
+NC-005525,45+,Greater Cairo,monthly,0,17,316.3,0,117,1,1,0.7232
+NC-004344,30-44,Canal,monthly,1,5,278.26,2,201,1,1,0.7209
+NC-006273,18-29,Delta,monthly,1,9,276.31,1,143,1,1,0.7199
+NC-007350,30-44,Upper Egypt,monthly,0,8,426.53,0,133,1,1,0.7186
+NC-001728,18-29,Greater Cairo,monthly,0,11,365.53,2,38,1,1,0.7176
+NC-003197,30-44,Alexandria,monthly,0,12,222.2,1,129,1,1,0.716
+NC-004129,18-29,Alexandria,monthly,0,13,358.78,0,221,1,0,0.7108
+NC-003271,30-44,Greater Cairo,monthly,0,2,300.78,2,35,1,1,0.7098
+NC-000048,18-29,Alexandria,monthly,0,10,327.79,1,38,1,1,0.7097
+NC-003169,30-44,Greater Cairo,monthly,0,6,218.19,1,107,1,0,0.7087
+NC-008924,18-29,Alexandria,monthly,0,9,259.68,1,79,1,1,0.7079
+NC-004473,45+,Delta,monthly,1,6,271.2,1,359,0,1,0.7078
+NC-008866,18-29,Greater Cairo,monthly,1,10,362.63,0,42,1,1,0.7066
+NC-010930,30-44,Alexandria,monthly,0,10,356.23,0,81,1,1,0.7065
+NC-005208,18-29,Greater Cairo,monthly,0,8,276.11,1,57,1,1,0.706
+NC-003734,45+,Greater Cairo,monthly,0,15,331.71,2,98,1,0,0.7048
+NC-003606,30-44,Greater Cairo,monthly,0,6,308.22,0,44,1,0,0.7042
+NC-007439,18-29,Alexandria,monthly,0,8,300.06,0,106,1,0,0.703
+NC-010179,18-29,Greater Cairo,monthly,0,5,346.06,0,70,1,1,0.703
+NC-008302,45+,Delta,monthly,0,15,402.05,2,49,1,1,0.7011
+NC-008206,18-29,Greater Cairo,monthly,0,3,211.38,0,102,1,1,0.6999
+NC-000561,45+,Greater Cairo,monthly,0,10,349.53,0,18,1,1,0.6964
+NC-010970,18-29,Greater Cairo,monthly,1,14,409.84,1,24,1,0,0.6964
+NC-001758,30-44,Alexandria,monthly,0,3,291.33,0,54,1,0,0.6955
+NC-008664,30-44,Delta,monthly,0,8,359.08,0,96,1,1,0.6952
+NC-010959,18-29,Delta,monthly,0,14,306.62,2,55,1,0,0.6949
+NC-003262,30-44,Delta,monthly,1,4,368.72,0,117,1,0,0.6945
+NC-010212,18-29,Greater Cairo,monthly,0,8,265.59,1,86,1,0,0.694
+NC-010698,45+,Greater Cairo,monthly,0,7,354.37,2,30,1,0,0.6925
+NC-008278,18-29,Greater Cairo,monthly,0,4,325.61,0,11,1,1,0.692
+NC-005755,18-29,Greater Cairo,monthly,0,8,296.54,0,64,1,1,0.6912
+NC-011241,18-29,Upper Egypt,monthly,0,8,214.29,1,101,1,0,0.6905
+NC-002892,30-44,Greater Cairo,monthly,0,6,286.1,1,56,1,0,0.6901
+NC-002627,30-44,Greater Cairo,monthly,0,4,286.86,0,37,1,0,0.6886
+NC-000579,18-29,Delta,monthly,1,5,412.26,0,15,1,1,0.6882
+NC-000923,45+,Canal,monthly,0,9,228.05,2,82,1,1,0.6877
+NC-010479,18-29,Greater Cairo,monthly,0,12,363.31,0,7,1,1,0.6869
+NC-008940,30-44,Delta,monthly,0,5,359.5,0,44,1,0,0.6867
+NC-006044,45+,Alexandria,monthly,0,7,356.32,1,35,1,0,0.6864
+NC-008159,30-44,Greater Cairo,monthly,0,6,335.11,0,43,1,1,0.6849
+NC-005646,30-44,Upper Egypt,monthly,0,4,269.37,0,45,1,1,0.6848
+NC-008687,45+,Delta,monthly,0,1,322.97,0,44,1,1,0.6842
+NC-008761,45+,Alexandria,monthly,0,16,350.4,1,79,1,1,0.6817
+NC-001780,18-29,Upper Egypt,monthly,1,9,285.1,1,145,1,1,0.6808
+NC-010661,18-29,Upper Egypt,monthly,0,9,238.28,1,86,1,0,0.6807
+NC-000632,30-44,Greater Cairo,monthly,0,10,379.26,0,71,1,1,0.6801
+NC-006849,30-44,Canal,monthly,1,3,285.9,2,61,1,0,0.6793
+NC-006196,45+,Greater Cairo,monthly,0,15,226.42,1,91,1,0,0.6791
+NC-005519,18-29,Greater Cairo,monthly,0,5,259.26,2,34,1,0,0.6783
+NC-004477,30-44,Greater Cairo,monthly,0,13,315.98,1,65,1,1,0.677
+NC-000540,30-44,Delta,monthly,0,6,299.99,0,48,1,0,0.6762
+NC-003119,45+,Delta,monthly,1,5,334.39,0,45,1,1,0.6758
+NC-005495,18-29,Delta,monthly,0,14,304.22,0,128,1,0,0.6754
+NC-004992,18-29,Greater Cairo,monthly,0,11,232.0,1,24,1,1,0.6747
+NC-011155,45+,Delta,monthly,0,2,274.98,1,94,1,1,0.6743
+NC-002742,45+,Upper Egypt,monthly,0,4,180.89,0,91,1,0,0.6736
+NC-003059,18-29,Greater Cairo,monthly,0,8,393.14,1,50,1,0,0.6718
+NC-001347,30-44,Delta,monthly,0,4,322.23,0,29,1,1,0.6715
+NC-000239,30-44,Delta,monthly,0,3,205.24,0,51,1,0,0.6713
+NC-007966,30-44,Delta,monthly,0,2,303.32,1,67,1,1,0.6702
+NC-006843,45+,Greater Cairo,monthly,0,4,303.22,1,15,0,1,0.6699
+NC-010596,45+,Greater Cairo,monthly,0,17,364.34,2,18,1,1,0.6687
+NC-009644,45+,Greater Cairo,monthly,0,13,237.58,1,16,1,0,0.6663
+NC-003853,45+,Greater Cairo,monthly,1,20,257.8,0,249,0,1,0.6647
+NC-011850,45+,Upper Egypt,monthly,0,6,228.46,1,69,1,1,0.664
+NC-005119,45+,Greater Cairo,monthly,0,12,262.95,2,86,1,1,0.6628
+NC-003868,30-44,Alexandria,monthly,0,15,327.66,1,102,1,1,0.6621
+NC-005438,30-44,Alexandria,monthly,0,9,340.39,0,51,1,1,0.6618
+NC-005536,30-44,Greater Cairo,monthly,0,4,242.88,0,49,1,0,0.6615
+NC-008860,30-44,Upper Egypt,monthly,0,6,252.71,1,34,1,0,0.6612
+NC-004943,30-44,Alexandria,monthly,0,2,186.26,1,19,1,1,0.6604
+NC-008608,30-44,Greater Cairo,monthly,0,4,311.65,0,35,0,1,0.6596
+NC-005123,18-29,Greater Cairo,monthly,0,11,250.55,0,13,1,0,0.659
+NC-007631,30-44,Delta,monthly,0,15,312.37,3,100,1,1,0.6577
+NC-006747,45+,Greater Cairo,monthly,1,13,390.81,0,121,1,0,0.6576
+NC-002711,18-29,Delta,monthly,0,6,241.23,2,172,0,0,0.6563
+NC-008721,45+,Delta,monthly,1,6,302.76,1,138,1,0,0.6562
+NC-004791,30-44,Alexandria,annual,0,8,245.02,3,40,1,0,0.6561
+NC-010394,18-29,Delta,monthly,0,11,317.81,0,27,1,0,0.6535
+NC-011128,30-44,Greater Cairo,monthly,0,14,280.18,0,19,1,0,0.6529
+NC-005049,45+,Alexandria,monthly,1,13,334.88,1,19,1,1,0.6529
+NC-003374,18-29,Delta,monthly,0,7,341.38,1,76,0,0,0.6515
+NC-009355,18-29,Greater Cairo,monthly,0,6,184.62,0,60,1,0,0.6512
+NC-003420,45+,Delta,monthly,1,11,324.31,0,170,1,0,0.6492
+NC-010102,18-29,Upper Egypt,monthly,1,6,287.06,2,248,0,0,0.6484
+NC-010523,30-44,Alexandria,monthly,1,10,409.93,0,62,1,0,0.648
+NC-002026,18-29,Greater Cairo,monthly,1,4,299.85,0,29,1,0,0.6468
+NC-008460,18-29,Greater Cairo,monthly,0,4,278.67,0,11,0,1,0.6453
+NC-007998,18-29,Greater Cairo,monthly,0,8,214.96,1,64,1,0,0.6452
+NC-001514,30-44,Greater Cairo,monthly,0,12,275.54,0,184,1,1,0.6438
+NC-007290,30-44,Delta,monthly,0,5,275.87,0,23,1,0,0.6424
+NC-007950,18-29,Upper Egypt,monthly,1,8,367.22,1,42,1,1,0.6397
+NC-003748,45+,Alexandria,monthly,0,6,252.01,0,41,1,1,0.6394
+NC-001214,18-29,Greater Cairo,monthly,1,13,417.09,0,62,1,0,0.6392
+NC-011440,30-44,Greater Cairo,monthly,0,15,315.8,1,101,1,1,0.6385
+NC-011165,30-44,Alexandria,monthly,1,7,339.01,0,48,1,1,0.6374
+NC-011925,18-29,Alexandria,monthly,0,7,312.56,1,125,0,1,0.6359
+NC-009740,30-44,Alexandria,monthly,0,15,262.73,1,64,1,1,0.6358
+NC-005262,18-29,Delta,monthly,0,10,272.7,0,142,1,0,0.6349
+NC-003521,30-44,Greater Cairo,monthly,0,2,312.02,0,36,0,1,0.634
+NC-001027,30-44,Greater Cairo,monthly,1,17,366.54,0,83,1,0,0.6339
+NC-008957,30-44,Alexandria,monthly,0,10,272.14,0,22,1,1,0.6339
+NC-000636,45+,Alexandria,monthly,1,17,331.8,1,166,1,1,0.6339
+NC-001495,18-29,Delta,monthly,0,5,309.6,0,134,1,0,0.6335
+NC-004281,18-29,Greater Cairo,monthly,0,5,429.33,1,127,0,1,0.6332
+NC-003044,45+,Greater Cairo,monthly,0,1,310.15,3,40,0,1,0.6327
+NC-005545,18-29,Delta,monthly,0,21,269.5,2,329,0,1,0.6325
+NC-001829,30-44,Delta,monthly,1,5,276.89,1,116,1,1,0.6325
+NC-010215,30-44,Greater Cairo,monthly,0,14,270.65,0,33,1,0,0.6301
+NC-011974,45+,Alexandria,monthly,0,6,441.63,1,71,0,1,0.629
+NC-003913,18-29,Delta,monthly,1,4,259.89,0,18,1,1,0.6285
+NC-007641,30-44,Greater Cairo,monthly,0,8,299.45,1,70,1,0,0.6265
+NC-006826,45+,Upper Egypt,monthly,0,6,364.81,1,65,0,0,0.6263
+NC-004220,18-29,Canal,annual,0,23,310.55,0,255,0,0,0.626
+NC-005832,30-44,Greater Cairo,annual,0,17,174.09,1,55,1,0,0.6253
+NC-001962,45+,Canal,monthly,0,1,440.33,0,120,0,0,0.6253
+NC-004628,30-44,Alexandria,monthly,0,3,242.83,1,20,1,0,0.6253
+NC-009176,45+,Greater Cairo,monthly,0,13,326.33,0,21,1,1,0.6252
+NC-006441,45+,Upper Egypt,monthly,1,19,379.8,3,252,1,0,0.6244
+NC-003873,18-29,Greater Cairo,annual,0,11,336.26,0,25,1,1,0.6244
+NC-009521,45+,Greater Cairo,monthly,1,15,271.73,0,148,1,1,0.6243
+NC-011859,18-29,Alexandria,monthly,0,9,380.23,1,10,1,1,0.6228
+NC-005399,30-44,Greater Cairo,monthly,1,12,320.66,0,36,1,1,0.6219
+NC-006188,30-44,Alexandria,monthly,0,12,334.1,0,125,1,1,0.6218
+NC-006126,30-44,Alexandria,monthly,0,18,333.85,0,91,1,0,0.6215
+NC-004487,18-29,Alexandria,monthly,0,2,227.0,0,3,1,0,0.6207
+NC-011672,30-44,Alexandria,monthly,0,15,358.66,0,46,0,0,0.6201
+NC-000223,30-44,Delta,monthly,0,17,221.72,2,30,1,0,0.6199
+NC-006387,45+,Greater Cairo,monthly,1,11,216.22,2,169,1,0,0.6186
+NC-011563,30-44,Delta,monthly,0,12,307.92,0,119,0,1,0.6183
+NC-008899,30-44,Delta,monthly,0,15,265.87,0,25,1,1,0.6177
+NC-010214,18-29,Greater Cairo,monthly,0,4,281.39,1,51,0,0,0.6148
+NC-011952,45+,Greater Cairo,monthly,0,11,376.83,1,15,0,1,0.6146
+NC-005952,18-29,Greater Cairo,monthly,0,1,254.78,1,48,0,1,0.6146
+NC-010399,45+,Canal,annual,0,9,248.62,2,254,0,1,0.6146
+NC-011338,45+,Alexandria,monthly,0,16,200.28,0,65,1,0,0.6142
+NC-003379,30-44,Upper Egypt,monthly,0,22,183.83,1,276,1,1,0.6141
+NC-005601,18-29,Greater Cairo,monthly,0,6,249.82,0,45,0,0,0.6136
+NC-006169,18-29,Delta,monthly,1,16,333.65,1,137,1,1,0.6133
+NC-009135,30-44,Greater Cairo,monthly,0,17,361.0,0,32,1,0,0.613
+NC-007075,30-44,Upper Egypt,monthly,0,6,320.44,1,198,0,0,0.6127
+NC-002954,18-29,Greater Cairo,monthly,0,9,281.45,0,52,1,1,0.6126
+NC-004298,30-44,Delta,monthly,1,8,357.13,0,37,1,1,0.6112
+NC-003331,45+,Delta,monthly,0,6,339.29,1,27,0,0,0.6103
+NC-006951,18-29,Upper Egypt,monthly,0,5,269.57,1,92,0,1,0.61
+NC-002970,30-44,Greater Cairo,monthly,0,15,235.89,2,51,1,0,0.6099
+NC-004618,18-29,Alexandria,monthly,0,18,244.68,0,61,1,1,0.6094
+NC-006587,18-29,Upper Egypt,annual,1,18,240.42,4,274,0,0,0.6094
+NC-003002,30-44,Upper Egypt,monthly,0,3,249.2,0,24,1,1,0.6083
+NC-007084,30-44,Delta,monthly,1,5,320.09,0,146,1,1,0.6083
+NC-008247,45+,Alexandria,annual,0,9,332.46,0,150,1,1,0.6082
+NC-002590,18-29,Greater Cairo,monthly,0,16,374.7,1,26,0,1,0.6067
+NC-004780,18-29,Greater Cairo,annual,0,15,179.99,0,261,0,1,0.6064
+NC-003933,45+,Alexandria,annual,0,11,266.2,2,119,1,0,0.6037
+NC-001375,30-44,Canal,monthly,1,8,392.81,1,202,1,1,0.6025
+NC-003897,45+,Alexandria,monthly,1,16,396.78,1,67,1,0,0.6019
+NC-005285,18-29,Alexandria,monthly,0,18,408.24,0,106,1,0,0.6015
+NC-000656,18-29,Greater Cairo,monthly,1,4,237.86,0,12,1,0,0.6007
+NC-006060,18-29,Upper Egypt,monthly,0,18,340.11,0,171,0,0,0.6003
+NC-010221,18-29,Upper Egypt,monthly,0,3,256.44,1,154,0,0,0.5999
+NC-005762,30-44,Greater Cairo,monthly,0,6,282.36,1,41,0,1,0.5997
+NC-000217,30-44,Delta,monthly,0,13,263.48,1,5,0,0,0.5988
+NC-001200,18-29,Upper Egypt,monthly,0,9,316.83,1,162,0,1,0.5988
+NC-001725,18-29,Delta,monthly,0,7,340.64,2,91,0,0,0.5984
+NC-010254,30-44,Greater Cairo,monthly,1,4,244.68,1,49,1,0,0.5973
+NC-011550,30-44,Canal,monthly,0,4,360.49,0,34,1,0,0.5973
+NC-008822,18-29,Upper Egypt,monthly,0,3,248.25,1,97,0,0,0.5972
+NC-001272,18-29,Delta,monthly,0,3,255.78,1,61,1,0,0.5963
+NC-010477,18-29,Delta,monthly,0,6,434.46,0,101,0,0,0.5959
+NC-011218,18-29,Alexandria,monthly,0,5,304.23,1,53,0,1,0.5958
+NC-007070,45+,Alexandria,monthly,0,6,264.12,1,65,0,1,0.5945
+NC-004403,45+,Greater Cairo,monthly,0,12,255.1,0,27,1,1,0.5944
+NC-004253,18-29,Greater Cairo,monthly,0,13,266.96,0,41,1,0,0.5942
+NC-011500,30-44,Greater Cairo,monthly,1,9,265.37,1,65,1,1,0.5939
+NC-001258,30-44,Upper Egypt,monthly,1,1,236.25,1,132,1,1,0.5932
+NC-010538,18-29,Greater Cairo,monthly,0,4,301.08,0,15,0,1,0.5924
+NC-006257,30-44,Greater Cairo,monthly,0,6,320.34,1,12,0,1,0.5923
+NC-003046,18-29,Greater Cairo,monthly,1,10,285.28,1,174,1,0,0.592
+NC-009832,18-29,Upper Egypt,monthly,1,23,355.34,2,420,0,1,0.5917
+NC-004086,30-44,Delta,monthly,0,10,213.86,0,78,1,0,0.5906
+NC-003127,18-29,Delta,monthly,0,6,335.97,2,59,0,1,0.5904
+NC-003987,18-29,Greater Cairo,monthly,0,3,269.92,0,38,0,1,0.5886
+NC-011058,18-29,Greater Cairo,monthly,1,9,291.51,0,15,1,1,0.5885
+NC-009690,18-29,Greater Cairo,monthly,0,6,389.08,0,22,0,0,0.5885
+NC-003490,18-29,Alexandria,monthly,1,5,291.67,1,15,1,1,0.5882
+NC-000797,30-44,Delta,monthly,0,9,326.4,2,179,0,1,0.5878
+NC-011762,18-29,Alexandria,monthly,0,12,260.91,1,170,1,0,0.5869
+NC-000124,30-44,Alexandria,monthly,0,1,236.52,0,23,1,0,0.5868
+NC-010905,30-44,Upper Egypt,annual,1,15,243.15,2,262,0,0,0.5868
+NC-008258,18-29,Greater Cairo,monthly,0,6,271.58,2,174,0,0,0.5859
+NC-004636,18-29,Alexandria,monthly,0,6,297.89,0,20,0,0,0.5854
+NC-003656,45+,Greater Cairo,monthly,0,17,347.21,1,10,0,0,0.585
+NC-005387,45+,Greater Cairo,monthly,0,10,286.51,1,234,0,0,0.5844
+NC-011068,18-29,Delta,monthly,0,7,241.36,2,90,1,1,0.5843
+NC-004391,30-44,Delta,monthly,0,16,382.47,0,147,0,0,0.5842
+NC-001260,30-44,Upper Egypt,monthly,1,14,294.18,0,117,1,1,0.5838
+NC-006854,30-44,Delta,monthly,0,2,325.87,0,150,0,1,0.5833
+NC-005106,45+,Alexandria,monthly,1,5,286.09,0,12,0,0,0.5828
+NC-007901,30-44,Upper Egypt,monthly,0,6,350.54,0,114,0,0,0.5827
+NC-001682,30-44,Delta,monthly,0,7,321.54,3,197,0,1,0.5825
+NC-009153,18-29,Greater Cairo,monthly,0,3,285.45,2,137,0,1,0.5823
+NC-009848,30-44,Upper Egypt,monthly,1,5,219.73,0,151,1,1,0.5822
+NC-003114,30-44,Delta,monthly,0,6,266.81,0,78,1,1,0.582
+NC-004049,30-44,Upper Egypt,monthly,0,14,269.31,0,135,1,1,0.5819
+NC-009861,30-44,Upper Egypt,monthly,1,14,262.09,3,151,1,0,0.5816
+NC-006654,45+,Delta,monthly,0,5,329.35,1,128,0,1,0.5815
+NC-011827,45+,Delta,monthly,1,9,284.98,0,13,1,0,0.581
+NC-010756,45+,Greater Cairo,monthly,0,13,201.24,0,20,1,1,0.581
+NC-003023,30-44,Greater Cairo,monthly,0,17,228.27,0,32,1,0,0.5806
+NC-010438,18-29,Delta,monthly,0,10,273.25,1,198,0,0,0.5805
+NC-000201,45+,Alexandria,annual,0,5,300.25,0,90,1,1,0.5804
+NC-010915,45+,Greater Cairo,monthly,0,5,244.6,4,61,0,0,0.5797
+NC-006314,45+,Alexandria,monthly,0,8,309.42,3,126,0,1,0.5797
+NC-010093,30-44,Greater Cairo,monthly,0,2,272.03,0,19,1,1,0.5789
+NC-004495,18-29,Upper Egypt,monthly,0,9,317.48,1,11,0,0,0.5784
+NC-003730,30-44,Upper Egypt,monthly,0,5,339.41,1,45,0,0,0.5775
+NC-003855,30-44,Greater Cairo,monthly,0,3,403.58,0,55,0,1,0.577
+NC-002481,30-44,Delta,monthly,0,6,300.52,2,104,0,1,0.5766
+NC-004228,18-29,Upper Egypt,monthly,1,10,275.87,1,187,1,0,0.5764
+NC-001674,18-29,Greater Cairo,monthly,1,11,233.37,1,145,1,1,0.5764
+NC-008578,30-44,Alexandria,monthly,0,6,343.66,1,47,0,1,0.5758
+NC-003854,45+,Delta,monthly,1,10,322.2,0,37,1,1,0.5755
+NC-008976,30-44,Greater Cairo,monthly,0,8,326.74,2,74,0,1,0.575
+NC-011793,30-44,Alexandria,monthly,0,15,289.87,0,9,1,1,0.575
+NC-004166,30-44,Greater Cairo,annual,0,6,250.63,0,51,1,0,0.5746
+NC-003125,45+,Delta,monthly,0,8,272.41,1,89,0,1,0.5745
+NC-009343,30-44,Greater Cairo,monthly,0,17,272.31,1,42,1,1,0.5743
+NC-007419,18-29,Greater Cairo,monthly,0,9,282.61,1,17,1,0,0.574
+NC-011890,18-29,Greater Cairo,monthly,0,13,364.07,2,145,0,1,0.5735
+NC-004990,18-29,Alexandria,monthly,0,2,336.1,0,3,0,1,0.573
+NC-005282,30-44,Greater Cairo,monthly,0,10,217.49,1,2,0,1,0.5729
+NC-010007,45+,Delta,monthly,0,19,287.56,2,40,1,0,0.5729
+NC-002904,18-29,Alexandria,monthly,1,4,439.18,1,27,0,1,0.5729
+NC-001727,30-44,Alexandria,monthly,0,3,279.56,2,106,0,1,0.5728
+NC-008574,18-29,Greater Cairo,monthly,0,12,350.74,2,83,0,0,0.5717
+NC-011548,30-44,Alexandria,monthly,0,17,344.13,0,28,0,1,0.5716
+NC-006633,30-44,Greater Cairo,monthly,1,7,262.48,0,32,1,0,0.5706
+NC-008677,18-29,Greater Cairo,monthly,0,15,391.66,1,9,0,1,0.5706
+NC-007664,18-29,Canal,monthly,0,7,387.12,0,36,0,0,0.5702
+NC-006272,18-29,Alexandria,monthly,1,7,297.08,1,62,1,1,0.5697
+NC-002807,30-44,Delta,monthly,0,11,262.75,1,90,1,0,0.5695
+NC-005430,18-29,Upper Egypt,monthly,1,4,208.98,0,238,1,0,0.5692
+NC-011245,18-29,Greater Cairo,monthly,1,11,295.16,0,20,1,0,0.5688
+NC-003388,30-44,Alexandria,annual,0,6,387.39,1,123,0,0,0.5686
+NC-002448,18-29,Alexandria,monthly,0,15,259.99,0,29,1,0,0.5685
+NC-002718,18-29,Alexandria,monthly,0,18,394.51,2,194,0,0,0.5673
+NC-006811,30-44,Greater Cairo,annual,1,5,286.77,1,9,1,0,0.5664
+NC-005238,30-44,Upper Egypt,monthly,0,35,261.76,1,322,0,0,0.5663
+NC-005036,18-29,Greater Cairo,monthly,0,8,286.55,0,46,1,0,0.5662
+NC-007515,30-44,Alexandria,annual,1,4,279.45,0,8,1,1,0.5657
+NC-003686,30-44,Upper Egypt,monthly,0,15,389.41,0,18,0,0,0.5652
+NC-009890,30-44,Greater Cairo,monthly,0,13,324.27,1,125,0,0,0.5639
+NC-005427,30-44,Greater Cairo,monthly,0,5,285.53,2,51,0,0,0.5629
+NC-005395,18-29,Greater Cairo,monthly,0,2,285.81,0,31,0,1,0.5627
+NC-009828,18-29,Greater Cairo,monthly,1,6,267.55,0,39,1,1,0.5626
+NC-002352,18-29,Greater Cairo,monthly,0,8,306.81,2,90,0,0,0.5625
+NC-004435,18-29,Alexandria,monthly,0,2,167.04,1,144,0,1,0.5622
+NC-010063,18-29,Delta,monthly,0,8,341.8,1,111,0,1,0.561
+NC-005543,18-29,Upper Egypt,monthly,0,15,406.55,0,131,0,0,0.5609
+NC-005185,30-44,Delta,monthly,0,9,267.52,2,183,0,1,0.5608
+NC-009088,30-44,Upper Egypt,monthly,0,2,304.1,1,92,0,1,0.5606
+NC-002619,30-44,Upper Egypt,monthly,0,16,265.8,0,44,0,1,0.5599
+NC-009908,18-29,Alexandria,monthly,0,10,321.64,1,69,0,0,0.5591
+NC-005927,18-29,Delta,monthly,0,10,326.75,0,64,0,1,0.5576
+NC-003551,18-29,Greater Cairo,monthly,1,10,422.88,0,28,0,0,0.5568
+NC-010050,18-29,Delta,monthly,0,15,394.95,1,55,0,1,0.5568
+NC-004813,30-44,Alexandria,monthly,0,11,199.09,0,65,1,0,0.5566
+NC-001182,45+,Upper Egypt,annual,0,14,363.33,1,163,1,0,0.556
+NC-002069,18-29,Greater Cairo,monthly,1,11,300.65,1,73,1,0,0.5549
+NC-008221,18-29,Alexandria,monthly,0,10,294.19,4,88,0,1,0.5546
+NC-000371,30-44,Alexandria,monthly,0,9,312.07,2,76,0,1,0.5542
+NC-010474,30-44,Upper Egypt,monthly,0,10,258.55,0,118,0,1,0.5541
+NC-005840,45+,Delta,monthly,0,10,295.77,0,4,1,0,0.5537
+NC-008754,30-44,Delta,monthly,0,11,259.09,1,108,1,0,0.5531
+NC-003875,30-44,Upper Egypt,monthly,0,17,308.71,2,118,0,0,0.5528
+NC-004295,45+,Greater Cairo,monthly,1,6,288.95,0,21,1,0,0.5515
+NC-011637,30-44,Greater Cairo,monthly,0,7,261.13,2,11,0,1,0.5515
+NC-006718,18-29,Upper Egypt,monthly,0,15,383.01,0,53,0,1,0.5514
+NC-000177,45+,Greater Cairo,monthly,0,11,254.68,1,47,1,0,0.5501
+NC-000291,30-44,Greater Cairo,monthly,0,17,304.87,2,78,0,1,0.5497
+NC-009799,30-44,Greater Cairo,monthly,0,4,177.52,1,61,0,0,0.5495
+NC-000130,30-44,Alexandria,monthly,0,6,315.78,1,6,0,1,0.5492
+NC-003651,30-44,Greater Cairo,monthly,1,31,278.78,0,260,0,1,0.5491
+NC-003735,30-44,Greater Cairo,monthly,0,10,202.68,1,4,0,1,0.5491
+NC-005465,30-44,Greater Cairo,monthly,1,8,380.15,0,104,0,1,0.549
+NC-011517,30-44,Greater Cairo,monthly,0,2,275.61,0,34,0,0,0.548
+NC-001686,30-44,Delta,monthly,0,17,263.34,1,73,1,0,0.5474
+NC-000911,18-29,Alexandria,monthly,0,3,308.93,0,65,0,1,0.5473
+NC-008298,45+,Greater Cairo,monthly,0,9,396.92,0,36,0,0,0.5464
+NC-005774,18-29,Delta,monthly,0,10,314.62,1,103,0,1,0.5459
+NC-005784,30-44,Delta,monthly,1,8,222.76,2,175,1,0,0.5455
+NC-008632,30-44,Greater Cairo,monthly,0,17,253.82,1,157,1,1,0.5453
+NC-008286,18-29,Alexandria,monthly,0,7,291.25,0,26,0,0,0.5446
+NC-010581,30-44,Alexandria,monthly,0,9,367.2,0,7,0,0,0.5445
+NC-009962,30-44,Greater Cairo,monthly,0,4,317.64,1,25,0,0,0.5444
+NC-000991,30-44,Greater Cairo,annual,1,7,364.55,0,10,1,1,0.5439
+NC-010890,30-44,Delta,monthly,1,7,258.08,0,74,1,1,0.5436
+NC-002400,30-44,Upper Egypt,monthly,0,16,317.64,0,122,0,1,0.5431
+NC-008542,30-44,Upper Egypt,monthly,0,8,409.18,0,49,0,1,0.543
+NC-011010,30-44,Greater Cairo,annual,0,12,252.63,2,40,1,1,0.5427
+NC-003129,45+,Alexandria,monthly,0,15,336.16,0,46,0,1,0.5425
+NC-005186,30-44,Greater Cairo,monthly,1,4,408.01,0,72,0,0,0.5423
+NC-002038,30-44,Alexandria,monthly,0,6,326.48,1,90,0,1,0.5415
+NC-008092,18-29,Upper Egypt,monthly,0,10,302.53,1,10,0,0,0.5415
+NC-007695,45+,Alexandria,monthly,1,4,231.37,0,96,1,0,0.5411
+NC-009693,45+,Upper Egypt,annual,0,41,277.24,1,467,1,0,0.5409
+NC-003821,18-29,Greater Cairo,monthly,0,2,271.9,2,52,0,1,0.5406
+NC-005003,18-29,Greater Cairo,monthly,1,15,333.8,1,42,1,1,0.5399
+NC-011662,45+,Greater Cairo,monthly,0,14,362.51,0,92,0,0,0.5398
+NC-005435,18-29,Greater Cairo,monthly,0,7,341.71,0,17,0,0,0.5397
+NC-005740,45+,Upper Egypt,monthly,0,13,408.84,2,145,0,0,0.5397
+NC-001151,30-44,Greater Cairo,monthly,0,14,253.45,1,206,0,0,0.5397
+NC-010328,30-44,Canal,monthly,0,15,295.55,0,87,1,1,0.5397
+NC-001084,18-29,Delta,monthly,1,21,226.62,2,353,0,0,0.5394
+NC-011909,30-44,Greater Cairo,monthly,0,2,255.6,2,103,0,1,0.5393
+NC-005775,18-29,Greater Cairo,monthly,0,4,297.16,0,37,0,0,0.539
+NC-005953,45+,Greater Cairo,monthly,0,8,217.3,0,73,0,0,0.539
+NC-001675,45+,Alexandria,monthly,0,6,257.42,1,34,0,1,0.5382
+NC-006968,18-29,Greater Cairo,monthly,1,6,352.37,1,8,0,1,0.538
+NC-005575,30-44,Upper Egypt,monthly,0,8,321.62,1,117,0,1,0.5376
+NC-011318,18-29,Canal,monthly,0,15,243.85,1,104,1,1,0.5366
+NC-009406,18-29,Greater Cairo,monthly,1,7,296.61,0,15,1,0,0.5361
+NC-008337,30-44,Greater Cairo,monthly,0,11,318.14,0,40,0,1,0.5355
+NC-000043,18-29,Greater Cairo,monthly,1,3,363.43,1,41,1,0,0.5348
+NC-007875,45+,Greater Cairo,monthly,1,4,227.67,1,52,1,0,0.5346
+NC-010769,30-44,Greater Cairo,monthly,1,7,253.12,0,60,1,1,0.5344
+NC-008170,45+,Canal,monthly,1,5,292.19,0,4,1,1,0.5334
+NC-010079,18-29,Greater Cairo,monthly,0,5,203.97,0,91,0,0,0.5333
+NC-000950,18-29,Upper Egypt,monthly,0,11,327.87,0,77,0,1,0.5326
+NC-009672,45+,Delta,monthly,0,13,311.91,0,92,0,1,0.5324
+NC-001089,18-29,Alexandria,monthly,0,22,225.58,2,91,1,0,0.5323
+NC-011872,30-44,Alexandria,monthly,1,8,374.42,2,164,0,1,0.5323
+NC-011583,30-44,Alexandria,monthly,0,14,211.56,0,91,1,0,0.5321
+NC-001478,45+,Greater Cairo,monthly,1,7,302.32,0,22,1,1,0.5319
+NC-003272,45+,Upper Egypt,monthly,0,7,309.5,2,117,0,1,0.5319
+NC-006037,45+,Greater Cairo,monthly,1,8,294.2,0,3,1,0,0.5315
+NC-010113,45+,Alexandria,monthly,1,3,220.82,0,45,1,0,0.5314
+NC-001079,18-29,Delta,monthly,0,5,237.85,1,169,0,1,0.5313
+NC-010230,30-44,Upper Egypt,annual,1,25,263.9,4,322,0,0,0.5309
+NC-009424,30-44,Alexandria,monthly,0,5,322.56,0,149,0,1,0.5306
+NC-003538,30-44,Delta,monthly,1,3,316.32,2,223,0,0,0.5305
+NC-002616,18-29,Greater Cairo,monthly,0,33,249.98,3,95,1,0,0.53
+NC-004594,30-44,Alexandria,monthly,0,11,365.48,0,104,0,0,0.5299
+NC-007359,18-29,Greater Cairo,monthly,1,12,304.59,1,32,1,0,0.5295
+NC-010414,45+,Alexandria,monthly,0,12,271.67,1,10,1,0,0.5293
+NC-010757,18-29,Greater Cairo,monthly,0,15,332.66,0,58,0,1,0.5293
+NC-008934,45+,Alexandria,monthly,0,19,408.65,2,110,0,1,0.5292
+NC-005039,18-29,Alexandria,monthly,0,4,228.06,1,43,0,0,0.5292
+NC-009641,45+,Alexandria,monthly,0,11,269.52,0,38,0,1,0.529
+NC-010659,30-44,Alexandria,monthly,0,18,368.97,0,131,0,0,0.5289
+NC-000304,30-44,Greater Cairo,monthly,0,9,258.25,1,15,0,0,0.5285
+NC-005716,18-29,Greater Cairo,monthly,1,2,320.81,0,110,0,0,0.528
+NC-003249,18-29,Alexandria,monthly,0,12,361.27,0,20,0,0,0.528
+NC-007867,18-29,Canal,monthly,0,9,209.06,1,19,1,1,0.5278
+NC-009671,18-29,Delta,monthly,0,3,258.77,1,217,0,1,0.5273
+NC-005432,18-29,Greater Cairo,monthly,0,30,378.09,0,112,1,1,0.5266
+NC-006104,30-44,Greater Cairo,monthly,0,10,348.83,0,19,0,1,0.5263
+NC-009732,45+,Upper Egypt,monthly,1,8,209.49,0,134,1,1,0.5259
+NC-004369,30-44,Delta,monthly,1,13,339.63,0,126,1,1,0.5257
+NC-009430,30-44,Delta,monthly,0,13,361.67,0,54,0,1,0.5252
+NC-010968,18-29,Greater Cairo,monthly,0,3,254.0,1,31,0,1,0.5251
+NC-004641,30-44,Delta,annual,1,8,284.44,1,279,0,0,0.5251
+NC-004214,30-44,Greater Cairo,monthly,0,7,243.56,0,47,0,1,0.5249
+NC-002765,30-44,Greater Cairo,annual,1,6,193.77,0,34,1,0,0.5247
+NC-001902,30-44,Upper Egypt,annual,1,13,341.93,0,40,1,1,0.5237
+NC-003852,18-29,Alexandria,monthly,0,7,311.87,1,45,0,1,0.5234
+NC-006261,30-44,Greater Cairo,monthly,0,16,260.43,0,77,1,0,0.523
+NC-000619,30-44,Greater Cairo,monthly,0,6,229.21,1,18,0,0,0.5227
+NC-000677,30-44,Alexandria,monthly,0,4,245.42,0,41,0,1,0.5219
+NC-003839,18-29,Delta,monthly,1,12,296.59,0,185,1,1,0.5218
+NC-010363,30-44,Alexandria,monthly,0,22,319.22,2,196,1,0,0.5197
+NC-006786,18-29,Delta,monthly,0,10,278.43,0,37,0,0,0.5191
+NC-002568,18-29,Greater Cairo,monthly,0,3,239.3,0,17,0,0,0.5191
+NC-001124,18-29,Alexandria,monthly,0,8,331.79,1,30,0,0,0.5186
+NC-005329,45+,Greater Cairo,annual,1,8,353.02,0,58,1,0,0.5182
+NC-008154,18-29,Alexandria,monthly,0,13,314.88,0,62,0,0,0.5179
+NC-001467,18-29,Greater Cairo,monthly,0,5,255.19,1,73,0,0,0.5177
+NC-006232,30-44,Upper Egypt,monthly,0,18,296.85,2,72,0,1,0.5175
+NC-009190,30-44,Greater Cairo,monthly,0,4,292.11,0,131,0,0,0.5173
+NC-010397,18-29,Greater Cairo,monthly,0,12,199.1,1,60,0,0,0.5164
+NC-008753,18-29,Greater Cairo,monthly,0,5,310.39,1,39,0,0,0.5161
+NC-000084,18-29,Upper Egypt,monthly,1,4,236.08,3,216,0,0,0.5158
+NC-009069,30-44,Upper Egypt,monthly,0,6,156.71,0,49,0,0,0.5152
+NC-002973,30-44,Upper Egypt,annual,1,9,204.22,2,379,0,1,0.5148
+NC-001489,30-44,Delta,monthly,0,11,337.57,0,18,0,0,0.5147
+NC-003284,45+,Alexandria,monthly,1,15,345.59,0,16,1,1,0.5146
+NC-002197,18-29,Alexandria,monthly,1,10,242.94,2,162,1,1,0.5137
+NC-006530,30-44,Delta,annual,1,26,199.83,3,349,0,0,0.5131
+NC-011378,30-44,Greater Cairo,annual,1,16,236.24,1,52,1,1,0.5125
+NC-007619,18-29,Greater Cairo,monthly,0,11,316.45,1,65,0,1,0.5114
+NC-003003,30-44,Delta,monthly,0,3,209.65,1,131,0,0,0.511
+NC-007488,18-29,Greater Cairo,monthly,0,22,312.36,0,11,0,1,0.5101
+NC-004143,30-44,Delta,monthly,1,3,365.59,0,144,0,1,0.5097
+NC-006907,18-29,Canal,monthly,0,5,221.98,2,109,0,1,0.5096
+NC-003940,18-29,Delta,monthly,1,17,448.31,1,160,0,1,0.5093
+NC-004053,18-29,Upper Egypt,monthly,0,21,325.01,0,78,0,0,0.509
+NC-010265,30-44,Alexandria,monthly,0,12,163.9,0,27,1,1,0.509
+NC-005136,18-29,Greater Cairo,monthly,0,13,252.9,1,28,0,0,0.5082
+NC-006048,45+,Greater Cairo,annual,0,6,307.12,0,74,0,0,0.506
+NC-001811,45+,Greater Cairo,monthly,0,4,298.39,0,6,0,1,0.5059
+NC-007679,30-44,Greater Cairo,monthly,1,7,280.65,0,112,0,1,0.5059
+NC-003205,30-44,Upper Egypt,monthly,0,14,330.55,0,66,0,0,0.5055
+NC-001393,18-29,Greater Cairo,monthly,0,9,318.47,0,25,0,0,0.5053
+NC-002077,30-44,Delta,monthly,0,21,395.23,0,93,1,0,0.5048
+NC-011957,18-29,Upper Egypt,monthly,1,13,310.62,2,219,0,0,0.5046
+NC-007081,45+,Greater Cairo,monthly,0,8,309.93,2,39,0,1,0.5046
+NC-004906,45+,Greater Cairo,monthly,1,8,334.83,2,204,0,0,0.5045
+NC-010695,30-44,Delta,monthly,1,4,336.45,0,127,0,1,0.504
+NC-000416,18-29,Alexandria,monthly,1,11,309.31,0,103,1,1,0.504
+NC-003522,30-44,Alexandria,monthly,0,13,357.42,0,27,0,1,0.503
+NC-011661,18-29,Greater Cairo,monthly,0,18,166.85,1,78,1,1,0.5029
+NC-006493,18-29,Greater Cairo,monthly,0,18,240.35,1,183,0,0,0.5026
+NC-003693,18-29,Greater Cairo,monthly,0,14,269.61,0,68,0,1,0.5025
+NC-003308,30-44,Alexandria,monthly,0,18,300.59,0,50,1,0,0.5023
+NC-008514,18-29,Delta,monthly,0,15,271.52,0,43,0,0,0.5022
+NC-002201,18-29,Greater Cairo,monthly,0,30,298.03,0,59,1,1,0.502
+NC-006932,18-29,Delta,monthly,0,4,349.21,1,57,0,1,0.5018
+NC-005511,30-44,Greater Cairo,monthly,0,3,210.19,0,75,0,1,0.5017
+NC-002219,30-44,Greater Cairo,monthly,0,15,293.63,1,35,0,0,0.5016
+NC-010087,30-44,Greater Cairo,monthly,0,6,314.88,1,55,0,1,0.5015
+NC-011259,45+,Delta,monthly,0,3,229.21,1,113,0,1,0.5013
+NC-010801,45+,Delta,annual,1,8,393.38,0,130,1,0,0.501
+NC-007367,18-29,Greater Cairo,monthly,0,5,268.25,0,19,0,1,0.501
+NC-000459,18-29,Alexandria,monthly,1,6,255.24,0,31,0,0,0.5009
+NC-009351,30-44,Alexandria,monthly,1,5,259.99,0,116,0,1,0.5009
+NC-003793,18-29,Alexandria,monthly,0,16,274.83,1,28,0,0,0.5005
+NC-000903,30-44,Greater Cairo,monthly,1,12,261.73,1,37,1,1,0.4998
+NC-011473,30-44,Delta,annual,1,6,322.21,0,93,1,1,0.4998
+NC-001935,30-44,Greater Cairo,annual,0,5,222.17,0,73,1,1,0.4993
+NC-001174,30-44,Upper Egypt,annual,1,35,224.83,0,277,0,0,0.4993
+NC-010160,18-29,Greater Cairo,monthly,0,5,245.38,0,49,0,0,0.4992
+NC-001549,18-29,Greater Cairo,monthly,0,18,272.26,0,25,0,0,0.4986
+NC-005174,30-44,Upper Egypt,monthly,0,3,222.26,2,79,0,0,0.4986
+NC-001355,18-29,Delta,monthly,1,7,214.28,0,40,1,0,0.4977
+NC-000502,18-29,Greater Cairo,monthly,0,8,263.85,0,38,0,0,0.4965
+NC-004204,45+,Upper Egypt,monthly,0,19,200.14,1,160,0,0,0.4957
+NC-001471,30-44,Greater Cairo,annual,0,4,280.76,1,86,1,1,0.4956
+NC-007654,18-29,Greater Cairo,monthly,0,4,283.78,0,39,0,1,0.4955
+NC-009706,30-44,Greater Cairo,monthly,0,10,314.0,0,10,0,1,0.4954
+NC-005537,18-29,Alexandria,monthly,1,10,336.66,0,96,0,0,0.4949
+NC-009564,30-44,Greater Cairo,monthly,0,21,287.77,0,60,0,0,0.4945
+NC-011022,45+,Greater Cairo,annual,0,7,241.51,0,32,1,0,0.4942
+NC-007561,30-44,Canal,monthly,0,10,264.53,2,116,0,1,0.4939
+NC-002769,30-44,Alexandria,monthly,0,17,275.03,0,105,0,1,0.4939
+NC-006367,30-44,Canal,monthly,0,3,388.25,1,34,0,1,0.4937
+NC-009611,30-44,Greater Cairo,monthly,0,7,285.51,3,32,0,1,0.4936
+NC-005499,18-29,Upper Egypt,annual,1,27,362.07,0,242,1,0,0.4933
+NC-008738,30-44,Upper Egypt,monthly,1,3,315.09,1,240,0,0,0.4922
+NC-002246,30-44,Upper Egypt,monthly,1,8,300.02,1,198,0,1,0.4918
+NC-009249,18-29,Alexandria,monthly,0,5,266.12,0,24,0,1,0.4914
+NC-001184,30-44,Delta,monthly,0,6,254.05,0,37,0,0,0.491
+NC-008968,45+,Greater Cairo,annual,1,13,294.71,0,16,1,1,0.4906
+NC-003145,45+,Delta,monthly,1,12,180.79,1,26,1,0,0.4904
+NC-008432,30-44,Upper Egypt,monthly,1,4,329.57,0,31,0,1,0.4903
+NC-011357,18-29,Alexandria,monthly,0,4,228.86,1,20,0,0,0.4898
+NC-007351,30-44,Delta,monthly,0,14,273.79,0,22,0,0,0.4896
+NC-000057,30-44,Delta,monthly,0,10,314.31,1,117,0,0,0.4895
+NC-006437,30-44,Delta,monthly,0,6,259.19,0,98,0,1,0.4895
+NC-009722,30-44,Greater Cairo,monthly,0,33,264.02,1,189,0,0,0.4893
+NC-004770,30-44,Delta,monthly,0,12,262.56,3,196,0,1,0.489
+NC-002814,18-29,Greater Cairo,monthly,1,10,179.79,1,16,1,1,0.4886
+NC-003360,30-44,Delta,monthly,0,17,227.15,1,98,0,0,0.4883
+NC-004613,18-29,Greater Cairo,monthly,1,1,354.27,0,128,0,0,0.4881
+NC-009326,45+,Canal,two-year,1,2,306.35,0,329,0,1,0.4875
+NC-002497,18-29,Greater Cairo,monthly,0,4,365.86,0,98,0,0,0.4874
+NC-011413,30-44,Alexandria,monthly,0,18,399.97,1,12,0,0,0.4867
+NC-007027,18-29,Delta,monthly,0,8,256.86,2,139,0,1,0.4865
+NC-007441,18-29,Greater Cairo,annual,0,10,249.01,1,41,0,0,0.4862
+NC-007265,18-29,Greater Cairo,monthly,1,7,297.68,0,33,0,0,0.4859
+NC-010141,18-29,Canal,monthly,1,8,264.49,1,97,1,0,0.4857
+NC-010897,30-44,Greater Cairo,monthly,1,5,249.92,0,64,0,1,0.4854
+NC-005336,30-44,Greater Cairo,monthly,0,5,309.31,3,41,0,0,0.4854
+NC-009640,30-44,Upper Egypt,monthly,0,18,218.74,0,12,1,0,0.4851
+NC-004830,30-44,Alexandria,annual,1,12,181.01,1,306,0,0,0.4849
+NC-006816,18-29,Greater Cairo,monthly,0,5,334.95,1,62,0,1,0.4845
+NC-008808,45+,Delta,monthly,1,11,244.53,1,183,0,1,0.4837
+NC-009816,45+,Greater Cairo,annual,0,13,262.15,1,25,1,0,0.4836
+NC-002883,18-29,Greater Cairo,monthly,0,21,299.84,1,86,0,0,0.4834
+NC-011532,30-44,Greater Cairo,monthly,0,13,271.02,0,16,0,0,0.4827
+NC-006969,45+,Delta,monthly,1,12,313.65,0,161,1,0,0.4817
+NC-011061,18-29,Greater Cairo,monthly,0,13,306.97,3,25,0,1,0.4814
+NC-003367,18-29,Delta,monthly,1,12,289.34,0,114,1,0,0.4809
+NC-010114,30-44,Upper Egypt,monthly,1,16,363.7,0,14,1,0,0.4803
+NC-003457,18-29,Greater Cairo,annual,1,12,313.38,0,14,1,1,0.4802
+NC-010545,30-44,Alexandria,monthly,0,8,273.41,0,27,0,1,0.48
+NC-010631,45+,Delta,monthly,0,19,259.19,1,82,1,0,0.4797
+NC-002838,18-29,Delta,monthly,1,5,325.87,0,17,0,0,0.4794
+NC-000351,18-29,Alexandria,monthly,1,8,316.52,0,56,0,1,0.4789
+NC-008150,18-29,Greater Cairo,monthly,1,34,292.96,1,73,1,1,0.4788
+NC-006958,18-29,Greater Cairo,monthly,1,7,322.1,0,109,0,0,0.4788
+NC-010892,18-29,Alexandria,monthly,0,18,225.87,1,49,1,1,0.4778
+NC-009867,45+,Delta,monthly,0,9,290.48,2,52,0,1,0.4772
+NC-002100,18-29,Upper Egypt,monthly,0,10,276.88,0,23,0,0,0.4767
+NC-011129,45+,Greater Cairo,monthly,0,15,345.22,0,148,0,0,0.4762
+NC-007197,18-29,Greater Cairo,monthly,0,20,311.62,0,35,0,0,0.476
+NC-002900,30-44,Greater Cairo,annual,0,11,340.64,1,194,0,1,0.4758
+NC-011161,30-44,Greater Cairo,monthly,0,30,258.63,2,104,0,0,0.4757
+NC-000271,18-29,Greater Cairo,annual,0,13,295.63,0,87,0,0,0.4757
+NC-001044,45+,Greater Cairo,monthly,0,21,313.42,2,194,0,0,0.4756
+NC-001835,18-29,Alexandria,monthly,1,11,221.2,0,197,0,0,0.4754
+NC-008069,18-29,Alexandria,monthly,0,11,241.25,0,60,0,1,0.4751
+NC-006541,18-29,Alexandria,annual,1,7,248.96,2,144,0,1,0.4744
+NC-004823,45+,Delta,monthly,0,18,363.97,0,74,0,1,0.4744
+NC-003961,18-29,Delta,annual,1,24,240.92,2,361,0,0,0.4727
+NC-009751,18-29,Greater Cairo,monthly,0,13,230.45,1,58,0,1,0.4727
+NC-005724,30-44,Greater Cairo,monthly,1,14,295.84,0,9,1,1,0.4726
+NC-006130,30-44,Greater Cairo,annual,0,17,264.94,1,94,0,0,0.4726
+NC-003222,30-44,Alexandria,monthly,1,16,224.06,0,75,1,0,0.4725
+NC-004490,30-44,Alexandria,annual,0,5,269.85,0,73,0,1,0.4724
+NC-010413,30-44,Greater Cairo,monthly,1,7,274.85,0,35,0,1,0.4723
+NC-007031,30-44,Greater Cairo,monthly,0,7,213.63,1,16,0,0,0.4722
+NC-005252,30-44,Greater Cairo,monthly,0,21,250.38,0,8,1,0,0.472
+NC-002731,18-29,Greater Cairo,monthly,0,7,262.99,0,140,0,1,0.4715
+NC-007792,30-44,Greater Cairo,monthly,0,12,346.59,1,19,0,0,0.4711
+NC-005015,30-44,Delta,monthly,0,25,306.17,1,159,0,1,0.4697
+NC-008880,30-44,Canal,monthly,0,10,273.52,0,60,0,1,0.4692
+NC-007023,45+,Upper Egypt,monthly,0,22,287.9,1,150,0,1,0.4692
+NC-004412,45+,Greater Cairo,annual,1,5,209.41,2,105,1,1,0.469
+NC-008325,18-29,Alexandria,monthly,0,7,281.88,0,148,0,0,0.4687
+NC-004822,30-44,Greater Cairo,annual,1,4,273.46,0,31,1,0,0.4684
+NC-003545,45+,Delta,monthly,0,11,212.19,2,75,0,1,0.4682
+NC-011674,18-29,Greater Cairo,monthly,0,4,235.29,2,29,0,0,0.468
+NC-002796,30-44,Canal,monthly,0,9,327.05,0,50,0,1,0.4674
+NC-011330,45+,Delta,monthly,1,10,402.14,1,68,0,0,0.467
+NC-005895,18-29,Alexandria,monthly,0,20,333.93,0,167,1,0,0.4667
+NC-000313,30-44,Delta,monthly,0,17,344.39,0,52,0,0,0.4666
+NC-004720,30-44,Greater Cairo,monthly,0,18,267.0,0,107,0,0,0.4663
+NC-008037,45+,Greater Cairo,monthly,0,21,306.75,2,139,1,1,0.466
+NC-001283,45+,Greater Cairo,monthly,1,13,260.92,2,64,0,1,0.4657
+NC-001388,45+,Greater Cairo,monthly,1,10,295.01,0,30,0,0,0.4656
+NC-009654,18-29,Delta,monthly,0,14,301.75,0,108,0,0,0.4646
+NC-008728,18-29,Greater Cairo,monthly,0,12,334.05,1,64,0,1,0.464
+NC-009243,45+,Alexandria,annual,1,7,301.25,0,10,1,1,0.4638
+NC-011857,30-44,Delta,monthly,0,6,250.93,0,20,0,0,0.4635
+NC-011014,45+,Delta,monthly,1,10,318.18,1,126,0,1,0.4631
+NC-004786,18-29,Greater Cairo,annual,1,15,254.96,0,88,0,0,0.4628
+NC-004756,45+,Upper Egypt,monthly,0,12,211.68,0,76,0,0,0.4622
+NC-002457,18-29,Greater Cairo,monthly,1,12,240.38,1,24,0,0,0.4621
+NC-003657,30-44,Greater Cairo,monthly,1,3,256.18,1,52,0,0,0.4616
+NC-000593,45+,Alexandria,monthly,0,8,188.03,1,24,0,1,0.4614
+NC-001275,45+,Greater Cairo,monthly,1,3,361.71,0,52,0,0,0.4613
+NC-009575,45+,Alexandria,monthly,1,11,288.42,0,31,1,1,0.4611
+NC-009338,45+,Delta,monthly,0,11,301.24,2,62,0,0,0.4608
+NC-010667,30-44,Alexandria,annual,1,10,259.52,0,64,1,1,0.4598
+NC-001563,18-29,Alexandria,monthly,1,8,338.17,0,11,0,1,0.4595
+NC-005381,18-29,Delta,annual,0,6,268.59,1,121,0,0,0.459
+NC-007865,18-29,Delta,monthly,1,16,360.14,0,107,0,0,0.4582
+NC-001617,18-29,Delta,annual,0,6,289.08,1,120,0,0,0.4576
+NC-010837,18-29,Delta,monthly,1,9,284.01,0,72,1,0,0.4575
+NC-004876,18-29,Alexandria,monthly,0,23,343.53,0,14,1,0,0.4574
+NC-011646,18-29,Delta,monthly,0,9,230.86,2,156,0,0,0.4572
+NC-001254,30-44,Delta,monthly,1,7,322.77,1,170,0,0,0.4569
+NC-008679,18-29,Greater Cairo,monthly,1,11,265.79,0,4,1,1,0.4562
+NC-003808,30-44,Greater Cairo,annual,1,16,275.93,0,18,1,0,0.4561
+NC-002189,30-44,Delta,monthly,0,11,320.4,1,138,0,0,0.4555
+NC-009815,18-29,Upper Egypt,monthly,0,10,229.46,3,84,0,0,0.4553
+NC-011040,30-44,Upper Egypt,monthly,0,27,359.21,1,32,0,0,0.4549
+NC-008683,30-44,Delta,monthly,1,4,243.73,2,158,0,1,0.4543
+NC-010376,45+,Delta,monthly,0,10,292.16,0,95,0,0,0.453
+NC-002611,30-44,Delta,monthly,0,15,285.94,0,75,0,1,0.4525
+NC-011296,30-44,Alexandria,monthly,1,8,271.05,0,201,0,0,0.4523
+NC-001325,45+,Greater Cairo,monthly,0,25,316.23,1,62,1,1,0.4521
+NC-007102,30-44,Upper Egypt,monthly,1,5,326.02,0,83,0,0,0.4521
+NC-010583,18-29,Upper Egypt,monthly,0,34,298.9,1,151,0,0,0.4513
+NC-007909,18-29,Delta,monthly,0,8,260.71,0,26,0,0,0.4511
+NC-008040,18-29,Upper Egypt,monthly,0,18,295.46,0,120,1,0,0.4511
+NC-010484,18-29,Delta,monthly,1,18,314.86,0,20,1,0,0.4509
+NC-002493,30-44,Greater Cairo,monthly,0,7,257.26,1,97,0,1,0.4507
+NC-009807,18-29,Alexandria,monthly,0,13,235.25,1,121,0,0,0.4506
+NC-001869,30-44,Upper Egypt,monthly,0,5,296.79,0,68,0,1,0.4502
+NC-003296,30-44,Alexandria,annual,0,18,367.28,2,156,0,1,0.4502
+NC-000831,45+,Upper Egypt,monthly,1,14,322.89,1,202,0,0,0.4501
+NC-003280,30-44,Alexandria,monthly,1,8,299.82,0,101,0,0,0.4498
+NC-000341,45+,Greater Cairo,annual,0,5,351.26,1,42,0,1,0.4493
+NC-008695,45+,Canal,monthly,1,6,193.18,2,104,0,0,0.449
+NC-009375,30-44,Canal,monthly,0,3,309.3,1,131,0,1,0.4489
+NC-003281,45+,Canal,monthly,0,1,390.64,0,84,0,1,0.4487
+NC-008285,30-44,Greater Cairo,monthly,0,24,321.12,0,3,0,0,0.4487
+NC-005183,45+,Canal,annual,0,10,316.77,0,81,0,0,0.4486
+NC-007225,45+,Greater Cairo,annual,1,16,232.08,1,100,1,0,0.4485
+NC-009422,30-44,Upper Egypt,monthly,1,27,397.91,1,112,1,1,0.4473
+NC-001266,30-44,Greater Cairo,monthly,0,7,270.71,0,80,0,1,0.4473
+NC-007810,30-44,Upper Egypt,two-year,1,11,192.89,0,293,0,1,0.4473
+NC-006525,18-29,Upper Egypt,monthly,0,5,202.74,2,54,0,0,0.4459
+NC-008688,30-44,Greater Cairo,monthly,1,17,312.61,0,33,0,0,0.4458
+NC-002919,30-44,Upper Egypt,monthly,0,16,320.52,0,158,0,0,0.4451
+NC-011574,30-44,Delta,monthly,0,9,296.55,1,69,0,1,0.445
+NC-003825,18-29,Delta,monthly,1,3,269.17,0,179,0,0,0.4447
+NC-009359,45+,Greater Cairo,monthly,0,21,232.31,1,18,1,1,0.4446
+NC-011659,30-44,Upper Egypt,annual,1,14,286.94,2,235,1,0,0.4444
+NC-003232,45+,Delta,monthly,0,16,372.23,1,35,0,0,0.4438
+NC-006280,45+,Alexandria,monthly,1,9,373.63,1,30,0,1,0.4432
+NC-001599,30-44,Canal,monthly,1,2,311.98,1,228,0,0,0.4431
+NC-000772,45+,Delta,annual,1,9,230.92,1,75,1,0,0.4431
+NC-010726,30-44,Greater Cairo,monthly,0,27,242.64,0,75,1,0,0.443
+NC-004192,18-29,Greater Cairo,monthly,0,18,274.18,2,6,1,1,0.4429
+NC-006216,45+,Upper Egypt,monthly,0,8,242.82,1,148,0,0,0.4425
+NC-002112,30-44,Delta,monthly,1,8,369.35,0,101,0,1,0.442
+NC-002504,18-29,Greater Cairo,annual,1,16,267.04,1,88,1,0,0.442
+NC-008700,30-44,Greater Cairo,monthly,0,9,320.3,0,73,0,1,0.4418
+NC-003314,30-44,Greater Cairo,monthly,1,9,209.25,1,11,0,1,0.4414
+NC-003988,45+,Greater Cairo,annual,0,5,250.62,0,44,0,0,0.4412
+NC-010799,30-44,Canal,monthly,1,16,258.0,0,30,1,0,0.4412
+NC-000710,30-44,Greater Cairo,monthly,0,21,395.36,0,30,1,0,0.4407
+NC-010455,45+,Delta,monthly,0,23,342.0,0,24,0,0,0.4406
+NC-009882,30-44,Greater Cairo,monthly,0,9,313.54,1,9,0,0,0.4405
+NC-007739,30-44,Greater Cairo,monthly,0,12,289.88,0,2,0,1,0.4401
+NC-005991,18-29,Delta,monthly,0,35,339.21,0,83,0,1,0.4397
+NC-004674,30-44,Greater Cairo,monthly,1,18,325.87,0,29,1,0,0.4396
+NC-008776,45+,Greater Cairo,monthly,1,21,368.31,1,22,1,0,0.4396
+NC-010838,18-29,Greater Cairo,monthly,0,26,265.66,2,113,0,0,0.4395
+NC-001460,18-29,Greater Cairo,monthly,0,2,244.25,2,58,0,1,0.4394
+NC-004652,45+,Greater Cairo,monthly,0,14,291.56,0,121,0,1,0.4394
+NC-000927,18-29,Greater Cairo,annual,0,19,365.37,0,26,1,0,0.4389
+NC-009255,45+,Greater Cairo,monthly,0,11,269.28,0,24,0,1,0.4388
+NC-011384,45+,Delta,two-year,1,13,218.28,1,282,0,0,0.4388
+NC-003165,18-29,Canal,monthly,0,11,227.33,0,86,0,0,0.4388
+NC-006760,30-44,Greater Cairo,monthly,0,8,295.6,0,26,0,0,0.4387
+NC-003101,30-44,Greater Cairo,annual,1,23,135.87,0,276,0,0,0.4383
+NC-004753,30-44,Greater Cairo,monthly,0,6,230.37,0,123,0,0,0.4381
+NC-011247,45+,Delta,monthly,0,11,314.75,1,59,0,1,0.438
+NC-009438,18-29,Canal,monthly,0,18,294.78,0,47,0,1,0.4379
+NC-001844,18-29,Alexandria,monthly,1,17,268.89,0,20,0,1,0.4377
+NC-005651,18-29,Greater Cairo,monthly,0,7,252.98,0,15,0,0,0.4373
+NC-011998,18-29,Delta,annual,1,19,201.81,3,246,0,0,0.4369
+NC-007536,18-29,Delta,monthly,0,20,274.36,1,13,1,0,0.4367
+NC-007797,18-29,Alexandria,monthly,0,9,272.7,1,56,0,0,0.4357
+NC-011186,45+,Greater Cairo,monthly,0,14,325.62,0,49,0,0,0.4354
+NC-001002,18-29,Upper Egypt,monthly,0,27,338.1,0,7,1,0,0.4354
+NC-011421,30-44,Greater Cairo,monthly,1,14,221.99,1,66,0,0,0.4354
+NC-004917,18-29,Upper Egypt,monthly,0,24,213.79,0,76,1,0,0.4354
+NC-004807,30-44,Greater Cairo,monthly,0,19,335.15,0,36,0,0,0.4353
+NC-011828,30-44,Alexandria,annual,1,13,447.18,0,85,0,1,0.435
+NC-011794,30-44,Alexandria,monthly,0,10,265.42,0,55,0,1,0.4349
+NC-002551,30-44,Greater Cairo,monthly,0,19,284.22,0,60,0,0,0.4348
+NC-008650,18-29,Greater Cairo,monthly,0,19,192.86,0,45,1,0,0.4347
+NC-005260,30-44,Greater Cairo,two-year,1,13,239.2,0,27,1,0,0.4346
+NC-005593,45+,Greater Cairo,monthly,1,21,357.02,0,80,1,1,0.4346
+NC-010356,30-44,Delta,annual,1,7,249.39,1,84,0,1,0.4343
+NC-000396,45+,Greater Cairo,monthly,0,15,266.64,1,48,0,1,0.4341
+NC-003298,45+,Greater Cairo,annual,1,12,271.76,0,9,1,0,0.4339
+NC-001591,30-44,Greater Cairo,monthly,1,7,334.35,0,25,0,0,0.4338
+NC-002025,30-44,Upper Egypt,monthly,0,16,304.14,1,82,0,0,0.4335
+NC-003242,18-29,Alexandria,monthly,0,4,266.45,2,30,0,0,0.4334
+NC-007596,30-44,Upper Egypt,monthly,1,12,342.07,1,31,0,0,0.4329
+NC-008526,30-44,Greater Cairo,monthly,0,20,289.02,0,4,0,1,0.4328
+NC-000708,30-44,Greater Cairo,monthly,0,29,241.39,2,119,1,0,0.432
+NC-009445,30-44,Greater Cairo,annual,1,4,263.43,1,44,1,0,0.432
+NC-000868,18-29,Alexandria,monthly,1,18,342.82,2,90,0,0,0.4319
+NC-005807,18-29,Greater Cairo,monthly,0,8,301.15,1,97,0,0,0.4315
+NC-000871,45+,Greater Cairo,monthly,0,11,254.7,0,71,0,0,0.4314
+NC-006724,18-29,Alexandria,monthly,0,13,299.34,1,21,0,0,0.4312
+NC-002799,30-44,Alexandria,monthly,1,10,307.43,0,87,0,0,0.4308
+NC-010066,30-44,Upper Egypt,two-year,1,12,211.85,0,406,0,0,0.4307
+NC-004609,45+,Greater Cairo,monthly,0,10,324.14,1,12,0,0,0.43
+NC-004186,18-29,Greater Cairo,monthly,0,6,213.11,1,75,0,1,0.4298
+NC-000281,45+,Greater Cairo,monthly,1,10,211.58,0,51,0,1,0.4296
+NC-005133,45+,Alexandria,monthly,0,15,204.37,0,107,0,0,0.4284
+NC-007217,45+,Upper Egypt,monthly,0,13,229.44,0,83,0,0,0.4284
+NC-007139,30-44,Alexandria,annual,1,10,226.88,0,34,1,0,0.4278
+NC-007498,45+,Alexandria,monthly,0,10,319.43,1,9,0,1,0.4278
+NC-005122,45+,Canal,monthly,1,24,360.86,2,127,0,0,0.4264
+NC-008838,45+,Upper Egypt,monthly,0,11,241.55,0,8,0,1,0.4257
+NC-006783,45+,Canal,monthly,1,4,243.31,0,20,0,1,0.4254
+NC-000100,30-44,Greater Cairo,monthly,1,6,305.0,1,39,0,0,0.4254
+NC-003663,18-29,Greater Cairo,annual,0,8,291.66,0,61,0,0,0.425
+NC-000176,18-29,Canal,monthly,0,38,358.08,1,189,0,0,0.4248
+NC-008559,30-44,Canal,monthly,0,17,277.16,0,2,0,0,0.4244
+NC-007317,18-29,Delta,monthly,0,5,231.12,0,11,0,0,0.4243
+NC-009090,30-44,Alexandria,monthly,0,11,303.36,1,65,0,1,0.4241
+NC-001217,18-29,Greater Cairo,monthly,0,17,328.82,1,106,0,1,0.424
+NC-002221,18-29,Greater Cairo,monthly,1,5,281.43,2,82,0,0,0.4237
+NC-004931,18-29,Greater Cairo,monthly,0,18,262.66,1,36,0,1,0.4236
+NC-010995,18-29,Upper Egypt,monthly,0,25,278.27,0,77,0,0,0.4229
+NC-001761,18-29,Delta,monthly,0,9,276.64,0,44,0,0,0.4227
+NC-002652,18-29,Greater Cairo,monthly,1,4,254.61,2,124,0,1,0.4216
+NC-007193,18-29,Greater Cairo,monthly,0,20,242.93,1,46,0,1,0.4216
+NC-005075,18-29,Canal,monthly,1,13,218.91,0,86,1,0,0.4212
+NC-004266,18-29,Greater Cairo,monthly,1,7,261.62,0,3,0,0,0.4206
+NC-005409,45+,Alexandria,monthly,0,14,215.43,0,33,0,0,0.4204
+NC-002515,18-29,Upper Egypt,two-year,1,8,240.75,4,289,0,1,0.4203
+NC-009261,30-44,Alexandria,monthly,1,8,311.71,0,54,0,0,0.4202
+NC-000585,30-44,Alexandria,monthly,0,8,227.1,0,25,0,0,0.4199
+NC-010240,18-29,Greater Cairo,monthly,0,11,174.74,0,27,0,0,0.4198
+NC-010881,18-29,Greater Cairo,monthly,0,28,309.19,2,75,0,0,0.4198
+NC-004245,30-44,Greater Cairo,monthly,1,22,385.4,0,136,0,0,0.4198
+NC-004389,45+,Greater Cairo,annual,0,16,294.2,2,67,0,0,0.4194
+NC-000113,30-44,Delta,monthly,0,20,333.15,0,147,0,0,0.4193
+NC-010761,18-29,Alexandria,monthly,0,21,274.34,2,164,0,1,0.4189
+NC-004377,18-29,Alexandria,monthly,0,18,239.02,0,10,0,0,0.4188
+NC-002307,30-44,Alexandria,monthly,0,19,287.8,0,73,0,1,0.4185
+NC-001443,18-29,Greater Cairo,monthly,1,22,377.26,0,2,0,1,0.4184
+NC-000453,18-29,Greater Cairo,monthly,1,5,247.64,0,53,0,0,0.418
+NC-001741,45+,Upper Egypt,monthly,0,12,263.1,1,51,0,1,0.4179
+NC-004642,30-44,Delta,monthly,0,10,251.66,0,57,0,1,0.4175
+NC-010796,18-29,Alexandria,monthly,0,14,261.48,0,33,0,0,0.4175
+NC-005729,45+,Alexandria,monthly,1,13,262.82,2,115,0,0,0.4172
+NC-008132,30-44,Alexandria,monthly,0,8,217.21,0,4,0,0,0.4168
+NC-009293,30-44,Greater Cairo,monthly,1,14,262.89,0,156,0,1,0.4165
+NC-000010,30-44,Delta,monthly,0,8,314.17,0,34,0,1,0.4161
+NC-001205,18-29,Alexandria,annual,0,16,209.44,2,94,0,0,0.4154
+NC-004747,30-44,Greater Cairo,monthly,1,7,335.38,0,32,0,1,0.4152
+NC-005452,18-29,Delta,monthly,1,12,325.24,0,115,0,1,0.415
+NC-002105,18-29,Upper Egypt,monthly,1,12,329.3,0,133,0,0,0.4147
+NC-005178,30-44,Greater Cairo,monthly,0,29,190.29,2,60,1,1,0.4144
+NC-005493,18-29,Greater Cairo,monthly,0,7,234.7,0,21,0,0,0.4142
+NC-011773,30-44,Greater Cairo,monthly,0,26,232.12,0,70,0,1,0.4141
+NC-002881,18-29,Delta,monthly,0,20,294.86,0,23,0,1,0.4138
+NC-001979,45+,Greater Cairo,two-year,1,15,245.36,0,14,1,0,0.4137
+NC-006964,18-29,Alexandria,monthly,1,7,306.8,2,49,0,1,0.4135
+NC-001284,30-44,Greater Cairo,monthly,0,24,345.88,1,58,0,0,0.4126
+NC-001050,45+,Alexandria,monthly,0,24,244.98,1,129,1,1,0.4124
+NC-006182,18-29,Canal,monthly,0,24,349.22,1,72,0,1,0.4123
+NC-005442,45+,Canal,monthly,0,26,365.29,1,60,0,0,0.4122
+NC-008102,30-44,Alexandria,monthly,0,44,341.56,3,128,0,0,0.4115
+NC-003133,45+,Greater Cairo,monthly,0,36,242.51,2,107,1,1,0.411
+NC-009217,30-44,Alexandria,monthly,1,29,328.35,0,29,0,0,0.4109
+NC-009513,30-44,Alexandria,annual,0,10,236.21,3,47,0,0,0.4103
+NC-004593,18-29,Greater Cairo,monthly,1,15,333.79,1,54,0,0,0.41
+NC-008222,30-44,Greater Cairo,monthly,0,13,284.29,1,40,0,0,0.4098
+NC-011456,18-29,Delta,monthly,0,7,169.98,0,28,0,0,0.4097
+NC-005248,45+,Canal,monthly,0,11,274.47,0,88,0,0,0.4093
+NC-010452,30-44,Delta,monthly,1,4,269.55,0,32,0,0,0.409
+NC-006373,18-29,Alexandria,monthly,0,12,310.23,0,148,0,1,0.409
+NC-005976,30-44,Greater Cairo,monthly,0,19,252.5,2,7,0,0,0.4086
+NC-000017,30-44,Greater Cairo,annual,0,15,317.38,1,22,0,0,0.4079
+NC-009592,30-44,Delta,monthly,0,32,319.65,0,222,1,1,0.4078
+NC-009515,18-29,Greater Cairo,monthly,0,6,168.07,0,38,0,0,0.4077
+NC-007161,30-44,Greater Cairo,annual,1,5,271.62,2,22,0,0,0.4076
+NC-003978,18-29,Alexandria,annual,0,11,232.98,0,140,0,0,0.4075
+NC-003067,18-29,Alexandria,monthly,0,11,308.44,1,153,0,0,0.4073
+NC-001403,45+,Delta,monthly,0,5,200.74,0,72,0,0,0.4073
+NC-007231,18-29,Alexandria,monthly,0,22,335.9,1,47,0,1,0.407
+NC-002325,30-44,Greater Cairo,monthly,1,21,223.9,1,98,1,1,0.4069
+NC-005168,30-44,Alexandria,monthly,0,14,272.79,0,116,0,0,0.4068
+NC-005187,30-44,Alexandria,monthly,1,10,255.66,1,71,0,1,0.4068
+NC-005595,18-29,Alexandria,monthly,1,13,275.54,0,102,0,0,0.4066
+NC-010386,30-44,Delta,monthly,1,8,257.01,1,160,0,1,0.4061
+NC-005113,18-29,Delta,monthly,0,25,305.78,0,49,0,1,0.4061
+NC-009294,45+,Greater Cairo,monthly,0,12,320.74,0,66,0,0,0.406
+NC-007900,45+,Delta,monthly,1,7,337.02,1,159,0,0,0.406
+NC-002468,30-44,Delta,monthly,0,30,297.99,2,44,0,1,0.4057
+NC-003602,18-29,Alexandria,monthly,0,23,297.76,1,118,0,1,0.4047
+NC-008750,45+,Delta,monthly,1,13,362.74,0,48,0,1,0.4047
+NC-000080,30-44,Greater Cairo,monthly,0,24,233.07,1,74,0,0,0.4046
+NC-004063,30-44,Greater Cairo,monthly,0,15,227.48,0,23,0,0,0.4043
+NC-003468,45+,Greater Cairo,monthly,0,12,265.01,0,45,0,0,0.4037
+NC-008104,45+,Greater Cairo,annual,1,3,256.11,0,20,0,0,0.4033
+NC-008912,18-29,Greater Cairo,monthly,1,9,325.0,1,30,0,0,0.403
+NC-005704,45+,Greater Cairo,annual,0,17,121.56,1,90,0,1,0.4025
+NC-011268,18-29,Greater Cairo,monthly,0,30,322.68,1,47,1,0,0.4024
+NC-005004,45+,Delta,monthly,1,4,201.4,0,209,0,0,0.4019
+NC-001061,45+,Greater Cairo,monthly,1,13,318.2,2,108,0,0,0.4013
+NC-008413,30-44,Greater Cairo,monthly,1,3,226.9,1,21,0,0,0.401
+NC-000356,30-44,Greater Cairo,monthly,1,6,182.34,0,158,0,0,0.4009
+NC-008635,18-29,Upper Egypt,monthly,1,21,324.56,0,195,0,0,0.4001
+NC-004109,18-29,Greater Cairo,monthly,0,13,291.32,1,46,0,0,0.4
+NC-009264,45+,Upper Egypt,monthly,1,17,251.48,2,81,0,0,0.3997
+NC-008305,45+,Delta,monthly,0,1,183.36,1,26,0,0,0.3996
+NC-008536,18-29,Alexandria,monthly,1,15,347.34,0,209,0,0,0.3996
+NC-007211,30-44,Greater Cairo,monthly,0,15,309.84,1,60,0,0,0.3994
+NC-010186,18-29,Greater Cairo,monthly,0,28,291.5,0,111,0,0,0.3978
+NC-000297,18-29,Greater Cairo,monthly,1,23,367.22,0,91,0,0,0.3969
+NC-011747,30-44,Greater Cairo,monthly,0,28,204.33,0,36,0,0,0.3968
+NC-011006,30-44,Upper Egypt,monthly,0,23,325.27,0,60,0,0,0.3968
+NC-000290,45+,Greater Cairo,two-year,1,25,253.04,0,257,0,0,0.3968
+NC-007033,30-44,Greater Cairo,monthly,0,24,247.76,2,37,1,0,0.3968
+NC-003100,30-44,Greater Cairo,monthly,0,17,288.01,0,34,0,1,0.3966
+NC-008114,45+,Delta,annual,0,17,200.74,1,170,0,0,0.3964
+NC-001697,45+,Alexandria,monthly,1,12,387.68,0,43,0,0,0.3959
+NC-002882,45+,Alexandria,monthly,0,14,298.09,1,25,0,1,0.3959
+NC-003008,30-44,Alexandria,monthly,0,8,202.98,3,31,0,0,0.3957
+NC-000096,30-44,Greater Cairo,monthly,1,12,321.51,1,37,0,1,0.3956
+NC-008512,18-29,Alexandria,monthly,1,10,323.03,0,61,0,1,0.3948
+NC-006091,45+,Delta,monthly,0,29,289.18,0,37,1,0,0.3945
+NC-011466,30-44,Canal,annual,1,5,211.42,1,47,1,0,0.3942
+NC-003372,18-29,Upper Egypt,annual,1,58,251.58,0,313,0,0,0.3941
+NC-002640,45+,Delta,two-year,1,5,180.8,0,251,0,0,0.3937
+NC-004031,18-29,Canal,monthly,0,38,336.35,2,123,0,0,0.3932
+NC-010989,18-29,Delta,annual,1,3,330.7,0,143,0,0,0.3931
+NC-010917,18-29,Canal,monthly,0,29,458.56,0,111,1,0,0.3925
+NC-002672,30-44,Greater Cairo,annual,1,4,281.97,0,136,0,0,0.3919
+NC-003921,30-44,Delta,monthly,1,14,351.14,0,88,0,1,0.3918
+NC-008001,30-44,Alexandria,monthly,0,19,310.95,2,120,0,1,0.3911
+NC-006179,18-29,Canal,monthly,1,19,271.36,3,237,1,0,0.3909
+NC-006389,30-44,Alexandria,monthly,0,30,199.98,2,136,1,0,0.3909
+NC-010696,18-29,Delta,monthly,0,23,224.51,3,122,1,1,0.3908
+NC-011676,45+,Alexandria,monthly,0,17,320.0,2,16,0,1,0.3904
+NC-011864,45+,Upper Egypt,annual,1,10,290.37,1,162,0,0,0.3897
+NC-008024,18-29,Greater Cairo,monthly,1,18,293.16,1,150,0,1,0.3895
+NC-005296,30-44,Upper Egypt,monthly,0,15,228.26,2,109,0,0,0.3892
+NC-010604,30-44,Greater Cairo,monthly,0,14,282.82,0,9,0,0,0.389
+NC-002754,18-29,Alexandria,monthly,0,49,330.11,1,145,0,0,0.3887
+NC-008989,18-29,Greater Cairo,monthly,1,20,285.11,0,34,0,0,0.3878
+NC-010697,30-44,Greater Cairo,monthly,1,10,319.92,2,72,0,1,0.3875
+NC-010326,30-44,Greater Cairo,monthly,0,21,316.99,0,20,0,0,0.3872
+NC-005678,45+,Greater Cairo,annual,0,24,266.59,0,14,1,1,0.3872
+NC-006245,18-29,Canal,annual,0,20,337.35,3,133,0,1,0.3869
+NC-006567,45+,Upper Egypt,annual,0,24,213.32,0,35,1,0,0.3866
+NC-009254,18-29,Upper Egypt,monthly,0,19,224.5,1,20,0,0,0.3854
+NC-000380,30-44,Greater Cairo,monthly,0,10,228.13,1,97,0,0,0.3852
+NC-002773,18-29,Delta,monthly,0,14,232.93,2,23,0,1,0.385
+NC-011806,45+,Greater Cairo,monthly,0,8,266.56,0,42,0,0,0.3848
+NC-002056,18-29,Delta,annual,0,18,324.86,0,14,0,0,0.3847
+NC-006306,30-44,Canal,monthly,1,4,280.15,0,48,0,0,0.3847
+NC-010798,18-29,Delta,monthly,0,16,204.63,0,132,0,0,0.3846
+NC-006539,45+,Delta,monthly,1,11,362.1,1,85,0,0,0.3845
+NC-010185,30-44,Greater Cairo,annual,0,15,314.38,0,85,0,0,0.3844
+NC-000862,30-44,Greater Cairo,annual,0,19,242.98,1,110,0,1,0.3841
+NC-000861,30-44,Alexandria,monthly,0,14,276.57,3,60,0,1,0.3841
+NC-005396,30-44,Alexandria,monthly,1,10,227.36,0,11,0,1,0.3837
+NC-001901,30-44,Greater Cairo,monthly,1,20,280.27,0,25,0,0,0.3832
+NC-006399,18-29,Upper Egypt,monthly,0,33,301.97,0,82,0,0,0.3826
+NC-011430,30-44,Delta,annual,0,5,208.86,1,6,0,1,0.3815
+NC-001053,45+,Delta,annual,1,26,309.35,1,245,0,0,0.3814
+NC-004285,18-29,Greater Cairo,monthly,0,15,262.59,1,41,0,1,0.3813
+NC-002482,18-29,Delta,monthly,0,18,343.66,3,35,0,0,0.3807
+NC-001409,30-44,Canal,monthly,0,31,288.57,0,64,0,0,0.3805
+NC-002461,45+,Greater Cairo,monthly,0,18,325.54,1,3,0,1,0.3802
+NC-001753,30-44,Canal,monthly,1,12,318.08,2,100,0,1,0.3796
+NC-001078,18-29,Greater Cairo,annual,0,31,307.39,0,27,0,1,0.3794
+NC-001416,18-29,Delta,monthly,0,19,219.28,2,219,0,0,0.3792
+NC-006965,30-44,Upper Egypt,monthly,1,9,234.2,2,194,0,0,0.3787
+NC-008882,18-29,Upper Egypt,monthly,1,8,207.98,1,65,0,0,0.3785
+NC-003045,30-44,Greater Cairo,monthly,0,25,189.18,1,61,1,0,0.3782
+NC-008917,30-44,Greater Cairo,monthly,0,26,243.3,0,80,1,1,0.378
+NC-000467,30-44,Greater Cairo,monthly,0,23,348.27,0,8,0,1,0.378
+NC-006959,18-29,Delta,monthly,0,8,308.15,0,92,0,0,0.3778
+NC-006229,30-44,Alexandria,annual,0,15,232.28,1,65,0,0,0.3778
+NC-011308,18-29,Greater Cairo,monthly,1,13,258.3,0,27,0,0,0.3774
+NC-007299,45+,Upper Egypt,two-year,1,22,266.82,0,359,0,0,0.3762
+NC-003963,18-29,Greater Cairo,monthly,0,14,261.6,1,24,0,1,0.3762
+NC-011772,18-29,Upper Egypt,monthly,0,9,268.95,0,76,0,0,0.3755
+NC-000485,18-29,Greater Cairo,monthly,0,24,284.12,1,13,1,0,0.3752
+NC-007621,30-44,Greater Cairo,monthly,1,7,322.27,0,66,0,0,0.3752
+NC-000354,30-44,Greater Cairo,monthly,1,23,376.15,0,16,0,1,0.3741
+NC-008832,45+,Greater Cairo,two-year,1,12,253.05,0,30,1,0,0.3739
+NC-011126,18-29,Alexandria,monthly,0,27,256.67,1,17,0,1,0.3738
+NC-004899,30-44,Alexandria,annual,1,9,168.59,0,53,1,1,0.3737
+NC-006612,30-44,Alexandria,monthly,0,20,248.72,0,113,0,0,0.3736
+NC-006777,30-44,Alexandria,annual,1,17,199.24,0,9,1,0,0.3735
+NC-000146,18-29,Alexandria,monthly,0,17,234.88,0,31,0,1,0.3733
+NC-005776,30-44,Greater Cairo,monthly,0,15,242.14,0,47,0,0,0.3733
+NC-008028,18-29,Greater Cairo,monthly,1,10,182.99,1,64,0,0,0.3732
+NC-008609,45+,Upper Egypt,monthly,0,22,264.86,0,179,0,1,0.3725
+NC-002184,18-29,Greater Cairo,monthly,0,22,297.94,0,22,0,0,0.3725
+NC-000344,30-44,Greater Cairo,annual,1,11,192.9,0,24,1,0,0.3722
+NC-009423,18-29,Greater Cairo,monthly,0,25,317.16,0,34,0,0,0.3718
+NC-003597,30-44,Alexandria,two-year,1,4,201.69,1,52,1,0,0.3716
+NC-011944,18-29,Upper Egypt,monthly,0,33,227.75,0,58,0,0,0.3716
+NC-004975,45+,Upper Egypt,annual,1,41,265.37,2,276,0,0,0.3711
+NC-006543,18-29,Canal,monthly,0,32,276.32,1,118,1,0,0.371
+NC-004142,18-29,Greater Cairo,monthly,0,14,188.77,0,17,0,0,0.3709
+NC-010676,30-44,Upper Egypt,monthly,1,8,249.31,0,87,0,1,0.3704
+NC-000071,30-44,Delta,monthly,0,27,382.5,0,93,1,0,0.3702
+NC-003110,30-44,Greater Cairo,annual,0,16,264.63,0,70,0,1,0.3701
+NC-005030,30-44,Greater Cairo,monthly,0,7,238.32,0,34,0,0,0.3699
+NC-010904,30-44,Greater Cairo,annual,0,15,283.82,1,57,0,0,0.3691
+NC-001789,30-44,Delta,monthly,1,8,211.48,2,161,0,0,0.3688
+NC-008910,45+,Greater Cairo,two-year,1,7,300.79,0,12,1,0,0.3685
+NC-002902,18-29,Upper Egypt,annual,0,5,285.77,1,49,0,0,0.3682
+NC-000180,30-44,Greater Cairo,annual,1,10,238.67,1,17,1,0,0.368
+NC-007796,30-44,Greater Cairo,monthly,1,13,291.87,1,115,0,0,0.368
+NC-004706,18-29,Greater Cairo,monthly,1,7,289.81,0,40,0,0,0.3679
+NC-006137,45+,Greater Cairo,monthly,1,26,314.12,1,66,1,0,0.3676
+NC-006949,18-29,Alexandria,monthly,0,9,238.75,0,79,0,0,0.3662
+NC-010379,45+,Upper Egypt,annual,1,5,232.77,0,16,0,0,0.3661
+NC-011946,30-44,Canal,monthly,0,15,307.25,0,46,0,0,0.3661
+NC-006057,45+,Greater Cairo,monthly,1,18,292.96,0,29,0,0,0.3659
+NC-011214,45+,Delta,monthly,0,27,334.87,0,92,1,0,0.3658
+NC-009452,30-44,Alexandria,monthly,1,21,332.64,1,60,0,0,0.3658
+NC-006218,18-29,Greater Cairo,monthly,1,25,314.53,0,26,0,0,0.3658
+NC-000294,30-44,Delta,annual,1,12,319.99,1,39,0,0,0.3653
+NC-003248,30-44,Greater Cairo,monthly,1,13,286.57,0,91,0,0,0.3652
+NC-002340,30-44,Greater Cairo,monthly,1,12,263.78,0,86,0,0,0.3651
+NC-002273,18-29,Greater Cairo,monthly,1,16,321.45,0,31,0,0,0.3649
+NC-010013,45+,Greater Cairo,monthly,0,19,314.88,2,128,1,0,0.3645
+NC-009269,30-44,Greater Cairo,monthly,1,8,177.21,0,119,0,0,0.3641
+NC-002930,18-29,Delta,two-year,1,20,221.21,3,347,0,0,0.3641
+NC-011418,18-29,Alexandria,monthly,0,19,224.98,1,17,0,0,0.3637
+NC-001676,30-44,Upper Egypt,monthly,0,31,308.23,0,134,0,0,0.3635
+NC-004428,45+,Delta,annual,1,3,278.8,0,83,0,1,0.3634
+NC-005778,45+,Alexandria,annual,0,23,302.43,2,74,1,1,0.3632
+NC-000299,30-44,Delta,monthly,1,1,221.46,0,15,0,1,0.3629
+NC-000977,45+,Delta,monthly,0,7,232.64,1,11,0,1,0.3625
+NC-006198,18-29,Greater Cairo,monthly,1,5,310.12,0,37,0,1,0.3622
+NC-009198,18-29,Greater Cairo,monthly,0,16,239.74,0,76,0,0,0.3622
+NC-004353,30-44,Alexandria,annual,1,2,256.57,1,96,0,1,0.3621
+NC-000978,30-44,Greater Cairo,monthly,1,12,156.08,0,46,0,0,0.3621
+NC-002277,30-44,Delta,monthly,1,27,338.62,0,37,0,0,0.362
+NC-003881,30-44,Upper Egypt,annual,0,6,194.05,0,58,0,0,0.362
+NC-000451,45+,Alexandria,monthly,0,24,259.03,4,71,0,1,0.3617
+NC-008367,45+,Upper Egypt,annual,1,4,281.14,1,90,0,0,0.3616
+NC-003193,18-29,Greater Cairo,annual,0,17,297.65,1,38,0,0,0.3616
+NC-006922,45+,Upper Egypt,annual,0,9,297.4,3,115,0,0,0.3615
+NC-003429,30-44,Alexandria,annual,0,27,305.55,0,73,0,0,0.3615
+NC-006270,30-44,Delta,annual,1,33,182.93,1,256,0,0,0.3614
+NC-005718,45+,Delta,monthly,1,18,299.64,0,196,0,1,0.3611
+NC-001327,18-29,Alexandria,monthly,1,17,345.58,0,11,0,0,0.361
+NC-006084,18-29,Greater Cairo,monthly,1,4,138.1,0,5,0,0,0.3606
+NC-009168,45+,Alexandria,annual,1,16,271.23,0,14,1,0,0.3604
+NC-011609,45+,Upper Egypt,annual,1,11,314.08,1,102,0,1,0.3602
+NC-009279,18-29,Alexandria,monthly,0,26,298.69,1,54,1,1,0.3597
+NC-011159,30-44,Delta,monthly,1,9,207.92,0,29,0,0,0.3595
+NC-004533,30-44,Delta,annual,1,3,207.89,1,112,0,0,0.3594
+NC-004787,18-29,Delta,monthly,1,7,293.56,0,36,0,0,0.3592
+NC-005276,18-29,Greater Cairo,monthly,0,22,278.59,0,24,0,1,0.3587
+NC-007017,18-29,Upper Egypt,monthly,1,20,271.97,0,125,0,1,0.3585
+NC-003966,30-44,Delta,annual,1,11,219.4,0,161,1,0,0.3585
+NC-007720,45+,Delta,monthly,1,11,295.26,0,80,0,0,0.3579
+NC-002226,45+,Greater Cairo,annual,1,15,218.45,1,32,0,0,0.3578
+NC-003460,18-29,Alexandria,monthly,1,19,286.72,0,94,0,0,0.3576
+NC-001142,45+,Delta,annual,0,25,326.47,0,113,1,0,0.3569
+NC-003613,18-29,Delta,monthly,0,15,283.07,0,12,0,1,0.3567
+NC-000945,18-29,Greater Cairo,monthly,0,25,304.74,0,23,0,1,0.3564
+NC-000947,30-44,Greater Cairo,annual,1,7,263.74,0,21,0,1,0.3562
+NC-006422,18-29,Greater Cairo,monthly,0,24,256.59,1,28,0,0,0.356
+NC-011495,30-44,Greater Cairo,annual,1,10,279.86,0,62,1,0,0.3558
+NC-009763,30-44,Greater Cairo,monthly,0,19,255.51,0,19,0,0,0.3557
+NC-011767,30-44,Greater Cairo,monthly,1,8,295.17,0,19,0,0,0.3556
+NC-003702,30-44,Greater Cairo,annual,1,14,276.32,0,120,0,1,0.3555
+NC-009333,18-29,Upper Egypt,monthly,0,35,250.67,1,102,1,1,0.3554
+NC-001324,45+,Canal,monthly,0,9,249.51,1,19,0,1,0.3551
+NC-010388,30-44,Delta,annual,1,9,352.38,1,185,0,1,0.3547
+NC-009267,45+,Greater Cairo,annual,1,2,296.11,0,61,0,0,0.3543
+NC-005820,18-29,Delta,annual,0,10,183.3,0,25,0,1,0.3542
+NC-003620,18-29,Greater Cairo,monthly,1,20,257.35,1,72,0,0,0.3539
+NC-001381,30-44,Greater Cairo,monthly,0,23,278.28,0,10,0,0,0.3538
+NC-008885,18-29,Greater Cairo,annual,0,8,239.59,0,11,0,0,0.3537
+NC-002337,30-44,Greater Cairo,annual,0,11,272.99,1,89,0,0,0.3536
+NC-000240,30-44,Alexandria,annual,0,22,284.38,0,75,0,0,0.3535
+NC-005421,30-44,Greater Cairo,annual,0,14,243.77,0,5,0,0,0.3533
+NC-001719,18-29,Delta,monthly,1,12,216.28,2,237,0,0,0.3532
+NC-005783,30-44,Greater Cairo,monthly,0,27,253.87,1,143,0,1,0.353
+NC-001959,18-29,Greater Cairo,monthly,1,7,241.04,0,131,0,0,0.3526
+NC-010824,45+,Alexandria,monthly,1,8,278.54,1,63,0,1,0.3522
+NC-002169,18-29,Alexandria,monthly,1,14,208.5,0,37,0,1,0.3522
+NC-005679,30-44,Greater Cairo,monthly,0,10,226.79,0,7,0,1,0.3522
+NC-004019,18-29,Alexandria,annual,1,10,242.48,1,130,0,0,0.352
+NC-006458,45+,Greater Cairo,monthly,0,20,296.65,0,40,0,0,0.3518
+NC-008401,30-44,Alexandria,monthly,1,4,243.05,1,25,0,0,0.3517
+NC-006304,45+,Greater Cairo,annual,1,15,341.87,0,11,0,0,0.3516
+NC-006857,45+,Delta,monthly,0,23,249.28,1,24,1,0,0.3513
+NC-006062,30-44,Alexandria,annual,1,23,318.89,1,67,0,0,0.3508
+NC-009329,18-29,Greater Cairo,monthly,0,20,259.8,1,124,0,0,0.3506
+NC-001733,18-29,Alexandria,monthly,1,10,251.88,2,60,0,1,0.3505
+NC-009403,45+,Alexandria,annual,0,26,223.72,1,44,0,0,0.3503
+NC-004363,45+,Upper Egypt,annual,0,15,237.87,1,173,0,1,0.3492
+NC-005637,18-29,Canal,monthly,0,10,138.86,2,41,0,0,0.349
+NC-010555,18-29,Greater Cairo,monthly,0,19,291.92,1,19,0,0,0.3483
+NC-003350,18-29,Greater Cairo,annual,1,10,319.28,0,89,0,0,0.3482
+NC-010505,45+,Greater Cairo,monthly,0,21,248.02,0,11,0,0,0.3479
+NC-011882,45+,Greater Cairo,annual,0,17,273.93,1,80,0,1,0.3474
+NC-007140,18-29,Canal,monthly,0,24,219.15,2,20,1,0,0.347
+NC-005009,30-44,Canal,monthly,0,9,297.82,1,79,0,0,0.3468
+NC-002813,18-29,Greater Cairo,monthly,1,13,190.13,1,145,0,1,0.346
+NC-006492,18-29,Alexandria,annual,1,15,349.0,0,7,0,0,0.3456
+NC-011937,30-44,Delta,monthly,1,7,246.31,0,18,0,0,0.3455
+NC-007398,45+,Upper Egypt,two-year,1,20,275.86,1,290,0,0,0.3453
+NC-000496,45+,Delta,annual,1,12,212.88,1,76,1,0,0.3452
+NC-005874,18-29,Delta,annual,1,10,237.6,0,45,0,0,0.3451
+NC-001119,30-44,Upper Egypt,monthly,0,12,213.6,0,46,0,0,0.3451
+NC-011697,18-29,Delta,monthly,1,21,272.43,0,2,1,0,0.3447
+NC-005234,18-29,Greater Cairo,monthly,1,17,287.62,0,3,0,0,0.3443
+NC-011323,18-29,Greater Cairo,monthly,1,7,313.32,0,43,0,1,0.3441
+NC-007716,30-44,Greater Cairo,annual,0,5,255.19,2,12,0,0,0.3441
+NC-004223,45+,Alexandria,monthly,0,34,262.21,0,77,1,0,0.3434
+NC-002174,45+,Delta,monthly,1,13,373.34,0,20,0,0,0.3431
+NC-005801,45+,Greater Cairo,annual,1,13,320.11,0,41,0,1,0.3429
+NC-000229,30-44,Canal,monthly,0,39,285.32,1,90,1,1,0.3428
+NC-000054,30-44,Greater Cairo,monthly,1,12,244.96,0,19,0,0,0.3426
+NC-009425,30-44,Alexandria,annual,1,11,289.73,2,170,0,1,0.3421
+NC-000984,18-29,Greater Cairo,annual,0,23,346.95,0,16,0,0,0.3415
+NC-010458,18-29,Greater Cairo,monthly,1,21,329.55,0,81,1,1,0.3411
+NC-003639,30-44,Alexandria,monthly,1,7,288.27,0,108,0,0,0.3411
+NC-007463,45+,Greater Cairo,annual,0,7,262.2,1,82,0,0,0.3408
+NC-000303,18-29,Greater Cairo,monthly,1,8,289.19,0,3,0,0,0.3406
+NC-009999,30-44,Canal,monthly,0,12,258.76,0,48,0,0,0.3404
+NC-001532,45+,Delta,monthly,0,10,257.36,0,15,0,1,0.3398
+NC-007667,18-29,Delta,annual,0,11,274.55,0,217,0,0,0.3392
+NC-004226,18-29,Delta,monthly,0,19,308.23,0,99,0,1,0.3389
+NC-006631,18-29,Alexandria,annual,1,3,349.49,0,22,0,0,0.3385
+NC-010453,45+,Upper Egypt,monthly,0,25,257.39,2,81,0,0,0.3384
+NC-004441,30-44,Delta,annual,1,16,244.86,0,36,1,0,0.3377
+NC-005008,18-29,Alexandria,monthly,1,29,308.77,0,57,0,0,0.3371
+NC-008240,45+,Greater Cairo,two-year,1,14,262.06,0,67,1,1,0.3367
+NC-007874,30-44,Delta,monthly,1,13,274.0,0,105,0,0,0.3366
+NC-003998,30-44,Alexandria,annual,0,14,252.35,0,58,0,0,0.3364
+NC-007683,30-44,Greater Cairo,annual,0,14,266.05,1,74,0,0,0.3364
+NC-005577,45+,Alexandria,two-year,0,6,209.67,0,17,0,0,0.3363
+NC-004709,30-44,Upper Egypt,monthly,1,9,279.39,0,66,0,0,0.3358
+NC-011736,45+,Delta,annual,0,8,297.26,0,115,0,1,0.335
+NC-001314,30-44,Alexandria,monthly,1,12,220.59,0,33,0,0,0.3347
+NC-009580,30-44,Delta,monthly,0,17,167.95,0,7,0,1,0.3342
+NC-001051,18-29,Alexandria,monthly,1,6,225.18,0,32,0,0,0.3342
+NC-005507,30-44,Canal,annual,1,7,157.84,0,17,1,0,0.334
+NC-003390,30-44,Delta,monthly,1,7,259.56,0,9,0,1,0.334
+NC-006704,30-44,Upper Egypt,annual,0,38,309.23,1,104,0,1,0.3338
+NC-009851,45+,Greater Cairo,annual,1,10,167.72,0,15,1,0,0.3337
+NC-008781,45+,Delta,two-year,1,8,218.72,1,263,0,0,0.3333
+NC-002153,18-29,Greater Cairo,monthly,0,24,292.44,1,57,0,1,0.3326
+NC-009448,45+,Greater Cairo,annual,0,4,267.77,2,55,0,0,0.3324
+NC-004277,30-44,Delta,monthly,0,38,321.17,0,32,1,0,0.3324
+NC-001652,45+,Delta,annual,0,22,352.06,1,130,0,0,0.3323
+NC-003126,30-44,Delta,annual,1,18,392.72,0,74,0,0,0.3323
+NC-007994,30-44,Greater Cairo,annual,1,11,236.98,0,123,0,0,0.3322
+NC-002371,30-44,Greater Cairo,two-year,0,12,249.59,0,27,0,0,0.332
+NC-006286,30-44,Delta,annual,0,20,233.51,1,10,0,1,0.3319
+NC-008756,30-44,Alexandria,annual,0,9,269.4,2,25,0,0,0.3317
+NC-001470,30-44,Alexandria,monthly,1,6,228.51,0,7,0,0,0.3312
+NC-007879,30-44,Alexandria,annual,1,17,285.71,1,60,0,0,0.3304
+NC-009209,18-29,Greater Cairo,monthly,1,20,306.34,0,130,0,0,0.3296
+NC-006115,18-29,Upper Egypt,annual,1,17,334.89,0,139,0,0,0.3288
+NC-008491,18-29,Upper Egypt,monthly,1,7,192.43,1,81,0,0,0.3285
+NC-007932,30-44,Greater Cairo,annual,0,6,349.2,0,30,0,0,0.3285
+NC-005642,30-44,Greater Cairo,annual,0,27,209.43,1,168,1,0,0.3284
+NC-006505,18-29,Greater Cairo,monthly,0,38,217.9,1,108,1,0,0.3283
+NC-005345,45+,Greater Cairo,annual,1,12,283.91,2,83,0,0,0.3283
+NC-009913,30-44,Greater Cairo,monthly,1,11,245.76,2,82,0,0,0.3282
+NC-011117,45+,Greater Cairo,two-year,0,28,289.27,1,86,0,0,0.3281
+NC-000482,30-44,Greater Cairo,two-year,1,15,271.19,1,21,1,0,0.328
+NC-009189,18-29,Greater Cairo,monthly,1,29,266.7,1,87,0,0,0.3278
+NC-007496,30-44,Alexandria,monthly,0,17,208.68,0,29,0,0,0.3276
+NC-011276,18-29,Upper Egypt,monthly,1,28,290.47,0,42,1,0,0.3268
+NC-005916,18-29,Delta,annual,0,23,289.64,2,60,0,0,0.3268
+NC-011549,45+,Delta,annual,0,16,221.51,1,22,0,0,0.3265
+NC-004185,45+,Delta,annual,1,15,231.35,0,93,0,0,0.3257
+NC-006317,30-44,Delta,annual,1,17,329.41,0,29,0,1,0.3257
+NC-000716,30-44,Greater Cairo,two-year,1,32,232.33,2,349,0,0,0.3253
+NC-007740,18-29,Alexandria,annual,0,29,300.83,0,27,0,0,0.325
+NC-010475,30-44,Alexandria,monthly,0,26,221.09,0,26,1,0,0.3248
+NC-006684,30-44,Alexandria,monthly,0,22,189.59,0,22,1,0,0.3248
+NC-001544,45+,Alexandria,annual,0,26,234.96,0,86,1,0,0.3248
+NC-010903,18-29,Greater Cairo,monthly,0,25,234.73,1,74,1,1,0.3247
+NC-004560,30-44,Delta,monthly,1,17,319.27,0,143,0,1,0.3242
+NC-011599,45+,Delta,annual,1,18,333.08,0,117,0,1,0.3234
+NC-009757,45+,Delta,two-year,0,17,232.46,0,42,0,0,0.3232
+NC-009051,30-44,Greater Cairo,monthly,1,16,285.82,0,53,0,0,0.3232
+NC-009658,18-29,Greater Cairo,annual,1,16,311.11,1,19,0,0,0.322
+NC-009045,18-29,Greater Cairo,annual,0,30,269.31,1,132,0,0,0.3219
+NC-009494,30-44,Greater Cairo,annual,1,18,333.48,0,27,0,1,0.3217
+NC-000648,30-44,Greater Cairo,monthly,0,22,293.61,0,53,0,0,0.3217
+NC-004478,45+,Alexandria,annual,1,42,202.91,1,290,1,1,0.3211
+NC-002780,18-29,Alexandria,annual,1,14,324.55,1,12,0,0,0.3209
+NC-000447,45+,Delta,monthly,0,60,270.4,0,11,0,0,0.3209
+NC-007361,30-44,Alexandria,annual,0,21,220.44,0,34,0,0,0.3209
+NC-010639,30-44,Delta,annual,1,16,252.02,0,90,0,0,0.3208
+NC-002676,45+,Alexandria,monthly,1,10,237.49,1,116,0,0,0.3206
+NC-008489,45+,Alexandria,monthly,1,20,243.07,1,28,1,1,0.3204
+NC-007775,45+,Alexandria,monthly,1,10,310.3,1,66,0,1,0.3193
+NC-005656,45+,Alexandria,two-year,1,8,252.05,1,174,1,1,0.3193
+NC-001152,30-44,Greater Cairo,monthly,1,9,225.93,0,2,0,0,0.319
+NC-009720,30-44,Upper Egypt,annual,0,21,259.34,2,151,0,0,0.3188
+NC-011908,18-29,Greater Cairo,monthly,1,15,229.71,1,10,0,0,0.3179
+NC-003705,30-44,Greater Cairo,monthly,1,13,246.23,0,110,0,0,0.3179
+NC-001985,45+,Delta,monthly,1,19,300.84,0,207,1,0,0.3174
+NC-004762,30-44,Delta,annual,1,18,306.76,0,147,0,0,0.3172
+NC-004008,30-44,Delta,monthly,1,12,216.51,1,21,0,1,0.3169
+NC-001649,30-44,Alexandria,annual,0,45,269.55,1,1,1,0,0.3168
+NC-006429,30-44,Canal,monthly,0,15,217.4,0,126,0,0,0.3166
+NC-006418,18-29,Upper Egypt,monthly,1,19,266.44,0,113,0,0,0.3161
+NC-009875,45+,Alexandria,monthly,1,21,375.93,0,85,0,0,0.3161
+NC-005337,30-44,Canal,monthly,1,17,234.19,0,58,0,0,0.3149
+NC-007982,30-44,Delta,annual,0,17,170.55,1,225,0,0,0.3149
+NC-011497,18-29,Alexandria,annual,0,15,200.2,2,87,0,0,0.3149
+NC-000494,45+,Alexandria,annual,1,18,216.25,0,38,0,0,0.3143
+NC-011443,45+,Upper Egypt,annual,0,50,319.81,0,119,1,0,0.3142
+NC-003540,30-44,Canal,two-year,0,14,244.65,1,52,0,0,0.314
+NC-009949,30-44,Greater Cairo,annual,0,5,250.74,0,68,0,1,0.3139
+NC-001531,30-44,Upper Egypt,monthly,1,9,252.93,0,113,0,1,0.3138
+NC-009944,18-29,Alexandria,monthly,1,12,248.46,0,139,0,0,0.3137
+NC-004580,18-29,Delta,monthly,1,16,197.29,1,168,0,0,0.3132
+NC-005898,30-44,Greater Cairo,annual,0,29,265.85,1,13,0,0,0.3131
+NC-005458,45+,Greater Cairo,annual,0,15,210.81,0,47,0,0,0.3127
+NC-009109,45+,Delta,annual,1,8,239.74,1,41,0,0,0.3127
+NC-001830,18-29,Greater Cairo,monthly,0,22,259.97,0,7,0,0,0.3127
+NC-010162,45+,Greater Cairo,annual,0,21,240.4,1,45,0,0,0.3125
+NC-003392,18-29,Upper Egypt,monthly,1,20,315.69,0,24,1,0,0.3124
+NC-009895,18-29,Greater Cairo,annual,0,22,284.98,0,89,0,0,0.3119
+NC-001268,30-44,Greater Cairo,monthly,1,12,276.15,0,12,0,0,0.3116
+NC-000422,30-44,Alexandria,monthly,1,7,268.1,0,48,0,0,0.3115
+NC-007512,30-44,Upper Egypt,annual,1,27,268.75,1,109,1,0,0.3113
+NC-003574,45+,Greater Cairo,annual,1,24,200.06,0,98,0,0,0.3111
+NC-007534,30-44,Alexandria,monthly,0,58,267.18,0,10,0,0,0.3097
+NC-008041,30-44,Delta,monthly,1,9,304.85,0,112,0,0,0.3092
+NC-007722,18-29,Delta,annual,0,11,219.7,1,41,0,1,0.309
+NC-010123,30-44,Greater Cairo,annual,1,14,286.89,2,28,0,0,0.3088
+NC-008920,45+,Alexandria,monthly,0,20,229.11,1,22,0,0,0.3085
+NC-004634,18-29,Greater Cairo,annual,0,9,206.88,1,121,0,0,0.3081
+NC-004638,30-44,Greater Cairo,annual,0,16,215.63,2,158,0,0,0.3079
+NC-008020,45+,Canal,annual,0,6,288.27,1,39,0,0,0.3077
+NC-008009,45+,Delta,monthly,1,24,275.11,0,146,0,0,0.3076
+NC-005726,18-29,Delta,annual,1,26,426.85,0,147,0,1,0.3073
+NC-011315,18-29,Canal,annual,0,24,177.64,2,164,1,0,0.3072
+NC-002232,18-29,Greater Cairo,monthly,1,23,222.86,0,138,0,0,0.3072
+NC-005351,30-44,Greater Cairo,annual,0,27,330.64,0,24,0,0,0.3069
+NC-009864,30-44,Delta,annual,1,18,296.35,0,50,1,0,0.3067
+NC-009761,30-44,Greater Cairo,annual,1,13,262.53,1,27,0,0,0.3067
+NC-006119,45+,Greater Cairo,monthly,1,19,311.38,0,22,0,0,0.3061
+NC-010166,30-44,Alexandria,annual,1,3,257.76,0,30,0,1,0.3059
+NC-008511,18-29,Greater Cairo,annual,0,18,192.76,0,63,0,0,0.3058
+NC-002592,18-29,Alexandria,annual,0,36,254.82,0,63,0,0,0.3055
+NC-004719,45+,Greater Cairo,annual,1,15,254.05,0,91,0,1,0.3055
+NC-001136,18-29,Upper Egypt,monthly,1,15,196.64,0,127,0,0,0.3052
+NC-005038,45+,Upper Egypt,two-year,1,5,242.71,3,223,0,1,0.3051
+NC-004802,18-29,Delta,monthly,1,29,307.69,0,53,0,0,0.3048
+NC-005300,30-44,Canal,monthly,1,12,290.46,0,1,0,1,0.3042
+NC-002646,30-44,Greater Cairo,annual,0,12,251.94,1,13,0,1,0.3037
+NC-007622,45+,Greater Cairo,monthly,1,11,223.75,0,68,0,0,0.3036
+NC-010630,18-29,Greater Cairo,annual,0,28,260.81,2,103,0,0,0.3032
+NC-005217,30-44,Greater Cairo,monthly,1,18,315.66,1,46,0,0,0.3031
+NC-009389,18-29,Greater Cairo,annual,1,9,244.18,0,54,0,0,0.3028
+NC-008192,18-29,Delta,annual,0,16,272.54,1,49,0,0,0.3016
+NC-003557,18-29,Upper Egypt,annual,1,18,321.81,2,65,0,0,0.3008
+NC-000346,30-44,Delta,annual,1,14,258.85,0,114,0,0,0.3008
+NC-011524,30-44,Greater Cairo,annual,1,13,380.55,1,53,0,1,0.3008
+NC-005145,30-44,Alexandria,monthly,0,22,195.9,1,61,0,0,0.3004
+NC-001321,30-44,Greater Cairo,monthly,0,39,364.1,2,53,0,0,0.3004
+NC-003121,30-44,Greater Cairo,annual,1,29,318.06,0,61,1,1,0.2992
+NC-007952,18-29,Greater Cairo,two-year,0,15,276.28,0,58,0,0,0.2989
+NC-008655,30-44,Greater Cairo,annual,1,25,327.76,0,42,0,1,0.2989
+NC-007087,18-29,Alexandria,annual,0,12,226.08,0,61,0,0,0.2988
+NC-005664,18-29,Delta,annual,1,11,362.26,0,40,0,0,0.2984
+NC-010901,30-44,Alexandria,monthly,1,35,206.42,2,6,0,0,0.2979
+NC-000362,18-29,Delta,annual,1,26,234.28,0,24,0,0,0.2979
+NC-006331,45+,Delta,annual,1,20,341.91,1,94,1,1,0.2977
+NC-002266,30-44,Upper Egypt,monthly,1,20,257.47,1,86,0,0,0.2976
+NC-008407,45+,Delta,annual,0,16,300.51,0,62,0,0,0.2973
+NC-008731,45+,Upper Egypt,annual,0,4,203.22,1,10,0,0,0.2972
+NC-007369,30-44,Greater Cairo,monthly,1,22,301.54,0,28,0,0,0.2969
+NC-002837,30-44,Alexandria,annual,1,1,266.1,1,82,0,0,0.2966
+NC-005227,45+,Delta,annual,1,14,342.09,0,133,0,0,0.2964
+NC-004468,45+,Upper Egypt,annual,0,27,218.76,1,56,1,0,0.2962
+NC-006979,30-44,Canal,annual,1,15,198.01,0,84,1,0,0.2958
+NC-006676,45+,Greater Cairo,annual,0,31,245.8,0,8,0,0,0.2957
+NC-006672,30-44,Greater Cairo,monthly,1,10,180.45,1,13,0,0,0.2955
+NC-000508,18-29,Greater Cairo,monthly,0,23,265.1,1,34,0,0,0.2954
+NC-003493,30-44,Upper Egypt,annual,1,19,299.47,0,149,0,0,0.2951
+NC-005966,18-29,Greater Cairo,annual,1,11,303.79,0,13,0,0,0.2942
+NC-011429,18-29,Greater Cairo,annual,0,23,233.93,0,23,0,0,0.294
+NC-001704,18-29,Delta,monthly,1,18,270.02,0,8,0,0,0.2938
+NC-003484,45+,Greater Cairo,annual,0,20,248.5,1,32,1,0,0.2933
+NC-002253,45+,Alexandria,annual,1,25,239.47,1,146,1,0,0.293
+NC-005823,18-29,Delta,monthly,0,38,323.94,0,26,1,0,0.2924
+NC-002317,30-44,Greater Cairo,annual,1,16,263.01,2,33,0,0,0.2918
+NC-004671,18-29,Delta,annual,0,39,272.5,0,15,0,0,0.2915
+NC-005570,18-29,Greater Cairo,monthly,1,8,170.97,0,5,0,0,0.2913
+NC-009791,45+,Greater Cairo,monthly,0,40,217.8,0,78,0,0,0.291
+NC-001156,18-29,Delta,monthly,1,11,198.81,1,57,0,0,0.2908
+NC-011866,18-29,Greater Cairo,monthly,0,31,257.77,0,34,0,0,0.2901
+NC-005089,30-44,Greater Cairo,monthly,0,35,280.46,1,10,1,0,0.29
+NC-008931,30-44,Greater Cairo,annual,1,21,314.78,2,68,0,1,0.29
+NC-011476,30-44,Upper Egypt,monthly,1,31,222.12,1,132,0,0,0.2891
+NC-003838,30-44,Alexandria,monthly,1,17,229.86,0,61,0,0,0.2887

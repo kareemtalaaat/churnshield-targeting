@@ -1,26 +1,46 @@
-"""Seeded synthetic telecom customer table for ChurnShield. 10,000 customers, seed 42. The churn label comes from the documented rule in PLAN.md: risk rises with month-to-month contracts, support calls, late payments and monthly charges, and falls with tenure and longer contracts. The prepaid segment carries a deliberately weaker and noisier signal. python -m src.generate_data"""
+"""Seeded synthetic telecom customer table for ChurnShield: 12,000 customers, seed 2026.
+
+The churn mechanism is a hazard-style rule written down in data_card.md and in PLAN.md before
+the first fit: contract length and tenure set the baseline risk, a recent price rise hits hardest
+inside the first eighteen months, a long outage adds a step rather than a slope, support tickets
+only move the risk when autopay is off, and a fixed share of customers leaves for reasons the
+table cannot record. python -m src.generate_data
+"""
 
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
 
-from src.config import (AGE_GROUPS, CONTRACTS, DATA, N_CUSTOMERS, PLANS, REGIONS, SEED)
+from src.config import (AGE_GROUPS, CONTRACTS, DATA, N_CUSTOMERS, PAYMENT_METHODS, REGIONS, SEED)
 
 CHURN_RULE = {
-    "intercept": -2.78,
-    "month_to_month": 1.55,
-    "one_year": 0.55,
-    "support_calls": 0.34,
-    "late_payments": 0.42,
-    "charges": 0.0038,
-    "charge_center": 200.0,
-    "tenure": -0.028,
-    "tenure_center": 24.0,
-    "prepaid_intercept": -1.98,
-    "prepaid_scale": 0.45,
-    "prepaid_noise": 0.7,
+    "intercept": -3.15,
+    "monthly_contract": 1.10,
+    "annual_contract": 0.35,
+    "tenure_centre": 30.0,
+    "tenure_slope": -0.035,
+    "no_autopay": 0.28,
+    "price_shock": 0.65,
+    "price_rise": 0.18,
+    "outage_step": 0.95,
+    "outage_minutes_per_hour": 0.08,
+    "tickets_without_autopay": 0.26,
+    "fee_centre": 220.0,
+    "fee_slope": 0.0030,
+    "household_slope": 0.16,
+    "cash_payment": 0.18,
+    "outage_step_minutes": 240,
+    "price_shock_tenure": 18,
+    "silent_share": 0.10,
+    "silent_rate": 0.50,
+    "sticky_tenure": 24,
+    "sticky_cap": -2.6,
 }
+
+OUTAGE_STEP = 240
+PRICE_SHOCK_TENURE = 18
+
 
 def sigmoid(x: np.ndarray) -> np.ndarray:
     return 1.0 / (1.0 + np.exp(-x))
@@ -30,80 +50,103 @@ def build() -> pd.DataFrame:
     rng = np.random.default_rng(SEED)
     n = N_CUSTOMERS
 
-    age_group = rng.choice(AGE_GROUPS, size=n, p=[0.30, 0.45, 0.25])
-    region = rng.choice(REGIONS, size=n, p=[0.38, 0.22, 0.24, 0.16])
+    age_group = rng.choice(AGE_GROUPS, size=n, p=[0.27, 0.41, 0.32])
+    region = rng.choice(REGIONS, size=n, p=[0.40, 0.20, 0.22, 0.12, 0.06])
+    household_size = np.clip(rng.poisson(3.1, n), 1, 6)
 
-                                                                             
-    prepaid_p = np.select(
-        [age_group == "18-30", age_group == "31-50"], [0.82, 0.52], default=0.34
-    )
-    plan_type = np.where(rng.random(n) < prepaid_p, "prepaid", "postpaid")
-
-                                                               
-    p_m2m = np.where(plan_type == "postpaid", 0.34, 0.72)
-    p_one_year = np.where(plan_type == "postpaid", 0.31, 0.20)
+    p_monthly = np.select([age_group == "18-29", age_group == "30-44"], [0.58, 0.40], default=0.24)
+    p_monthly = p_monthly + 0.02 * (household_size - 3)
     u = rng.random(n)
+    p_annual = 0.30
     contract = np.where(
-        u < p_m2m, "month-to-month", np.where(u < p_m2m + p_one_year, "one-year", "two-year")
+        u < p_monthly, "monthly",
+        np.where(u < p_monthly + p_annual, "annual", "two-year"),
     )
 
-    tenure_mean = np.select(
-        [contract == "two-year", contract == "one-year"], [42.0, 30.0], default=16.0
+    p_autopay = np.select(
+        [contract == "two-year", contract == "annual"], [0.90, 0.72], default=0.34
     )
-    tenure_months = np.clip(rng.gamma(shape=2.0, scale=tenure_mean / 2.0, size=n), 1, 72).round()
+    autopay = (rng.random(n) < p_autopay).astype(int)
 
-    base_charge = np.where(plan_type == "postpaid", 260.0, 95.0)
-    monthly_charges = np.clip(rng.normal(base_charge, base_charge * 0.22), 25, 900).round(2)
-
-    usage_base = np.where(plan_type == "postpaid", 38.0, 9.0)
-    usage_base = usage_base * np.where(age_group == "18-30", 1.35, 1.0)
-    data_usage_gb = np.clip(rng.gamma(shape=2.2, scale=usage_base / 2.2, size=n), 0, 400).round(1)
-
-    support_rate = np.select(
-        [contract == "month-to-month", contract == "one-year"], [1.5, 0.8], default=0.45
+    cash_p = np.where(autopay == 1, 0.08, 0.46)
+    wallet_p = np.where(autopay == 1, 0.22, 0.26)
+    draw = rng.random(n)
+    payment_method = np.where(
+        draw < cash_p, "cash", np.where(draw < cash_p + wallet_p, "wallet", "card")
     )
-    support_calls_90d = rng.poisson(support_rate)
 
-    late_rate = np.select(
-        [contract == "month-to-month", contract == "one-year"], [1.3, 0.6], default=0.25
+    tenure_scale = np.select(
+        [contract == "two-year", contract == "annual"], [34.0, 24.0], default=13.0
     )
-    late_payments_6m = np.clip(rng.poisson(late_rate), 0, 6)
+    tenure_months = np.clip(rng.gamma(shape=2.4, scale=tenure_scale / 2.4, size=n), 1, 84)
+    tenure_months = tenure_months.round().astype(int)
 
-    random_noise = rng.normal(0, 1, n).round(3)
+    fee_base = np.select(
+        [contract == "two-year", contract == "annual"], [205.0, 235.0], default=265.0
+    )
+    fee_base = fee_base + 18.0 * (household_size - 2)
+    monthly_fee_egp = np.clip(rng.normal(fee_base, fee_base * 0.16), 60, 900).round(2)
 
-                                                                          
-    logit = (
+    usage_base = 6.0 + 3.4 * household_size + np.where(age_group == "18-29", 6.0, 0.0)
+    avg_monthly_gb = np.clip(rng.gamma(shape=2.0, scale=usage_base / 2.0, size=n), 0.2, 260).round(1)
+
+    outage_scale = pd.Series(region).map(
+        {"Greater Cairo": 55.0, "Alexandria": 70.0, "Delta": 95.0, "Upper Egypt": 120.0, "Canal": 80.0}
+    ).to_numpy()
+    outage_minutes_90d = np.clip(rng.gamma(shape=1.6, scale=outage_scale / 1.6, size=n), 0, 1400).round()
+    outage_minutes_90d = outage_minutes_90d.astype(int)
+
+    ticket_rate = 0.25 + outage_minutes_90d / 320.0 + np.where(autopay == 0, 0.25, 0.0)
+    support_tickets_90d = rng.poisson(ticket_rate)
+
+    price_rise_p = np.select(
+        [contract == "monthly", contract == "annual"], [0.34, 0.22], default=0.09
+    )
+    price_increase_6m = (rng.random(n) < price_rise_p).astype(int)
+
+    price_shock = ((price_increase_6m == 1) & (tenure_months < PRICE_SHOCK_TENURE)).astype(int)
+    outage_flag = (outage_minutes_90d > OUTAGE_STEP).astype(int)
+
+    z = (
         CHURN_RULE["intercept"]
-        + CHURN_RULE["month_to_month"] * (contract == "month-to-month")
-        + CHURN_RULE["one_year"] * (contract == "one-year")
-        + CHURN_RULE["support_calls"] * support_calls_90d
-        + CHURN_RULE["late_payments"] * late_payments_6m
-        + CHURN_RULE["charges"] * (monthly_charges - CHURN_RULE["charge_center"])
-        + CHURN_RULE["tenure"] * (tenure_months - CHURN_RULE["tenure_center"])
+        + CHURN_RULE["monthly_contract"] * (contract == "monthly")
+        + CHURN_RULE["annual_contract"] * (contract == "annual")
+        + CHURN_RULE["tenure_slope"] * (tenure_months - CHURN_RULE["tenure_centre"])
+        + CHURN_RULE["no_autopay"] * (autopay == 0)
+        + CHURN_RULE["price_shock"] * price_shock
+        + CHURN_RULE["price_rise"] * price_increase_6m
+        + CHURN_RULE["outage_step"] * outage_flag
+        + CHURN_RULE["outage_minutes_per_hour"] * outage_minutes_90d / 60.0
+        + CHURN_RULE["tickets_without_autopay"] * support_tickets_90d * (autopay == 0)
+        + CHURN_RULE["fee_slope"] * (monthly_fee_egp - CHURN_RULE["fee_centre"])
+        + CHURN_RULE["household_slope"] * (household_size - 2)
+        + CHURN_RULE["cash_payment"] * (payment_method == "cash")
     )
-                                                                                         
-    prepaid = plan_type == "prepaid"
-    prepaid_logit = (CHURN_RULE["prepaid_intercept"]
-                     + CHURN_RULE["prepaid_scale"] * (logit - CHURN_RULE["intercept"])
-                     + CHURN_RULE["prepaid_noise"] * rng.normal(0, 1, n))
-    logit = np.where(prepaid, prepaid_logit, logit)
+    sticky = (contract == "two-year") & (tenure_months >= CHURN_RULE["sticky_tenure"])
+    z = np.where(sticky, np.minimum(z, CHURN_RULE["sticky_cap"]), z)
 
-    p = sigmoid(logit)
+    p = sigmoid(z)
     churn = (rng.random(n) < p).astype(int)
+
+    silent = rng.random(n) < CHURN_RULE["silent_share"]
+    silent_churn = (rng.random(n) < CHURN_RULE["silent_rate"]).astype(int)
+    churn = np.where(silent, silent_churn, churn).astype(int)
 
     return pd.DataFrame(
         {
-            "customer_id": [f"C{i:05d}" for i in range(1, n + 1)],
+            "customer_id": [f"NC-{i:06d}" for i in range(1, n + 1)],
             "age_group": age_group,
             "region": region,
-            "plan_type": plan_type,
+            "household_size": household_size.astype(int),
             "contract": contract,
-            "tenure_months": tenure_months.astype(int),
-            "monthly_charges": monthly_charges,
-            "data_usage_gb": data_usage_gb,
-            "support_calls_90d": support_calls_90d,
-            "late_payments_6m": late_payments_6m,
-            "random_noise": random_noise,
+            "autopay": autopay,
+            "payment_method": payment_method,
+            "tenure_months": tenure_months,
+            "monthly_fee_egp": monthly_fee_egp,
+            "avg_monthly_gb": avg_monthly_gb,
+            "outage_minutes_90d": outage_minutes_90d,
+            "support_tickets_90d": support_tickets_90d,
+            "price_increase_6m": price_increase_6m,
             "churn": churn,
         }
     )
@@ -115,10 +158,12 @@ def main() -> None:
     df.to_csv(DATA / "customers.csv", index=False)
     rate = df["churn"].mean()
     print(f"wrote {DATA / 'customers.csv'} rows={len(df):,} churn rate={rate:.3%}")
-    print("\nchurn by age group (proxy check):")
-    print(df.groupby("age_group")["churn"].agg(["mean", "size"]).round(3).to_string())
-    print("\nchurn by plan type (weaker-signal segment):")
-    print(df.groupby("plan_type")["churn"].agg(["mean", "size"]).round(3).to_string())
+    print("\nchurn by contract:")
+    print(df.groupby("contract")["churn"].agg(["mean", "size"]).round(3).to_string())
+    print("\nchurn by price shock and outage step:")
+    shock = (df["price_increase_6m"] == 1) & (df["tenure_months"] < PRICE_SHOCK_TENURE)
+    print(df.assign(price_shock=shock, outage_step=df["outage_minutes_90d"] > OUTAGE_STEP)
+          .groupby(["price_shock", "outage_step"])["churn"].agg(["mean", "size"]).round(3).to_string())
     assert 0.15 <= rate <= 0.30, f"churn rate {rate:.3f} outside the required 15-30%"
 
 

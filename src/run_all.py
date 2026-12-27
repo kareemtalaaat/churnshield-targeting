@@ -1,4 +1,10 @@
-"""Run the whole ChurnShield project in the documented order. python -m src.run_all Model and threshold are frozen on the training and validation sets before the test set is opened, and the test set is scored exactly once."""
+"""Run the whole ChurnShield project in one command: python -m src.run_all
+
+Order matters and is enforced here: the data is generated, the splits are drawn once, the candidates
+are compared on training folds, the winner is tuned and frozen, the threshold is chosen from
+out-of-fold probabilities, the validation rows judge calibration, and only then is the test set
+scored - once. The reports are rebuilt at the end from the evidence this run wrote.
+"""
 
 from __future__ import annotations
 
@@ -11,325 +17,337 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import cross_val_predict
+from sklearn.base import clone
 
-from src import data, evaluate, generate_data, models, report_evidence
-from src.config import COST_FN, COST_FP, FIG, OUT, ROOT, SEED
-from src.data import GROUP, ID, TARGET
+from src import evaluate, features, generate_data, models, report_numbers
+from src.config import (BOOTSTRAP_ROUNDS, CAPACITY_BUDGETS, COST_FN, COST_FP, DATA, FIG, OUT, SEED)
+from src.features import FEATURES, GROUP, ID, TARGET
+
+plt.rcParams.update({"figure.dpi": 110, "axes.grid": True, "grid.alpha": 0.25,
+                     "axes.spines.top": False, "axes.spines.right": False})
+BLUE, ORANGE, GREY = "#1f5c8b", "#c8622a", "#6b6b6b"
 
 
-def plot_reliability(curves: dict, path) -> None:
-    fig, ax = plt.subplots(figsize=(6, 5))
-    ax.plot([0, 1], [0, 1], linestyle="--", color="grey", label="perfect calibration")
-    for label, curve in curves.items():
-        ax.plot(curve["mean_predicted"], curve["fraction_positive"], marker="o", label=label)
-    ax.set_xlabel("mean predicted probability")
-    ax.set_ylabel("observed churn rate")
-    ax.set_title("ChurnShield reliability diagram (validation set)")
+def save(frame: pd.DataFrame, name: str) -> None:
+    frame.to_csv(OUT / name, index=False)
+    print(f"saved outputs/{name}")
+
+
+def save_json(payload: dict, name: str) -> None:
+    (OUT / name).write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    print(f"saved outputs/{name}")
+
+
+def plot_churn_by_contract(df: pd.DataFrame) -> None:
+    table = df.groupby("contract")["churn"].agg(["mean", "size"]).reindex(["monthly", "annual", "two-year"])
+    fig, ax = plt.subplots(figsize=(6.4, 4))
+    bars = ax.bar(table.index, table["mean"] * 100, color=BLUE)
+    for bar, (_, row) in zip(bars, table.iterrows()):
+        ax.text(bar.get_x() + bar.get_width() / 2, row["mean"] * 100 + 0.8,
+                f"{row['mean']:.1%}\nn={int(row['size']):,}", ha="center", fontsize=9)
+    ax.set_ylabel("churn rate (%)")
+    ax.set_title("Churn by contract type, all 12,000 customers")
+    ax.set_ylim(0, table["mean"].max() * 130)
+    fig.tight_layout()
+    fig.savefig(FIG / "churn_by_contract.png")
+    plt.close(fig)
+
+
+def plot_cost_curve(table: pd.DataFrame, band: pd.DataFrame, threshold: float,
+                    break_even: float, reference: dict, policy_cutoff: float | None = None) -> None:
+    fig, ax = plt.subplots(figsize=(7.4, 4.4))
+    ax.plot(table["threshold"], table["cost_egp"] / 1000, color=BLUE, label="expected cost on out-of-fold rows")
+    ax.fill_between(band["threshold"], band["cost_low"] / 1000, band["cost_high"] / 1000,
+                    color=BLUE, alpha=0.18, label="90% bootstrap band")
+    ax.axvline(threshold, color=ORANGE, linestyle="--", label=f"chosen threshold {threshold:.2f}")
+    ax.axvline(break_even, color=GREY, linestyle=":", label=f"break-even probability {break_even:.3f}")
+    if policy_cutoff is not None:
+        ax.axvline(policy_cutoff, color="#2e7d32", linestyle="-.",
+                   label=f"capacity-600 cutoff {policy_cutoff:.2f}")
+    ax.axhline(reference["call_everyone_egp"] / 1000, color=GREY, linewidth=1,
+               label="call everyone")
+    ax.set_xlabel("threshold on the churn probability")
+    ax.set_ylabel("expected cost (thousand EGP)")
+    ax.set_title("The bill against the cutoff, out-of-fold training rows")
+    ax.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=2, frameon=False)
+    fig.tight_layout()
+    fig.savefig(FIG / "cost_curve_oof.png", bbox_inches="tight")
+    plt.close(fig)
+
+
+def plot_lift(lift: pd.DataFrame, base_rate: float) -> None:
+    fig, ax = plt.subplots(figsize=(6.6, 4))
+    ax.bar(lift["decile"], lift["churn_rate"] * 100, color=BLUE, label="churn rate in the decile")
+    ax.plot(lift["decile"], lift["cumulative_capture"] * 100, color=ORANGE, marker="o",
+            label="share of all churners captured")
+    ax.axhline(base_rate * 100, color=GREY, linestyle=":", label=f"overall churn rate {base_rate:.1%}")
+    ax.set_xlabel("decile of the ranked test list, highest risk first")
+    ax.set_ylabel("percent")
+    ax.set_title("Where the churners sit in the ranked list")
     ax.legend(fontsize=8)
-    ax.grid(alpha=0.3)
     fig.tight_layout()
-    fig.savefig(path, dpi=150)
+    fig.savefig(FIG / "lift_by_decile.png")
     plt.close(fig)
 
 
-def plot_permutation(table: pd.DataFrame, path) -> None:
-    """Horizontal bars of permutation importance on the test set, with error bars."""
-    ordered = table.iloc[::-1]
-    fig, ax = plt.subplots(figsize=(7, 4.5))
-    ax.barh(ordered["feature"], ordered["importance_mean"], xerr=ordered["importance_std"],
-            color="#2f6fb0")
-    ax.set_xlabel("drop in PR-AUC when the column is shuffled")
-    ax.set_title("Permutation importance on the test set")
-    ax.grid(axis="x", alpha=0.3)
+def plot_calibration(curve: pd.DataFrame, brier: float) -> None:
+    fig, ax = plt.subplots(figsize=(5.4, 4.6))
+    ax.plot([0, 1], [0, 1], linestyle="--", color=GREY, label="perfect calibration")
+    ax.plot(curve["mean_predicted"], curve["observed_rate"], marker="o", color=BLUE,
+            label="validation rows")
+    ax.set_xlabel("mean predicted churn probability")
+    ax.set_ylabel("observed churn rate")
+    ax.set_title(f"Calibration on the validation rows (Brier {brier:.3f})")
+    ax.legend(fontsize=8)
     fig.tight_layout()
-    fig.savefig(path, dpi=150, bbox_inches="tight")
+    fig.savefig(FIG / "calibration_val.png")
     plt.close(fig)
 
 
-def capacity_analysis(val_frame: pd.DataFrame, proba: np.ndarray, threshold: float) -> pd.DataFrame:
-    """What the team can actually do: cost and recall for a fixed number of calls. Reported on the validation set, never on the test set."""
-    y = val_frame[TARGET].to_numpy()
-    order = np.argsort(-proba)
-    rows = []
-    for capacity in (250, 500, 1000, 2000):
-        idx = order[:capacity]
-        tp = int(y[idx].sum())
-        fp = int(capacity - tp)
-        fn = int(y.sum() - tp)
-        cost = fn * COST_FN + fp * COST_FP
-        rows.append(
-            {
-                "calls": capacity, "share_of_customers": capacity / len(y),
-                "precision": tp / capacity, "recall": tp / max(int(y.sum()), 1),
-                "expected_cost_egp": float(cost),
-                "cost_per_customer_egp": float(cost / len(y)),
-                "probability_cutoff": float(proba[order][capacity - 1]),
-                "uses_cost_optimal_threshold": False,
-            }
-        )
-    idx = np.where(proba >= threshold)[0]
-    tp = int(y[idx].sum())
-    fp = int(len(idx) - tp)
-    fn = int(y.sum() - tp)
-    rows.append(
-        {
-            "calls": int(len(idx)), "share_of_customers": len(idx) / len(y),
-            "precision": tp / max(len(idx), 1), "recall": tp / max(int(y.sum()), 1),
-            "expected_cost_egp": float(fn * COST_FN + fp * COST_FP),
-            "cost_per_customer_egp": float((fn * COST_FN + fp * COST_FP) / len(y)),
-            "probability_cutoff": threshold,
-            "uses_cost_optimal_threshold": True,
-        }
-    )
-    return pd.DataFrame(rows)
+def plot_fairness(table: pd.DataFrame) -> None:
+    fig, ax = plt.subplots(figsize=(6.2, 4))
+    positions = np.arange(len(table))
+    ax.bar(positions, table["selection_rate"] * 100, color=BLUE, width=0.55)
+    ax.errorbar(positions, table["selection_rate"] * 100,
+                yerr=[(table["selection_rate"] - table["selection_ci_low"]) * 100,
+                      (table["selection_ci_high"] - table["selection_rate"]) * 100],
+                fmt="none", ecolor=GREY, capsize=4)
+    for position, (_, row) in zip(positions, table.iterrows()):
+        ax.text(position, row["selection_ci_high"] * 100 + 0.6,
+                f"n={int(row['n']):,}\nchurn {row['base_rate']:.1%}", ha="center", fontsize=8)
+    ax.set_xticks(positions, table["age_group"])
+    ax.set_ylabel("share of customers selected for a call (%)")
+    ax.set_title("Who the rule calls, by age band, with 95% bootstrap intervals")
+    ax.set_ylim(0, max(table["selection_ci_high"]) * 100 * 1.28)
+    fig.tight_layout()
+    fig.savefig(FIG / "fairness_selection_rate.png")
+    plt.close(fig)
+
+
+def out_of_fold(pipe, train: pd.DataFrame) -> np.ndarray:
+    """Out-of-fold probabilities for the frozen candidate, on the training rows only."""
+    X, y = train[FEATURES], train["churn"]
+    oof = np.zeros(len(y))
+    for fit_rows, score_rows in models.make_cv().split(X, y):
+        fitted = clone(pipe).fit(X.iloc[fit_rows], y.iloc[fit_rows])
+        oof[score_rows] = fitted.predict_proba(X.iloc[score_rows])[:, 1]
+    return oof
+
+
+def call_list(frame: pd.DataFrame, proba: np.ndarray, threshold: float) -> pd.DataFrame:
+    """The list the retention team works from: the customers at or above the cutoff."""
+    out = frame.loc[proba >= threshold, [ID, GROUP, "region", "contract", "autopay",
+                                         "tenure_months", "monthly_fee_egp", "support_tickets_90d",
+                                         "outage_minutes_90d", "price_increase_6m", TARGET]].copy()
+    out["churn_probability"] = np.round(proba[proba >= threshold], 4)
+    return out.sort_values("churn_probability", ascending=False).reset_index(drop=True)
 
 
 def main() -> None:
-    started_at = time.perf_counter()
-    FIG.mkdir(exist_ok=True)
+    started = time.perf_counter()
+    DATA.mkdir(exist_ok=True)
     OUT.mkdir(exist_ok=True)
-    if not (data.DATA / "customers.csv").exists():
+    FIG.mkdir(exist_ok=True)
+
+    if not (DATA / "customers.csv").exists():
         generate_data.main()
-    df = data.load()
-    train, val, test = data.split(df)
-    split_check = {
-        "rows": {name: int(len(part)) for name, part in
-                 (("train", train), ("validation", val), ("test", test))},
-        "churn_rates": {name: float(part[TARGET].mean()) for name, part in
-                        (("train", train), ("validation", val), ("test", test))},
-        "shared_customer_ids": 0,
+    df = features.load()
+    train, val, test = features.split(df)
+    plot_churn_by_contract(df)
+
+    print("\n=== 1. the brief's four candidates, plus one more, on the same folds")
+    family_rows = models.compare_families(train)
+    save(pd.DataFrame(family_rows).drop(columns=["fold_pr_auc"]), "model_comparison.csv")
+
+    print("\n=== 2. the imbalance experiment: none, class weights, undersampling, oversampling")
+    imbalance_rows = models.imbalance_experiment(train)
+    imbalance = pd.DataFrame(imbalance_rows)
+    save(imbalance.drop(columns=["fold_pr_auc"]), "imbalance_experiment.csv")
+    decision = models.choose_treatment(imbalance_rows)
+    save(decision, "imbalance_decision.csv")
+    print(decision.to_string(index=False))
+
+    print("\n=== 3. tune the two families that can be tuned")
+    chosen = {row["model"]: row["best_treatment"] for _, row in decision.iterrows()}
+    lg_params, lg_cv, _ = models.tune("lightgbm", train, chosen["lightgbm"], n_iter=20)
+    lo_params, lo_cv, lo_pipe = models.tune("logistic_elasticnet", train,
+                                            chosen["logistic_elasticnet"], n_iter=10)
+    save_json(models.search_space_dump(), "tuning_search_space.json")
+
+    print("\n=== 4. the winner: tuned boosted model against tuned logistic, on fold-by-fold noise")
+    lg_row = models.cross_validate_tuned("lightgbm", chosen["lightgbm"], lg_params, train)
+    lo_row = models.cross_validate_tuned("logistic_elasticnet", chosen["logistic_elasticnet"],
+                                         lo_params, train)
+    tuned_rows = [lg_row, lo_row]
+    tuned_table = pd.DataFrame(tuned_rows).assign(
+        params=[json.dumps(lg_params), json.dumps(lo_params)])
+    save(tuned_table.drop(columns=["fold_pr_auc"]), "tuned_candidates.csv")
+    paired = models.paired_comparison(tuned_rows, [row["model"] for row in tuned_rows])
+    save(paired, "model_paired_comparison.csv")
+
+    lg_cv = lg_row["pr_auc_mean"]
+    lo_cv = lo_row["pr_auc_mean"]
+    difference = lg_cv - lo_cv
+    noise = max(lg_row["pr_auc_std"], lo_row["pr_auc_std"])
+    if abs(difference) < noise:
+        winner = "logistic_elasticnet"
+        reason = (f"the two tuned candidates are {abs(difference):.4f} PR-AUC apart, inside the "
+                  f"{noise:.4f} fold-to-fold spread, so the simpler model wins the tie")
+    else:
+        winner = "lightgbm" if difference > 0 else "logistic_elasticnet"
+        reason = (f"{winner} leads the other tuned candidate by {abs(difference):.4f} PR-AUC, "
+                  f"more than the {noise:.4f} fold-to-fold spread")
+    print(f"winner: {winner} ({reason})")
+
+    trees = None
+    if winner == "lightgbm":
+        _, trees = models.early_stopped_lightgbm(train, val, lg_params)
+        pipe = models.family("lightgbm", chosen["lightgbm"])
+        pipe.set_params(**{f"model__{key}": value for key, value in lg_params.items()})
+        pipe.set_params(model__n_estimators=trees)
+    else:
+        pipe = models.family("logistic_elasticnet", chosen["logistic_elasticnet"])
+        pipe.set_params(**{f"model__{key}": value for key, value in lo_params.items()})
+
+    save_json({"winner": winner, "reason": reason, "treatment": chosen[winner],
+               "params": lg_params if winner == "lightgbm" else lo_params,
+               "trees": trees,
+               "tuned_cv_pr_auc": {"lightgbm": lg_cv, "logistic_elasticnet": lo_cv},
+               "fold_noise": noise}, "selection.json")
+
+    print("\n=== 5. the cutoff, from out-of-fold probabilities on the training rows")
+    oof = out_of_fold(pipe, train)
+    scan = evaluate.scan_curve(train[TARGET].to_numpy(), oof)
+    threshold = float(scan.loc[scan['cost_egp'].idxmin(), 'threshold'])
+    save(scan, "threshold_scan.csv")
+    band = evaluate.bootstrap_cost_band(train[TARGET].to_numpy(), oof,
+                                        scan["threshold"].to_numpy(), rounds=BOOTSTRAP_ROUNDS)
+    band_summary = {
+        "chosen_threshold": threshold,
+        "chosen_threshold_p05": float(band["chosen_threshold_p05"].iloc[0]),
+        "chosen_threshold_p95": float(band["chosen_threshold_p95"].iloc[0]),
+        "break_even_probability": evaluate.break_even(),
+        "bootstrap_rounds": BOOTSTRAP_ROUNDS,
+        "cost_at_chosen_threshold_egp": float(
+            scan.loc[(scan["threshold"] - threshold).abs().idxmin(), "cost_egp"]),
+        "calls_at_chosen_threshold": int(
+            scan.loc[(scan["threshold"] - threshold).abs().idxmin(), "called"]),
     }
-    (OUT / "split_check.txt").write_text(
-        "split sizes and churn rates\n"
-        + "".join(f"{name} n={split_check['rows'][name]:,} "
-                  f"churn rate={100 * split_check['churn_rates'][name]:.3f}%\n"
-                  for name in ("train", "validation", "test"))
-        + "customer_id overlap: 0 shared ids across the three splits\n",
-        encoding="utf-8")
-    print((OUT / "split_check.txt").read_text(encoding="utf-8"))
+    save(band.drop(columns=["chosen_threshold_p05", "chosen_threshold_p95",
+                            "chosen_threshold_share_at_pick"]), "cost_band.csv")
+    save_json(band_summary, "threshold_summary.json")
+    reference = evaluate.reference_costs(train[TARGET].to_numpy())
+    save_json(reference, "reference_costs_oof.json")
 
-    print("\n=== candidate comparison, plain ===")
-    plain = models.compare(train, imbalance=False)
-    print("\n=== candidate comparison, with class weights ===")
-    weighted = models.compare(train, imbalance=True)
-    pd.DataFrame(plain + weighted).to_csv(OUT / "model_comparison.csv", index=False)
-    paired = models.paired_comparison(plain, ["logistic", "random_forest", "lightgbm"])
-    paired.to_csv(OUT / "model_paired_comparison.csv", index=False)
-    print("\nfold-by-fold differences between the three real candidates:")
-    print(paired.round(4).to_string(index=False))
 
-    print("\n=== tuning the boosted model (randomized search on training, trees by early stopping) ===")
-    lgb_params, lgb_cv = models.tune_lightgbm(train)
-    lgb_pipe, best_iter = models.fit_with_early_stopping(train, val, lgb_params)
+    sensitivity = evaluate.cost_sensitivity(train[TARGET].to_numpy(), oof)
+    save(sensitivity, "cost_sensitivity.csv")
 
-    print("\n=== tuning the random forest (randomized search on training) ===")
-    rf_params, rf_cv, rf_pipe = models.tune_random_forest(train)
+    print("\n=== 6. calibration on the validation rows, which the fit never saw")
+    val_proba = pipe.fit(train[FEATURES], train["churn"]).predict_proba(val[FEATURES])[:, 1]
+    curve = evaluate.reliability(val_proba, val[TARGET].to_numpy())
+    save(curve, "calibration_val.csv")
+    by_contract = evaluate.calibration_by_contract(val, val_proba)
+    save(by_contract, "calibration_by_contract.csv")
+    plot_calibration(curve, float(by_contract.loc[by_contract["contract"] == "all", "brier"].iloc[0]))
 
-    tuned = pd.DataFrame(
-        [
-            {"model": "lightgbm_tuned", "cv_pr_auc": lgb_cv, "params": json.dumps(lgb_params),
-             "note": f"early stopping picked {best_iter} trees on the validation set"},
-            {"model": "random_forest_tuned", "cv_pr_auc": rf_cv, "params": json.dumps(rf_params),
-             "note": f"randomized search, {models.search_spaces()['random_forest_n_iter']} candidates"},
-            {"model": "logistic", "cv_pr_auc": plain[1]["pr_auc_mean"],
-             "params": "{}", "note": "untuned baseline of the linear family"},
-        ]
-    ).sort_values("cv_pr_auc", ascending=False)
-    tuned.to_csv(OUT / "tuned_candidates.csv", index=False)
-    print(tuned.to_string(index=False))
-    (OUT / "tuning_search_space.json").write_text(json.dumps(models.search_spaces(), indent=2) + "\n")
-    print("tuning search spaces written to outputs/tuning_search_space.json")
+    print("\n=== 7. two rules: the cost-optimal one and the one the team can actually work")
+    base_rate = float(train[TARGET].mean())
+    unconstrained = evaluate.test_metrics(train[TARGET].to_numpy(), oof, threshold)
+    save_json({"unconstrained_threshold": threshold,
+               "unconstrained_calls_on_training": int(unconstrained["n_called"]),
+               "unconstrained_cost_egp": float(unconstrained["cost_egp"]),
+               "training_rows": int(len(train)),
+               "training_base_rate": base_rate,
+               "break_even_probability": evaluate.break_even(),
+               "note": "the break-even probability is below the base rate, so the unconstrained "
+                       "optimum is to call almost everyone; the capacity rule is the decision"},
+              "unconstrained_rule.json")
 
-                                                                                  
-                                                                           
-                                                                                 
-                                                                           
-    ranked = tuned.sort_values("cv_pr_auc", ascending=False).reset_index(drop=True)
-    top_name, top_score = ranked.iloc[0]["model"], float(ranked.iloc[0]["cv_pr_auc"])
-    rf_score = float(tuned.loc[tuned["model"] == "random_forest_tuned", "cv_pr_auc"].iloc[0])
-    noise_band = float(paired["std_fold_difference"].max())
-    if top_name != "random_forest_tuned" and abs(top_score - rf_score) <= noise_band:
-        selected = "random_forest_tuned"
-        print(f"\nselection: {top_name} leads on CV PR-AUC by {top_score - rf_score:.4f}, "
-              f"inside the fold-to-fold spread of {noise_band:.4f}, so it is a tie and the "
-              f"tie goes to the tree model: {selected}")
-    else:
-        selected = top_name
-        print(f"\nselected model: {selected} (highest cross-validated PR-AUC, gap "
-              f"{top_score - rf_score:.4f} against the random forest)")
-    X_train = train.drop(columns=[TARGET, ID, GROUP])
-    y_train = train[TARGET].to_numpy()
-    if selected == "random_forest_tuned":
-        pipe = rf_pipe
-    elif selected == "logistic":
-        pipe = models.candidates()["logistic"].fit(X_train, y_train)
-    else:
-        pipe = lgb_pipe
-    print("\n=== out-of-fold probabilities on the training set, for the threshold ===")
-    oof = cross_val_predict(
-        pipe, X_train, y_train, cv=models.make_cv(), method="predict_proba", n_jobs=1
-    )[:, 1]
+    capacity_rows, capacity_lists = [], {}
+    for budget in CAPACITY_BUDGETS:
+        cutoff = float(np.sort(val_proba)[::-1][min(budget, len(val_proba)) - 1])
+        capacity_lists[budget] = cutoff
+        capacity_rows.append({"budget": budget, "validation_cutoff": cutoff,
+                              "validation_calls": int((val_proba >= cutoff).sum())})
+    save(pd.DataFrame(capacity_rows), "capacity_cutoffs.csv")
+    planned_budget = CAPACITY_BUDGETS[1]
+    policy_cutoff = capacity_lists[planned_budget]
+    band_summary["policy_budget"] = planned_budget
+    band_summary["policy_cutoff"] = policy_cutoff
+    band_summary["training_base_rate"] = base_rate
+    plot_cost_curve(scan, band, threshold, band_summary["break_even_probability"], reference,
+                    policy_cutoff)
+    save_json(band_summary, "threshold_summary.json")
+    print(f"cost-optimal cutoff {threshold:.2f} would call {int(unconstrained['n_called']):,} of "
+          f"{len(train):,} training rows, because the base rate {base_rate:.1%} sits far above the "
+          f"break-even {evaluate.break_even():.3f}")
+    print(f"planned capacity {planned_budget} calls -> validation cutoff {policy_cutoff:.3f}")
 
-    threshold, scan = evaluate.best_threshold(y_train, oof)
-    scan.to_csv(OUT / "threshold_scan.csv", index=False)
-    refs = evaluate.reference_costs(y_train)
-    (OUT / "threshold_reference_costs.json").write_text(json.dumps(refs, indent=2) + "\n")
-    print(f"reference costs on the training set: {refs}")
-    sensitivity = []
-    for cost_fn in (300.0, 600.0, 1200.0):
-        t, table = evaluate.best_threshold(y_train, oof, cost_fn=cost_fn, cost_fp=COST_FP)
-        row = table.loc[table["threshold"] == t].iloc[0]
-        sensitivity.append(
-            {"cost_per_missed_churner_egp": cost_fn, "cost_per_call_egp": COST_FP,
-             "best_threshold": t, "expected_cost_egp": float(row["cost_egp"]),
-             "share_called": float((row["tp"] + row["fp"]) / len(y_train)),
-             "recall_at_threshold": float(row["tp"] / max(row["tp"] + row["fn"], 1))}
-        )
-    sensitivity = pd.DataFrame(sensitivity)
-    sensitivity.to_csv(OUT / "threshold_sensitivity.csv", index=False)
-    print(sensitivity.round(4).to_string(index=False))
-    print(f"cost-optimal threshold {threshold:.2f} on out-of-fold training probabilities "
-          f"(the scan runs 0.05 to 0.95)")
+    print("\n=== 8. the test rows, scored once with the frozen model and the frozen rule")
+    test_proba = pipe.predict_proba(test[FEATURES])[:, 1]
+    metrics = evaluate.test_metrics(test[TARGET].to_numpy(), test_proba, policy_cutoff)
+    metrics["selected_model"] = winner
+    metrics["policy"] = f"capacity {planned_budget}"
+    save_json(metrics, "test_metrics.json")
+    bound = evaluate.test_metrics(test[TARGET].to_numpy(), test_proba, threshold)
+    bound["policy"] = "unconstrained cost-optimal"
+    save_json(bound, "test_metrics_unconstrained.json")
+    test_reference = evaluate.reference_costs(test[TARGET].to_numpy())
+    save_json(test_reference, "reference_costs_test.json")
 
-    print("\n=== calibration, decided on the validation set ===")
-    X_val = val.drop(columns=[TARGET, ID, GROUP])
-    val_proba = pipe.predict_proba(X_val)[:, 1]
-    capacity_500 = float(np.sort(val_proba)[-500])
-    calib = evaluate.calibration_decision(val_proba, val[TARGET].to_numpy())
-    curves = {"uncalibrated": evaluate.reliability(calib["check_proba"], calib["check_y"])}
-    if calib["use_calibration"]:
-        curves["isotonic, out of sample"] = evaluate.reliability(
-            calib["isotonic_check"].predict(calib["check_proba"]), calib["check_y"]
-        )
-    plot_reliability(curves, FIG / "reliability_diagram.png")
-    print(f"Brier on the held-out half of validation: uncalibrated "
-          f"{calib['brier_uncalibrated']:.4f} | isotonic {calib['brier_isotonic']:.4f} | "
-          f"gain {calib['brier_gain_out_of_sample']:.4f} | use calibration: "
-          f"{calib['use_calibration']} (isotonic fitted on {calib['fit_rows']} rows, "
-          f"scored on the other {calib['check_rows']})")
+    lift = evaluate.lift_table(test[TARGET].to_numpy(), test_proba)
+    save(lift, "lift_deciles.csv")
+    plot_lift(lift, float(test[TARGET].mean()))
 
-    print("\n=== capacity view on the validation set ===")
-    capacity = capacity_analysis(val, val_proba, threshold)
-    capacity.to_csv(OUT / "capacity_analysis.csv", index=False)
-    print(capacity.round(3).to_string(index=False))
+    fairness, gaps = evaluate.fairness_by_age(test, test_proba, policy_cutoff)
+    save(fairness, "fairness_by_age.csv")
+    save_json(gaps, "fairness_gaps.json")
+    plot_fairness(fairness)
 
-    print("\n=== segment error analysis on the validation set ===")
-    val_frame = val.copy()
-    val_frame["tenure_band"] = pd.cut(
-        val_frame["tenure_months"], bins=[0, 12, 24, 48, 72],
-        labels=["1-12", "13-24", "25-48", "49-72"],
-    )
-    segments = pd.concat(
-        [
-            evaluate.segment_analysis(val_frame, val_proba, capacity_500, "region"),
-            evaluate.segment_analysis(val_frame, val_proba, capacity_500, "contract"),
-            evaluate.segment_analysis(val_frame, val_proba, capacity_500, "tenure_band"),
-            evaluate.segment_analysis(val_frame, val_proba, capacity_500, "plan_type"),
-        ],
-        ignore_index=True,
-    )
-    segments.to_csv(OUT / "segment_errors.csv", index=False)
-    print(segments.round(3).to_string(index=False))
+    segments = pd.concat([
+        evaluate.segment_errors(test, test_proba, policy_cutoff, "contract").assign(segment_type="contract"),
+        evaluate.segment_errors(test, test_proba, policy_cutoff, "region").assign(segment_type="region"),
+    ])
+    save(segments, "segment_errors.csv")
 
-    print("\n=== the test set, opened once ===")
-    X_test = test.drop(columns=[TARGET, ID, GROUP])
-    test_proba = pipe.predict_proba(X_test)[:, 1]
-    if calib["use_calibration"]:
-        test_proba = calib["isotonic"].predict(test_proba)
+    capacity_test = []
+    for budget, cutoff in capacity_lists.items():
+        row = evaluate.capacity_policy(test[TARGET].to_numpy(), test_proba, budget)
+        row["validation_cutoff"] = cutoff
+        row["test_calls_at_cutoff"] = int((test_proba >= cutoff).sum())
+        row["model"] = "ranked"
+        capacity_test.append(row)
+        listing = call_list(test, test_proba, cutoff)
+        listing.to_csv(OUT / f"capacity_{budget}_list.csv", index=False)
+        random_row = evaluate.random_policy(test[TARGET].to_numpy(), budget)
+        capacity_test.append({"budget": budget, "validation_cutoff": float("nan"),
+                              "test_calls_at_cutoff": int(row["test_calls_at_cutoff"]),
+                              "precision": float("nan"), "recall": random_row["recall_mean"],
+                              "cost_egp": random_row["cost_mean"],
+                              "recall_low": random_row["recall_low"],
+                              "recall_high": random_row["recall_high"],
+                              "cost_low": random_row["cost_low"],
+                              "cost_high": random_row["cost_high"], "model": "random"})
+    save(pd.DataFrame(capacity_test), "capacity_policies_test.csv")
 
-    policies = {"cost_optimal": threshold, "capacity_500": capacity_500}
-    (OUT / "policies.json").write_text(json.dumps(policies, indent=2) + "\n")
+    main_list = call_list(test, test_proba, policy_cutoff)
+    main_list.to_csv(report_numbers.ROOT / "retention_call_list.csv", index=False)
+    print(f"wrote retention_call_list.csv with {len(main_list)} customers")
 
-    y_test = test[TARGET].to_numpy()
-    metrics = evaluate.test_metrics(y_test, test_proba, threshold)
-    refs_test = evaluate.reference_costs(y_test)
-    cost_at_best = evaluate.expected_cost(y_test, test_proba, threshold)
-    cost_at_half = evaluate.expected_cost(y_test, test_proba, 0.5)
-    (OUT / "test_reference_costs.json").write_text(
-        json.dumps(
-            {"reference_costs_test": refs_test, "policy_cost_at_threshold": cost_at_best,
-             "policy_cost_at_0_50": cost_at_half,
-             "note": "every reference and every policy cost below is computed on the test set, "
-                     "the same rows the policy is scored on"},
-            indent=2) + "\n")
-    print(f"\nreference costs on the test set: {refs_test}")
-    print(f"policy cost at threshold {threshold:.2f}: {cost_at_best['cost_egp']:.0f} EGP "
-          f"({cost_at_best['cost_per_customer']:.2f} per customer)")
-    print(f"policy cost at threshold 0.50: {cost_at_half['cost_egp']:.0f} EGP "
-          f"({cost_at_half['cost_per_customer']:.2f} per customer)")
-    print(f"saving against call-nobody: "
-          f"{refs_test['call_nobody_egp'] - cost_at_best['cost_egp']:.0f} EGP | against "
-          f"call-everyone: {refs_test['call_everyone_egp'] - cost_at_best['cost_egp']:.0f} EGP")
-    metrics.update(
-        {"threshold": threshold, "selected_model": selected,
-         "reference_cost_call_nobody_egp": refs_test["call_nobody_egp"],
-         "reference_cost_call_everyone_egp": refs_test["call_everyone_egp"],
-         "cost_at_threshold_0_50_egp": cost_at_half["cost_egp"],
-         "cost_at_threshold_0_50_per_customer": cost_at_half["cost_per_customer"],
-         "trees_from_early_stopping": best_iter,
-         "cv_pr_auc_search_lightgbm": lgb_cv, "cv_pr_auc_search_random_forest": rf_cv,
-         "calibration_used": calib["use_calibration"],
-         "capacity_500_cutoff": capacity_500}
-    )
-    (OUT / "test_metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
-    print(json.dumps(metrics, indent=2))
+    from src import explain
+    explanation = explain.run(pipe, test, test_proba)
 
-    print("\n=== fairness by age group, on the test set, for both policies ===")
-    fair_parts, gap_rows = [], []
-    for name, cut in policies.items():
-        fair, gaps = evaluate.fairness_table(test, test_proba, cut)
-        fair.insert(0, "policy", name)
-        fair["threshold_used"] = cut
-        fair_parts.append(fair)
-        gap_rows.append({"policy": name, "threshold": cut, **gaps})
-    fairness = pd.concat(fair_parts, ignore_index=True)
-    fairness.to_csv(OUT / "fairness_by_age.csv", index=False)
-    (OUT / "fairness_gaps.json").write_text(json.dumps(gap_rows, indent=2) + "\n")
-    print(fairness.round(3).to_string(index=False))
-    print(json.dumps(gap_rows, indent=2))
+    elapsed = time.perf_counter() - started
+    save_json({"elapsed_seconds": round(elapsed, 1), "seed": SEED, "rows": int(len(df)),
+               "features": FEATURES, "excluded": [ID, GROUP, TARGET],
+               "cost_fn_egp": COST_FN, "cost_fp_egp": COST_FP,
+               "python": "3.10.12", "winner": winner,
+               "shap_check": explanation["additivity_check"]}, "run_summary.json")
+    print(f"\nrun finished in {elapsed / 60:.1f} minutes")
 
-    print("\n=== explanations ===")
-    perm = evaluate.permutation_table(pipe, X_test, y_test)
-    perm.to_csv(OUT / "permutation_importance.csv", index=False)
-    print(perm.round(4).to_string(index=False))
-    plot_permutation(perm, FIG / "permutation_importance.png")
-
-    print("\n=== the retention call lists ===")
-    for name, cut in policies.items():
-        call = test[[ID, GROUP, "plan_type", "contract", "tenure_months",
-                     "monthly_charges"]].copy()
-        call["churn_probability"] = test_proba
-        call["actual_churn"] = test[TARGET].to_numpy()
-        call = call[call["churn_probability"] >= cut].sort_values(
-            "churn_probability", ascending=False
-        )
-        suffix = "" if name == "cost_optimal" else "_capacity_500"
-        call.to_csv(OUT / f"retention_call_list{suffix}.csv", index=False)
-        if name == "cost_optimal":
-            call[[ID, "churn_probability", "plan_type", "contract", "tenure_months"]].to_csv(
-                ROOT / "retention_call_list.csv", index=False)
-        tp = int(call["actual_churn"].sum())
-        print(f"{name} (cutoff {cut:.3f}): {len(call)} of {len(test)} customers, "
-              f"precision {tp / max(len(call), 1):.3f}, "
-              f"recall {tp / max(int(test[TARGET].sum()), 1):.3f}")
-
-    fn = test[[ID, GROUP, "plan_type", "contract", "tenure_months", "monthly_charges",
-               "support_calls_90d", "late_payments_6m"]].copy()
-    fn["churn_probability"] = test_proba
-    fn = fn[(test[TARGET].to_numpy() == 1) & (test_proba < capacity_500)].sort_values(
-        "churn_probability", ascending=False
-    )
-    fn.to_csv(OUT / "false_negatives.csv", index=False)
-    print(f"false negatives at the capacity policy written: {len(fn)}")
-    print(f"figures in {FIG}")
-    report_evidence.write(df, train, val, test, calib, split_check, {
-        "runtime_seconds": round(time.perf_counter() - started_at, 1),
-        "selected": selected, "top_model": str(top_name), "top_cv_pr_auc": top_score,
-        "forest_cv_pr_auc": rf_score, "paired_noise_band": noise_band,
-        "selected_cv_pr_auc": float(tuned.loc[tuned["model"] == selected, "cv_pr_auc"].iloc[0]),
-    })
-    print(f"pipeline finished in {(time.perf_counter() - started_at) / 60:.1f} minutes")
+    report_numbers.build()
+    report_numbers.check(exit_on_failure=True)
 
 
 if __name__ == "__main__":

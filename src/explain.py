@@ -1,99 +1,130 @@
-"""Explain the frozen model. Run after src.run_all: python -m src.explain The forest that produced the call list is refitted with the recorded search parameters and seed, then SHAP values are computed for that model in predicted-probability space, with the additivity check printed."""
+"""Permutation importance and SHAP for the frozen model: python -m src.explain
+
+Both are computed on the test rows, after the model and the rule are frozen, so nothing here can
+change the model. The SHAP values are checked against the model's own margin before they are
+plotted: an explanation that does not add up is not an explanation.
+"""
 
 from __future__ import annotations
 
 import json
 
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import shap
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.pipeline import Pipeline
+from sklearn.inspection import permutation_importance
 
-from src import data, models, report_numbers, shap_plots
-from src.config import FIG, OUT, ROOT, SEED
-from src.data import GROUP, ID, TARGET
+from src.config import FIG, OUT, SEED
+from src.features import FEATURES, TARGET
 
-
-def frozen_forest(train) -> Pipeline:
-    """The selected forest, rebuilt from the parameters the search wrote to outputs."""
-    tuned = pd.read_csv(OUT / "tuned_candidates.csv")
-    params = json.loads(tuned.loc[tuned["model"] == "random_forest_tuned", "params"].iloc[0])
-    pipe = Pipeline(
-        [("prep", models.preprocessor()),
-         ("model", RandomForestClassifier(random_state=SEED, n_jobs=2, **params))]
-    )
-    features = train.drop(columns=[TARGET, ID, GROUP])
-    pipe.fit(features, train[TARGET])
-    return pipe
+BLUE, ORANGE = "#1f5c8b", "#c8622a"
 
 
-def main() -> None:
-    FIG.mkdir(exist_ok=True)
-    OUT.mkdir(exist_ok=True)
-    df = data.load()
-    train, val, test = data.split(df)
-    pipe = frozen_forest(train)
+def permutation_table(pipe, X: pd.DataFrame, y: np.ndarray) -> pd.DataFrame:
+    result = permutation_importance(pipe, X, y, scoring="average_precision", n_repeats=5,
+                                    random_state=SEED, n_jobs=1)
+    return (pd.DataFrame({"feature": X.columns,
+                          "importance_mean": result.importances_mean,
+                          "importance_std": result.importances_std})
+            .sort_values("importance_mean", ascending=False).reset_index(drop=True))
 
-    prep = pipe.named_steps["prep"]
-    forest = pipe.named_steps["model"]
-    names = list(prep.get_feature_names_out())
-    X_test = np.asarray(prep.transform(test.drop(columns=[TARGET, ID, GROUP])), dtype=float)
-    probability = forest.predict_proba(X_test)[:, 1]
 
-    explainer = shap.TreeExplainer(forest)
-    values = explainer.shap_values(X_test)
-    if isinstance(values, list):
-        values = values[-1]
-    values = np.asarray(values, dtype=float)
-    if values.ndim == 3:
-        values = values[:, :, -1]
-    base = explainer.expected_value
-    base = float(np.ravel(np.asarray(base, dtype=float))[-1])
+def plot_permutation(table: pd.DataFrame) -> None:
+    ordered = table.iloc[::-1]
+    fig, ax = plt.subplots(figsize=(7, 4.6))
+    ax.barh(ordered["feature"], ordered["importance_mean"], xerr=ordered["importance_std"],
+            color=BLUE)
+    ax.set_xlabel("drop in test PR-AUC when the column is shuffled")
+    ax.set_title("Permutation importance on the test rows, five repeats")
+    fig.tight_layout()
+    fig.savefig(FIG / "permutation_pr_auc.png")
+    plt.close(fig)
 
-    print("=== SHAP contributions in predicted probability, from the frozen random forest ===")
-    shap_plots.summary(values, X_test, names, FIG, "Random forest", "predicted probability")
 
-    call_list = pd.read_csv(OUT / "retention_call_list.csv")
-    picked, written = [], []
-    for customer in call_list[ID]:
-        row = test.index[test[ID] == customer]
-        if not len(row):
-            continue
-        idx = int(row[0])
-        group = test.iloc[idx][GROUP]
-        if group in picked:
-            continue
-        picked.append(group)
-        path = FIG / f"shap_waterfall_{customer}.png"
-        shap_plots.waterfall(values[idx], names, base, path, "Random forest", "predicted probability")
-        written.append(path.name)
-        if len(picked) == 3:
-            break
+def shap_values(pipe, sample: pd.DataFrame):
+    """Tree SHAP for tree models, linear SHAP for the logistic pipeline, on the matrix each one sees."""
+    model = pipe.named_steps["model"] if "model" in pipe.named_steps else pipe[-1]
+    if "scale" in pipe.named_steps:
+        matrix = pipe.named_steps["scale"].transform(sample)
+        explainer = shap.LinearExplainer(model, shap.maskers.Independent(matrix, max_samples=len(matrix)))
+        values = explainer.shap_values(matrix)
+        raw = model.decision_function(matrix)
+    else:
+        matrix = sample.to_numpy()
+        explainer = shap.TreeExplainer(model)
+        values = explainer.shap_values(matrix)
+        if isinstance(values, list):
+            values = values[1]
+        raw = model.predict(matrix, raw_score=True)
+    return explainer, np.asarray(values), np.asarray(raw), matrix
 
-    gap = float(np.max(np.abs(values.sum(axis=1) + base - probability)))
-    noise_column = [i for i, name in enumerate(names) if "random_noise" in name][0]
-    noise_shap = float(np.abs(values[:, noise_column]).mean())
-    (OUT / "shap_units.json").write_text(
-        json.dumps(
-            {"units": "predicted churn probability",
-             "explained_model": "random_forest_tuned",
-             "scored_model": "random_forest_tuned",
-             "max_abs_gap_in_probability": gap,
-             "n_rows_checked": int(len(probability)),
-             "base_value_probability": base,
-             "random_noise_mean_abs_shap": noise_shap,
-             "note": "a forest has no additive log-odds margin, so the contributions are in "
-                     "probability space: the base value plus the contributions equals the "
-                     "predicted probability of the frozen model"},
-            indent=2) + "\n")
-    print(f"waterfall plots written: {written}")
-    print(f"SHAP additivity: the largest gap between the SHAP sum plus the base value and the "
-          f"predicted probability is {gap:.2e} over {len(probability)} test rows")
-    print(f"figures in {FIG}")
-    print(f"evidence in {OUT}")
-    report_numbers.render_files()
+
+def plot_beeswarm(values: np.ndarray, X: pd.DataFrame) -> None:
+    shap.summary_plot(values, X, show=False, max_display=12)
+    fig = plt.gcf()
+    fig.set_size_inches(7.5, 5)
+    fig.axes[0].set_title("SHAP: how each column moves the churn score")
+    fig.tight_layout()
+    fig.savefig(FIG / "shap_beeswarm.png", bbox_inches="tight")
+    plt.close(fig)
+
+
+def plot_waterfall(explanation, index: int, title: str, path) -> None:
+    shap.plots.waterfall(explanation[index], max_display=10, show=False)
+    fig = plt.gcf()
+    fig.set_size_inches(7.5, 4.8)
+    fig.axes[0].set_title(title, fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path, bbox_inches="tight")
+    plt.close(fig)
+
+
+def run(pipe, test: pd.DataFrame, proba: np.ndarray) -> dict:
+    X = test[FEATURES]
+    y = test[TARGET].to_numpy()
+
+    table = permutation_table(pipe, X, y)
+    table.to_csv(OUT / "permutation_importance.csv", index=False)
+    print(table.head(8).to_string(index=False))
+    plot_permutation(table)
+
+    sample = X.sample(n=min(1200, len(X)), random_state=SEED)
+    explainer, values, raw_margin, matrix = shap_values(pipe, sample)
+
+    rebuilt = values.sum(axis=1) + float(np.ravel(explainer.expected_value)[0])
+    gap = float(np.max(np.abs(rebuilt - raw_margin)))
+    check = {"rows_explained": int(len(sample)), "max_abs_additivity_gap": gap,
+             "tolerance": 1e-6, "passed": bool(gap < 1e-6)}
+    (OUT / "shap_check.json").write_text(json.dumps(check, indent=2), encoding="utf-8")
+    print(f"SHAP additivity check: {check}")
+
+    summary = (pd.DataFrame({"feature": sample.columns,
+                             "mean_abs_shap": np.abs(values).mean(axis=0)})
+               .sort_values("mean_abs_shap", ascending=False).reset_index(drop=True))
+    summary.to_csv(OUT / "shap_summary.csv", index=False)
+    plot_beeswarm(values, sample)
+
+    explanation = shap.Explanation(values=values, base_values=np.ravel(explainer.expected_value)[0],
+                                   data=np.asarray(matrix), feature_names=list(sample.columns))
+    order = np.argsort(-proba)[:200]
+    riskiest = X.index.get_indexer(order)[0]
+    position = list(sample.index).index(riskiest) if riskiest in sample.index else 0
+    plot_waterfall(explanation, position, "Highest-scoring customer in the test rows",
+                   FIG / "shap_waterfall_highest_risk.png")
+
+    missed = np.where((y == 1) & (proba < 0.5))[0]
+    if len(missed):
+        missed_index = X.index[missed[0]]
+        if missed_index in sample.index:
+            plot_waterfall(explanation, list(sample.index).index(missed_index),
+                           "A churner the rule misses, scored below 0.5",
+                           FIG / "shap_waterfall_missed_churner.png")
+    return {"additivity_check": check, "top_features": summary.head(5)["feature"].tolist()}
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit("run this through src.run_all, which freezes the model first")

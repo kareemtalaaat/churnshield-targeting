@@ -15,8 +15,13 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install -r requirements.txt
-      - run: python -m src.report_numbers --check
-      - run: python -m src.run_all
-      - run: python -m src.explain
-      - run: python -m src.report_numbers
-      - run: python -m src.report_numbers --check
+      - name: Generate the customer table
+        run: python -m src.generate_data
+      - name: The committed documents match the committed evidence
+        run: python -m src.report_numbers --check
+      - name: Run the whole pipeline from a clean state
+        run: python -m src.run_all
+      - name: Contract tests
+        run: python -m tests.test_contracts
+      - name: The documents still match the evidence after the run
+        run: python -m src.report_numbers --check
