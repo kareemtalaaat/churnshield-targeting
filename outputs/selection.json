@@ -1,15 +1,16 @@
 {
   "winner": "logistic_elasticnet",
-  "reason": "the two tuned candidates are 0.0114 PR-AUC apart, inside the 0.0263 fold-to-fold spread, so the simpler model wins the tie",
-  "treatment": "oversample",
+  "reason": "the two tuned candidates are 0.0184 PR-AUC apart, inside the 0.0210 fold-to-fold spread, so the simpler model wins the tie",
+  "treatment": "none",
   "params": {
     "l1_ratio": 0.75,
-    "C": 0.03
+    "C": 0.3
   },
-  "trees": null,
+  "trees": 41,
+  "trees_note": "early stopping on the validation rows for the tuned LightGBM, recorded whether or not the boosted model is the one that is frozen",
   "tuned_cv_pr_auc": {
-    "lightgbm": 0.5015217471939842,
-    "logistic_elasticnet": 0.5129417106867816
+    "lightgbm": 0.3687768698571662,
+    "logistic_elasticnet": 0.38721932930918335
   },
-  "fold_noise": 0.02628918425667502
+  "fold_noise": 0.02101859803432968
 }

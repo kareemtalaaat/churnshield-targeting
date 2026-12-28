@@ -55,6 +55,6 @@
   "lightgbm_n_iter": 20,
   "logistic_n_iter": 10,
   "scoring": "average_precision",
-  "cv": "StratifiedKFold(n_splits=5, shuffle=True, random_state=2026)",
+  "cv": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42)",
   "cost_ratio_used_for_class_weights": 10.0
 }

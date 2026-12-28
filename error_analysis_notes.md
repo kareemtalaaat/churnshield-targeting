@@ -1,63 +1,65 @@
 # Error analysis notes
 
 Exploratory notes on where the rule is wrong. The segment analysis runs on the **validation**
-predictions at the capacity cutoff of 0.462, so it is not scored on the test
+predictions at the capacity cutoff of 0.313, so it is not scored on the test
 rows the rule was finally measured on. Everything here is descriptive: the segments were not
 pre-registered, small ones are flagged, and the intervals are in
 `outputs/segment_errors_validation.csv`.
 
 ## The size of the error
 
-On the test rows at the 600-call budget the rule misses **23**
-churners and makes **1,510** wasted calls out of 2,400 customers. Misses carry
-13,800 EGP of the bill at 600 EGP each; wasted calls carry 90,600 EGP.
+On the test rows at the 600-call budget the rule misses **10**
+churners and makes **1,389** wasted calls out of 2,000 customers. Misses carry
+6,000 EGP of the bill at 600 EGP each; wasted calls carry 83,340 EGP.
 
 ## Three segmentations, one of them a binned numeric column
 
 | Grouping | Segment | Customers | Churn rate | Error rate | Recall | AUC | Small? |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| contract | monthly | 964 | 42.0% | 42.9% | 66.7% | 0.652 | no |
-| contract | annual | 723 | 20.1% | 21.0% | 13.8% | 0.660 | no |
-| contract | two-year | 713 | 9.4% | 10.0% | 0.0% | 0.646 | no |
-| payment method | cash | 554 | 35.0% | 35.7% | 68.6% | 0.744 | no |
-| payment method | wallet | 550 | 27.5% | 25.3% | 44.4% | 0.764 | no |
-| payment method | card | 1,296 | 21.0% | 23.1% | 33.1% | 0.741 | no |
-| tenure band (months, binned) | 0 | 306 | 44.8% | 40.2% | 73.0% | 0.695 | no |
-| tenure band (months, binned) | 1 | 942 | 33.5% | 36.2% | 55.1% | 0.691 | no |
-| tenure band (months, binned) | 2 | 744 | 17.9% | 19.0% | 12.0% | 0.714 | no |
-| tenure band (months, binned) | 3 | 408 | 7.6% | 7.8% | 0.0% | 0.572 | no |
+| contract | one-year | 585 | 19.7% | 74.2% | 95.7% | 0.636 | no |
+| contract | month-to-month | 1,049 | 31.4% | 67.1% | 99.7% | 0.672 | no |
+| contract | two-year | 366 | 17.8% | 63.1% | 95.4% | 0.708 | no |
+| plan type | postpaid | 862 | 19.8% | 68.6% | 95.3% | 0.745 | no |
+| plan type | prepaid | 1,138 | 29.7% | 68.4% | 99.7% | 0.628 | no |
+| region | Delta | 494 | 25.3% | 70.0% | 100.0% | 0.678 | no |
+| region | Cairo | 808 | 23.6% | 69.9% | 97.9% | 0.679 | no |
+| region | Upper Egypt | 288 | 28.1% | 66.0% | 95.1% | 0.698 | no |
+| region | Alexandria | 410 | 27.3% | 65.4% | 99.1% | 0.707 | no |
+| tenure band | 37-72 months | 1,025 | 18.1% | 70.1% | 95.2% | 0.672 | no |
+| tenure band | 13-36 months | 645 | 30.1% | 69.6% | 100.0% | 0.643 | no |
+| tenure band | 1-12 months | 330 | 39.1% | 60.9% | 100.0% | 0.607 | no |
 
 Two of the groupings are categorical (contract, payment method) and one is a numeric column binned
 into four tenure bands. Each row carries its own recall interval and a small-segment flag in the CSV.
 
 ## The weak segment, and why it is weak
 
-The two-year contract group is the weak one: 9.4% churn on 713 validation customers, error rate 10.0%, recall 0.0%. The generator caps the log-odds of a
+The two-year contract group is the weak one: 17.8% churn on 366 validation customers, error rate 63.1%, recall 95.4%. The generator caps the log-odds of a
 long-tenure two-year customer, so inside that group there is very little for the model to rank; the
 low churn rate also means few positives to learn from. The design is written down in `data_card.md`
 before the fit, so this is a property of the data, not a surprise found afterwards.
 
-The rule never calls a two-year customer at the 0.462 cutoff, and it calls
+The rule never calls a two-year customer at the 0.313 cutoff, and it calls
 almost nobody past 37 months of tenure. That is defensible on the numbers and it is still a policy
 question: those customers rarely churn, so a call there buys little, but a team that wants coverage
 of its long-standing customers would need a second, deliberately different list.
 
 ## Where the churners sit in the ranked list
 
-The first decile of the ranked test list is 56.2% churners
-(2.2x the base rate), and the top three deciles hold
-56.6% of every churner in the test rows.
+The first decile of the ranked test list is 46.5% churners
+(1.8x the base rate), and the top three deciles hold
+45.6% of every churner in the test rows.
 
 ## The age bands
 
 | Age band | Selected | Recall | False positive rate |
 | --- | --- | --- | --- |
-| 18-29 | 34.9% (31.1% to 38.4%) | 57.5% (50.3% to 64.8%) | 25.9% |
-| 30-44 | 24.6% (22.1% to 27.4%) | 49.3% (43.3% to 54.9%) | 15.3% |
-| 45+ | 15.1% (12.9% to 17.7%) | 38.8% (31.8% to 45.9%) | 8.7% |
+| 18-30 | 96.3% (94.9% to 97.7%) | 100.0% (100.0% to 100.0%) | 95.0% |
+| 31-50 | 94.1% (92.4% to 95.9%) | 97.3% (95.0% to 99.1%) | 93.0% |
+| 51+ | 92.4% (90.1% to 94.7%) | 96.6% (93.2% to 99.2%) | 91.2% |
 
-Selection rates differ by 19.7% points between age bands, and the
-disparate-impact ratio is 0.43. The intervals overlap on the
+Selection rates differ by 3.9% points between age bands, and the
+disparate-impact ratio is 0.96. The intervals overlap on the
 recall column, which is not the same as no difference: it means one test split cannot settle it.
 
 ## Limitations of these notes

@@ -39,14 +39,15 @@ def save_json(payload: dict, name: str) -> None:
 
 
 def plot_churn_by_contract(df: pd.DataFrame) -> None:
-    table = df.groupby("contract")["churn"].agg(["mean", "size"]).reindex(["monthly", "annual", "two-year"])
+    table = (df.groupby("contract")["churn"].agg(["mean", "size"])
+             .reindex(["month-to-month", "one-year", "two-year"]))
     fig, ax = plt.subplots(figsize=(6.4, 4))
     bars = ax.bar(table.index, table["mean"] * 100, color=BLUE)
     for bar, (_, row) in zip(bars, table.iterrows()):
         ax.text(bar.get_x() + bar.get_width() / 2, row["mean"] * 100 + 0.8,
                 f"{row['mean']:.1%}\nn={int(row['size']):,}", ha="center", fontsize=9)
     ax.set_ylabel("churn rate (%)")
-    ax.set_title("Churn by contract type, all 12,000 customers")
+    ax.set_title(f"Churn by contract type, all {len(df):,} customers")
     ax.set_ylim(0, table["mean"].max() * 130)
     fig.tight_layout()
     fig.savefig(FIG / "churn_by_contract.png")
@@ -136,9 +137,9 @@ def out_of_fold(pipe, train: pd.DataFrame) -> np.ndarray:
 
 def call_list(frame: pd.DataFrame, proba: np.ndarray, threshold: float) -> pd.DataFrame:
     """The list the retention team works from: the customers at or above the cutoff."""
-    out = frame.loc[proba >= threshold, [ID, GROUP, "region", "contract", "autopay",
-                                         "tenure_months", "monthly_fee_egp", "support_tickets_90d",
-                                         "outage_minutes_90d", "price_increase_6m", TARGET]].copy()
+    out = frame.loc[proba >= threshold, [ID, GROUP, "region", "plan_type", "contract",
+                                         "tenure_months", "monthly_charges", "data_usage_gb",
+                                         "support_calls_90d", "late_payments_6m", TARGET]].copy()
     out["churn_probability"] = np.round(proba[proba >= threshold], 4)
     return out.sort_values("churn_probability", ascending=False).reset_index(drop=True)
 
@@ -199,9 +200,10 @@ def main() -> None:
                   f"more than the {noise:.4f} fold-to-fold spread")
     print(f"winner: {winner} ({reason})")
 
-    trees = None
+    # The brief asks for the boosted model to be tuned and its tree count chosen by early stopping
+    # on the validation rows, so that run happens whoever wins, and the count is recorded either way.
+    _, trees = models.early_stopped_lightgbm(train, val, lg_params)
     if winner == "lightgbm":
-        _, trees = models.early_stopped_lightgbm(train, val, lg_params)
         pipe = models.family("lightgbm", chosen["lightgbm"])
         pipe.set_params(**{f"model__{key}": value for key, value in lg_params.items()})
         pipe.set_params(model__n_estimators=trees)
@@ -212,6 +214,8 @@ def main() -> None:
     save_json({"winner": winner, "reason": reason, "treatment": chosen[winner],
                "params": lg_params if winner == "lightgbm" else lo_params,
                "trees": trees,
+               "trees_note": "early stopping on the validation rows for the tuned LightGBM, recorded "
+                             "whether or not the boosted model is the one that is frozen",
                "tuned_cv_pr_auc": {"lightgbm": lg_cv, "logistic_elasticnet": lo_cv},
                "fold_noise": noise}, "selection.json")
 
@@ -303,26 +307,36 @@ def main() -> None:
     test_reference = evaluate.reference_costs(test[TARGET].to_numpy())
     save_json(test_reference, "reference_costs_test.json")
 
+    predictions = test[[ID, GROUP, "region", "plan_type", "contract", "tenure_months",
+                        "monthly_charges", "data_usage_gb", "support_calls_90d",
+                        "late_payments_6m", TARGET]].copy()
+    predictions["churn_probability"] = np.round(test_proba, 4)
+    predictions["flagged"] = (test_proba >= threshold).astype(int)
+    save(predictions, "test_predictions.csv")
+
     lift = evaluate.lift_table(test[TARGET].to_numpy(), test_proba)
     save(lift, "lift_deciles.csv")
     plot_lift(lift, float(test[TARGET].mean()))
 
-    fairness, gaps = evaluate.fairness_by_age(test, test_proba, policy_cutoff)
+    fairness, gaps = evaluate.fairness_by_age(test, test_proba, threshold)
     save(fairness, "fairness_by_age.csv")
     save_json(gaps, "fairness_gaps.json")
     plot_fairness(fairness)
 
     val_frame = val.copy()
     val_frame["tenure_band"] = features.tenure_band(val_frame["tenure_months"]).astype(str)
+    val_frame["tenure_band_name"] = val_frame["tenure_band"].map(
+        {str(key): value for key, value in features.TENURE_BAND_NAMES.items()})
     segments_val = pd.concat([
-        evaluate.segment_errors(val_frame, val_proba, policy_cutoff, "contract").assign(segment_type="contract"),
-        evaluate.segment_errors(val_frame, val_proba, policy_cutoff, "payment_method").assign(segment_type="payment method"),
-        evaluate.segment_errors(val_frame, val_proba, policy_cutoff, "tenure_band").assign(segment_type="tenure band (months, binned)"),
+        evaluate.segment_errors(val_frame, val_proba, threshold, "contract").assign(segment_type="contract"),
+        evaluate.segment_errors(val_frame, val_proba, threshold, "plan_type").assign(segment_type="plan type"),
+        evaluate.segment_errors(val_frame, val_proba, threshold, "region").assign(segment_type="region"),
+        evaluate.segment_errors(val_frame, val_proba, threshold, "tenure_band_name").assign(segment_type="tenure band"),
     ])
     save(segments_val, "segment_errors_validation.csv")
     segments = pd.concat([
-        evaluate.segment_errors(test, test_proba, policy_cutoff, "contract").assign(segment_type="contract"),
-        evaluate.segment_errors(test, test_proba, policy_cutoff, "region").assign(segment_type="region"),
+        evaluate.segment_errors(test, test_proba, threshold, "contract").assign(segment_type="contract"),
+        evaluate.segment_errors(test, test_proba, threshold, "region").assign(segment_type="region"),
     ])
     save(segments, "segment_errors_test.csv")
 
@@ -352,7 +366,7 @@ def main() -> None:
           f"{threshold:.4f}")
 
     from src import explain
-    explanation = explain.run(pipe, test, test_proba)
+    explanation = explain.run(pipe, test, test_proba, threshold)
 
     # The brief asks for permutation importance and SHAP on the chosen model, and the boosted
     # model is the one it asks to be tuned, so both are explained on the same rows and the two

@@ -1,12 +1,12 @@
 {
   "chosen_model": [
-    "contract_ord",
-    "household_size",
-    "autopay"
+    "tenure_months",
+    "plan_postpaid",
+    "contract_ord"
   ],
   "tuned_lightgbm": [
-    "contract_ord",
     "tenure_months",
-    "price_shock"
+    "plan_postpaid",
+    "contract_ord"
   ]
 }

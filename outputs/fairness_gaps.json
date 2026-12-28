@@ -1,6 +1,6 @@
 {
-  "selection_rate_gap": 0.19732884610388446,
-  "disparate_impact_ratio": 0.43402499140204054,
-  "recall_gap": 0.18718370029576076,
-  "false_positive_rate_gap": 0.17217218994587993
+  "selection_rate_gap": 0.039065670430402655,
+  "disparate_impact_ratio": 0.9594413740117476,
+  "recall_gap": 0.03389830508474578,
+  "false_positive_rate_gap": 0.038487788487788444
 }

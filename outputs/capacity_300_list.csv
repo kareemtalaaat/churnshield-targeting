@@ -1,282 +1,310 @@
-customer_id,age_group,region,contract,autopay,tenure_months,monthly_fee_egp,support_tickets_90d,outage_minutes_90d,price_increase_6m,churn,churn_probability
-NC-011467,18-29,Delta,monthly,0,6,246.46,1,270,1,1,0.8754
-NC-008938,30-44,Delta,monthly,0,9,274.21,1,320,1,1,0.8728
-NC-002875,18-29,Delta,monthly,0,10,394.79,1,350,1,1,0.8582
-NC-005685,45+,Upper Egypt,monthly,0,4,363.56,2,326,0,1,0.8464
-NC-011967,30-44,Delta,monthly,0,14,292.92,2,287,1,1,0.8433
-NC-006862,18-29,Upper Egypt,monthly,0,11,373.56,1,338,1,1,0.8415
-NC-009607,18-29,Delta,monthly,0,4,389.89,2,54,1,1,0.8176
-NC-010646,45+,Upper Egypt,monthly,0,5,328.57,0,153,1,0,0.8154
-NC-000152,30-44,Delta,monthly,0,9,214.03,2,242,1,0,0.8023
-NC-000065,45+,Delta,monthly,0,6,284.69,1,424,0,1,0.8003
-NC-009731,18-29,Upper Egypt,monthly,0,13,338.01,1,281,1,1,0.7913
-NC-010288,18-29,Upper Egypt,monthly,0,4,259.75,0,240,1,0,0.7891
-NC-006207,45+,Greater Cairo,monthly,0,15,436.16,0,290,0,1,0.7831
-NC-008193,30-44,Upper Egypt,monthly,1,4,294.28,2,286,0,0,0.7829
-NC-006291,45+,Alexandria,monthly,0,13,296.21,0,87,1,1,0.782
-NC-011834,45+,Alexandria,monthly,0,1,314.74,1,78,1,1,0.7802
-NC-003914,30-44,Delta,monthly,0,6,375.3,0,150,1,1,0.7783
-NC-002121,30-44,Greater Cairo,monthly,0,10,281.59,0,55,1,1,0.7736
-NC-005184,30-44,Delta,monthly,0,3,240.37,2,316,0,1,0.773
-NC-002210,45+,Greater Cairo,monthly,0,6,346.63,0,173,1,1,0.7718
-NC-008290,30-44,Alexandria,monthly,0,5,228.54,0,133,1,1,0.7716
-NC-007645,30-44,Upper Egypt,monthly,0,6,336.57,0,85,1,1,0.7714
-NC-008896,18-29,Greater Cairo,monthly,0,8,375.0,1,19,1,1,0.7685
-NC-002295,30-44,Greater Cairo,monthly,0,5,298.46,1,108,1,0,0.7644
-NC-000680,18-29,Alexandria,monthly,0,8,397.49,1,35,1,1,0.7634
-NC-005643,18-29,Greater Cairo,monthly,0,6,212.43,1,66,1,1,0.7569
-NC-011411,45+,Alexandria,monthly,0,17,334.25,1,191,1,1,0.753
-NC-000612,18-29,Greater Cairo,monthly,0,4,351.61,1,130,0,0,0.7521
-NC-007363,45+,Delta,monthly,0,8,223.29,3,274,0,1,0.7469
-NC-009081,30-44,Alexandria,monthly,0,1,245.87,0,16,1,1,0.7459
-NC-011393,45+,Upper Egypt,monthly,0,10,216.69,1,307,0,0,0.7425
-NC-003149,30-44,Alexandria,monthly,0,4,297.46,0,6,1,1,0.7403
-NC-002516,30-44,Greater Cairo,monthly,0,12,342.13,0,109,1,0,0.736
-NC-000158,30-44,Upper Egypt,monthly,0,7,361.85,1,170,1,1,0.7334
-NC-003032,45+,Greater Cairo,monthly,0,6,364.27,0,22,1,1,0.7323
-NC-004846,30-44,Greater Cairo,monthly,0,16,304.2,0,65,1,1,0.7302
-NC-011686,30-44,Greater Cairo,monthly,0,9,370.74,2,38,1,1,0.7288
-NC-008944,18-29,Greater Cairo,monthly,0,16,408.1,2,167,1,0,0.7268
-NC-004845,18-29,Delta,monthly,0,5,277.41,1,20,1,1,0.7266
-NC-010820,30-44,Upper Egypt,monthly,1,3,246.2,2,245,0,1,0.7255
-NC-007509,30-44,Greater Cairo,monthly,0,3,300.48,0,14,1,0,0.7255
-NC-009824,18-29,Upper Egypt,monthly,0,5,317.81,0,185,1,0,0.7234
-NC-005525,45+,Greater Cairo,monthly,0,17,316.3,0,117,1,1,0.7232
-NC-004344,30-44,Canal,monthly,1,5,278.26,2,201,1,1,0.7209
-NC-006273,18-29,Delta,monthly,1,9,276.31,1,143,1,1,0.7199
-NC-007350,30-44,Upper Egypt,monthly,0,8,426.53,0,133,1,1,0.7186
-NC-001728,18-29,Greater Cairo,monthly,0,11,365.53,2,38,1,1,0.7176
-NC-003197,30-44,Alexandria,monthly,0,12,222.2,1,129,1,1,0.716
-NC-004129,18-29,Alexandria,monthly,0,13,358.78,0,221,1,0,0.7108
-NC-003271,30-44,Greater Cairo,monthly,0,2,300.78,2,35,1,1,0.7098
-NC-000048,18-29,Alexandria,monthly,0,10,327.79,1,38,1,1,0.7097
-NC-003169,30-44,Greater Cairo,monthly,0,6,218.19,1,107,1,0,0.7087
-NC-008924,18-29,Alexandria,monthly,0,9,259.68,1,79,1,1,0.7079
-NC-004473,45+,Delta,monthly,1,6,271.2,1,359,0,1,0.7078
-NC-008866,18-29,Greater Cairo,monthly,1,10,362.63,0,42,1,1,0.7066
-NC-010930,30-44,Alexandria,monthly,0,10,356.23,0,81,1,1,0.7065
-NC-005208,18-29,Greater Cairo,monthly,0,8,276.11,1,57,1,1,0.706
-NC-003734,45+,Greater Cairo,monthly,0,15,331.71,2,98,1,0,0.7048
-NC-003606,30-44,Greater Cairo,monthly,0,6,308.22,0,44,1,0,0.7042
-NC-010179,18-29,Greater Cairo,monthly,0,5,346.06,0,70,1,1,0.703
-NC-007439,18-29,Alexandria,monthly,0,8,300.06,0,106,1,0,0.703
-NC-008302,45+,Delta,monthly,0,15,402.05,2,49,1,1,0.7011
-NC-008206,18-29,Greater Cairo,monthly,0,3,211.38,0,102,1,1,0.6999
-NC-000561,45+,Greater Cairo,monthly,0,10,349.53,0,18,1,1,0.6964
-NC-010970,18-29,Greater Cairo,monthly,1,14,409.84,1,24,1,0,0.6964
-NC-001758,30-44,Alexandria,monthly,0,3,291.33,0,54,1,0,0.6955
-NC-008664,30-44,Delta,monthly,0,8,359.08,0,96,1,1,0.6952
-NC-010959,18-29,Delta,monthly,0,14,306.62,2,55,1,0,0.6949
-NC-003262,30-44,Delta,monthly,1,4,368.72,0,117,1,0,0.6945
-NC-010212,18-29,Greater Cairo,monthly,0,8,265.59,1,86,1,0,0.694
-NC-010698,45+,Greater Cairo,monthly,0,7,354.37,2,30,1,0,0.6925
-NC-008278,18-29,Greater Cairo,monthly,0,4,325.61,0,11,1,1,0.692
-NC-005755,18-29,Greater Cairo,monthly,0,8,296.54,0,64,1,1,0.6912
-NC-011241,18-29,Upper Egypt,monthly,0,8,214.29,1,101,1,0,0.6905
-NC-002892,30-44,Greater Cairo,monthly,0,6,286.1,1,56,1,0,0.6901
-NC-002627,30-44,Greater Cairo,monthly,0,4,286.86,0,37,1,0,0.6886
-NC-000579,18-29,Delta,monthly,1,5,412.26,0,15,1,1,0.6882
-NC-000923,45+,Canal,monthly,0,9,228.05,2,82,1,1,0.6877
-NC-010479,18-29,Greater Cairo,monthly,0,12,363.31,0,7,1,1,0.6869
-NC-008940,30-44,Delta,monthly,0,5,359.5,0,44,1,0,0.6867
-NC-006044,45+,Alexandria,monthly,0,7,356.32,1,35,1,0,0.6864
-NC-008159,30-44,Greater Cairo,monthly,0,6,335.11,0,43,1,1,0.6849
-NC-005646,30-44,Upper Egypt,monthly,0,4,269.37,0,45,1,1,0.6848
-NC-008687,45+,Delta,monthly,0,1,322.97,0,44,1,1,0.6842
-NC-008761,45+,Alexandria,monthly,0,16,350.4,1,79,1,1,0.6817
-NC-001780,18-29,Upper Egypt,monthly,1,9,285.1,1,145,1,1,0.6808
-NC-010661,18-29,Upper Egypt,monthly,0,9,238.28,1,86,1,0,0.6807
-NC-000632,30-44,Greater Cairo,monthly,0,10,379.26,0,71,1,1,0.6801
-NC-006849,30-44,Canal,monthly,1,3,285.9,2,61,1,0,0.6793
-NC-006196,45+,Greater Cairo,monthly,0,15,226.42,1,91,1,0,0.6791
-NC-005519,18-29,Greater Cairo,monthly,0,5,259.26,2,34,1,0,0.6783
-NC-004477,30-44,Greater Cairo,monthly,0,13,315.98,1,65,1,1,0.677
-NC-000540,30-44,Delta,monthly,0,6,299.99,0,48,1,0,0.6762
-NC-003119,45+,Delta,monthly,1,5,334.39,0,45,1,1,0.6758
-NC-005495,18-29,Delta,monthly,0,14,304.22,0,128,1,0,0.6754
-NC-004992,18-29,Greater Cairo,monthly,0,11,232.0,1,24,1,1,0.6747
-NC-011155,45+,Delta,monthly,0,2,274.98,1,94,1,1,0.6743
-NC-002742,45+,Upper Egypt,monthly,0,4,180.89,0,91,1,0,0.6736
-NC-003059,18-29,Greater Cairo,monthly,0,8,393.14,1,50,1,0,0.6718
-NC-001347,30-44,Delta,monthly,0,4,322.23,0,29,1,1,0.6715
-NC-000239,30-44,Delta,monthly,0,3,205.24,0,51,1,0,0.6713
-NC-007966,30-44,Delta,monthly,0,2,303.32,1,67,1,1,0.6702
-NC-006843,45+,Greater Cairo,monthly,0,4,303.22,1,15,0,1,0.6699
-NC-010596,45+,Greater Cairo,monthly,0,17,364.34,2,18,1,1,0.6687
-NC-009644,45+,Greater Cairo,monthly,0,13,237.58,1,16,1,0,0.6663
-NC-003853,45+,Greater Cairo,monthly,1,20,257.8,0,249,0,1,0.6647
-NC-011850,45+,Upper Egypt,monthly,0,6,228.46,1,69,1,1,0.664
-NC-005119,45+,Greater Cairo,monthly,0,12,262.95,2,86,1,1,0.6628
-NC-003868,30-44,Alexandria,monthly,0,15,327.66,1,102,1,1,0.6621
-NC-005438,30-44,Alexandria,monthly,0,9,340.39,0,51,1,1,0.6618
-NC-005536,30-44,Greater Cairo,monthly,0,4,242.88,0,49,1,0,0.6615
-NC-008860,30-44,Upper Egypt,monthly,0,6,252.71,1,34,1,0,0.6612
-NC-004943,30-44,Alexandria,monthly,0,2,186.26,1,19,1,1,0.6604
-NC-008608,30-44,Greater Cairo,monthly,0,4,311.65,0,35,0,1,0.6596
-NC-005123,18-29,Greater Cairo,monthly,0,11,250.55,0,13,1,0,0.659
-NC-007631,30-44,Delta,monthly,0,15,312.37,3,100,1,1,0.6577
-NC-006747,45+,Greater Cairo,monthly,1,13,390.81,0,121,1,0,0.6576
-NC-002711,18-29,Delta,monthly,0,6,241.23,2,172,0,0,0.6563
-NC-008721,45+,Delta,monthly,1,6,302.76,1,138,1,0,0.6562
-NC-004791,30-44,Alexandria,annual,0,8,245.02,3,40,1,0,0.6561
-NC-010394,18-29,Delta,monthly,0,11,317.81,0,27,1,0,0.6535
-NC-011128,30-44,Greater Cairo,monthly,0,14,280.18,0,19,1,0,0.6529
-NC-005049,45+,Alexandria,monthly,1,13,334.88,1,19,1,1,0.6529
-NC-003374,18-29,Delta,monthly,0,7,341.38,1,76,0,0,0.6515
-NC-009355,18-29,Greater Cairo,monthly,0,6,184.62,0,60,1,0,0.6512
-NC-003420,45+,Delta,monthly,1,11,324.31,0,170,1,0,0.6492
-NC-010102,18-29,Upper Egypt,monthly,1,6,287.06,2,248,0,0,0.6484
-NC-010523,30-44,Alexandria,monthly,1,10,409.93,0,62,1,0,0.648
-NC-002026,18-29,Greater Cairo,monthly,1,4,299.85,0,29,1,0,0.6468
-NC-008460,18-29,Greater Cairo,monthly,0,4,278.67,0,11,0,1,0.6453
-NC-007998,18-29,Greater Cairo,monthly,0,8,214.96,1,64,1,0,0.6452
-NC-001514,30-44,Greater Cairo,monthly,0,12,275.54,0,184,1,1,0.6438
-NC-007290,30-44,Delta,monthly,0,5,275.87,0,23,1,0,0.6424
-NC-007950,18-29,Upper Egypt,monthly,1,8,367.22,1,42,1,1,0.6397
-NC-003748,45+,Alexandria,monthly,0,6,252.01,0,41,1,1,0.6394
-NC-001214,18-29,Greater Cairo,monthly,1,13,417.09,0,62,1,0,0.6392
-NC-011440,30-44,Greater Cairo,monthly,0,15,315.8,1,101,1,1,0.6385
-NC-011165,30-44,Alexandria,monthly,1,7,339.01,0,48,1,1,0.6374
-NC-011925,18-29,Alexandria,monthly,0,7,312.56,1,125,0,1,0.6359
-NC-009740,30-44,Alexandria,monthly,0,15,262.73,1,64,1,1,0.6358
-NC-005262,18-29,Delta,monthly,0,10,272.7,0,142,1,0,0.6349
-NC-003521,30-44,Greater Cairo,monthly,0,2,312.02,0,36,0,1,0.634
-NC-008957,30-44,Alexandria,monthly,0,10,272.14,0,22,1,1,0.6339
-NC-001027,30-44,Greater Cairo,monthly,1,17,366.54,0,83,1,0,0.6339
-NC-000636,45+,Alexandria,monthly,1,17,331.8,1,166,1,1,0.6339
-NC-001495,18-29,Delta,monthly,0,5,309.6,0,134,1,0,0.6335
-NC-004281,18-29,Greater Cairo,monthly,0,5,429.33,1,127,0,1,0.6332
-NC-003044,45+,Greater Cairo,monthly,0,1,310.15,3,40,0,1,0.6327
-NC-001829,30-44,Delta,monthly,1,5,276.89,1,116,1,1,0.6325
-NC-005545,18-29,Delta,monthly,0,21,269.5,2,329,0,1,0.6325
-NC-010215,30-44,Greater Cairo,monthly,0,14,270.65,0,33,1,0,0.6301
-NC-011974,45+,Alexandria,monthly,0,6,441.63,1,71,0,1,0.629
-NC-003913,18-29,Delta,monthly,1,4,259.89,0,18,1,1,0.6285
-NC-007641,30-44,Greater Cairo,monthly,0,8,299.45,1,70,1,0,0.6265
-NC-006826,45+,Upper Egypt,monthly,0,6,364.81,1,65,0,0,0.6263
-NC-004220,18-29,Canal,annual,0,23,310.55,0,255,0,0,0.626
-NC-001962,45+,Canal,monthly,0,1,440.33,0,120,0,0,0.6253
-NC-004628,30-44,Alexandria,monthly,0,3,242.83,1,20,1,0,0.6253
-NC-005832,30-44,Greater Cairo,annual,0,17,174.09,1,55,1,0,0.6253
-NC-009176,45+,Greater Cairo,monthly,0,13,326.33,0,21,1,1,0.6252
-NC-006441,45+,Upper Egypt,monthly,1,19,379.8,3,252,1,0,0.6244
-NC-003873,18-29,Greater Cairo,annual,0,11,336.26,0,25,1,1,0.6244
-NC-009521,45+,Greater Cairo,monthly,1,15,271.73,0,148,1,1,0.6243
-NC-011859,18-29,Alexandria,monthly,0,9,380.23,1,10,1,1,0.6228
-NC-005399,30-44,Greater Cairo,monthly,1,12,320.66,0,36,1,1,0.6219
-NC-006188,30-44,Alexandria,monthly,0,12,334.1,0,125,1,1,0.6218
-NC-006126,30-44,Alexandria,monthly,0,18,333.85,0,91,1,0,0.6215
-NC-004487,18-29,Alexandria,monthly,0,2,227.0,0,3,1,0,0.6207
-NC-011672,30-44,Alexandria,monthly,0,15,358.66,0,46,0,0,0.6201
-NC-000223,30-44,Delta,monthly,0,17,221.72,2,30,1,0,0.6199
-NC-006387,45+,Greater Cairo,monthly,1,11,216.22,2,169,1,0,0.6186
-NC-011563,30-44,Delta,monthly,0,12,307.92,0,119,0,1,0.6183
-NC-008899,30-44,Delta,monthly,0,15,265.87,0,25,1,1,0.6177
-NC-010214,18-29,Greater Cairo,monthly,0,4,281.39,1,51,0,0,0.6148
-NC-010399,45+,Canal,annual,0,9,248.62,2,254,0,1,0.6146
-NC-005952,18-29,Greater Cairo,monthly,0,1,254.78,1,48,0,1,0.6146
-NC-011952,45+,Greater Cairo,monthly,0,11,376.83,1,15,0,1,0.6146
-NC-011338,45+,Alexandria,monthly,0,16,200.28,0,65,1,0,0.6142
-NC-003379,30-44,Upper Egypt,monthly,0,22,183.83,1,276,1,1,0.6141
-NC-005601,18-29,Greater Cairo,monthly,0,6,249.82,0,45,0,0,0.6136
-NC-006169,18-29,Delta,monthly,1,16,333.65,1,137,1,1,0.6133
-NC-009135,30-44,Greater Cairo,monthly,0,17,361.0,0,32,1,0,0.613
-NC-007075,30-44,Upper Egypt,monthly,0,6,320.44,1,198,0,0,0.6127
-NC-002954,18-29,Greater Cairo,monthly,0,9,281.45,0,52,1,1,0.6126
-NC-004298,30-44,Delta,monthly,1,8,357.13,0,37,1,1,0.6112
-NC-003331,45+,Delta,monthly,0,6,339.29,1,27,0,0,0.6103
-NC-006951,18-29,Upper Egypt,monthly,0,5,269.57,1,92,0,1,0.61
-NC-002970,30-44,Greater Cairo,monthly,0,15,235.89,2,51,1,0,0.6099
-NC-006587,18-29,Upper Egypt,annual,1,18,240.42,4,274,0,0,0.6094
-NC-004618,18-29,Alexandria,monthly,0,18,244.68,0,61,1,1,0.6094
-NC-003002,30-44,Upper Egypt,monthly,0,3,249.2,0,24,1,1,0.6083
-NC-007084,30-44,Delta,monthly,1,5,320.09,0,146,1,1,0.6083
-NC-008247,45+,Alexandria,annual,0,9,332.46,0,150,1,1,0.6082
-NC-002590,18-29,Greater Cairo,monthly,0,16,374.7,1,26,0,1,0.6067
-NC-004780,18-29,Greater Cairo,annual,0,15,179.99,0,261,0,1,0.6064
-NC-003933,45+,Alexandria,annual,0,11,266.2,2,119,1,0,0.6037
-NC-001375,30-44,Canal,monthly,1,8,392.81,1,202,1,1,0.6025
-NC-003897,45+,Alexandria,monthly,1,16,396.78,1,67,1,0,0.6019
-NC-005285,18-29,Alexandria,monthly,0,18,408.24,0,106,1,0,0.6015
-NC-000656,18-29,Greater Cairo,monthly,1,4,237.86,0,12,1,0,0.6007
-NC-006060,18-29,Upper Egypt,monthly,0,18,340.11,0,171,0,0,0.6003
-NC-010221,18-29,Upper Egypt,monthly,0,3,256.44,1,154,0,0,0.5999
-NC-005762,30-44,Greater Cairo,monthly,0,6,282.36,1,41,0,1,0.5997
-NC-000217,30-44,Delta,monthly,0,13,263.48,1,5,0,0,0.5988
-NC-001200,18-29,Upper Egypt,monthly,0,9,316.83,1,162,0,1,0.5988
-NC-001725,18-29,Delta,monthly,0,7,340.64,2,91,0,0,0.5984
-NC-010254,30-44,Greater Cairo,monthly,1,4,244.68,1,49,1,0,0.5973
-NC-011550,30-44,Canal,monthly,0,4,360.49,0,34,1,0,0.5973
-NC-008822,18-29,Upper Egypt,monthly,0,3,248.25,1,97,0,0,0.5972
-NC-001272,18-29,Delta,monthly,0,3,255.78,1,61,1,0,0.5963
-NC-010477,18-29,Delta,monthly,0,6,434.46,0,101,0,0,0.5959
-NC-011218,18-29,Alexandria,monthly,0,5,304.23,1,53,0,1,0.5958
-NC-007070,45+,Alexandria,monthly,0,6,264.12,1,65,0,1,0.5945
-NC-004403,45+,Greater Cairo,monthly,0,12,255.1,0,27,1,1,0.5944
-NC-004253,18-29,Greater Cairo,monthly,0,13,266.96,0,41,1,0,0.5942
-NC-011500,30-44,Greater Cairo,monthly,1,9,265.37,1,65,1,1,0.5939
-NC-001258,30-44,Upper Egypt,monthly,1,1,236.25,1,132,1,1,0.5932
-NC-010538,18-29,Greater Cairo,monthly,0,4,301.08,0,15,0,1,0.5924
-NC-006257,30-44,Greater Cairo,monthly,0,6,320.34,1,12,0,1,0.5923
-NC-003046,18-29,Greater Cairo,monthly,1,10,285.28,1,174,1,0,0.592
-NC-009832,18-29,Upper Egypt,monthly,1,23,355.34,2,420,0,1,0.5917
-NC-004086,30-44,Delta,monthly,0,10,213.86,0,78,1,0,0.5906
-NC-003127,18-29,Delta,monthly,0,6,335.97,2,59,0,1,0.5904
-NC-003987,18-29,Greater Cairo,monthly,0,3,269.92,0,38,0,1,0.5886
-NC-009690,18-29,Greater Cairo,monthly,0,6,389.08,0,22,0,0,0.5885
-NC-011058,18-29,Greater Cairo,monthly,1,9,291.51,0,15,1,1,0.5885
-NC-003490,18-29,Alexandria,monthly,1,5,291.67,1,15,1,1,0.5882
-NC-000797,30-44,Delta,monthly,0,9,326.4,2,179,0,1,0.5878
-NC-011762,18-29,Alexandria,monthly,0,12,260.91,1,170,1,0,0.5869
-NC-000124,30-44,Alexandria,monthly,0,1,236.52,0,23,1,0,0.5868
-NC-010905,30-44,Upper Egypt,annual,1,15,243.15,2,262,0,0,0.5868
-NC-008258,18-29,Greater Cairo,monthly,0,6,271.58,2,174,0,0,0.5859
-NC-004636,18-29,Alexandria,monthly,0,6,297.89,0,20,0,0,0.5854
-NC-003656,45+,Greater Cairo,monthly,0,17,347.21,1,10,0,0,0.585
-NC-005387,45+,Greater Cairo,monthly,0,10,286.51,1,234,0,0,0.5844
-NC-011068,18-29,Delta,monthly,0,7,241.36,2,90,1,1,0.5843
-NC-004391,30-44,Delta,monthly,0,16,382.47,0,147,0,0,0.5842
-NC-001260,30-44,Upper Egypt,monthly,1,14,294.18,0,117,1,1,0.5838
-NC-006854,30-44,Delta,monthly,0,2,325.87,0,150,0,1,0.5833
-NC-005106,45+,Alexandria,monthly,1,5,286.09,0,12,0,0,0.5828
-NC-007901,30-44,Upper Egypt,monthly,0,6,350.54,0,114,0,0,0.5827
-NC-001682,30-44,Delta,monthly,0,7,321.54,3,197,0,1,0.5825
-NC-009153,18-29,Greater Cairo,monthly,0,3,285.45,2,137,0,1,0.5823
-NC-009848,30-44,Upper Egypt,monthly,1,5,219.73,0,151,1,1,0.5822
-NC-003114,30-44,Delta,monthly,0,6,266.81,0,78,1,1,0.582
-NC-004049,30-44,Upper Egypt,monthly,0,14,269.31,0,135,1,1,0.5819
-NC-009861,30-44,Upper Egypt,monthly,1,14,262.09,3,151,1,0,0.5816
-NC-006654,45+,Delta,monthly,0,5,329.35,1,128,0,1,0.5815
-NC-010756,45+,Greater Cairo,monthly,0,13,201.24,0,20,1,1,0.581
-NC-011827,45+,Delta,monthly,1,9,284.98,0,13,1,0,0.581
-NC-003023,30-44,Greater Cairo,monthly,0,17,228.27,0,32,1,0,0.5806
-NC-010438,18-29,Delta,monthly,0,10,273.25,1,198,0,0,0.5805
-NC-000201,45+,Alexandria,annual,0,5,300.25,0,90,1,1,0.5804
-NC-006314,45+,Alexandria,monthly,0,8,309.42,3,126,0,1,0.5797
-NC-010915,45+,Greater Cairo,monthly,0,5,244.6,4,61,0,0,0.5797
-NC-010093,30-44,Greater Cairo,monthly,0,2,272.03,0,19,1,1,0.5789
-NC-004495,18-29,Upper Egypt,monthly,0,9,317.48,1,11,0,0,0.5784
-NC-003730,30-44,Upper Egypt,monthly,0,5,339.41,1,45,0,0,0.5775
-NC-003855,30-44,Greater Cairo,monthly,0,3,403.58,0,55,0,1,0.577
-NC-002481,30-44,Delta,monthly,0,6,300.52,2,104,0,1,0.5766
-NC-004228,18-29,Upper Egypt,monthly,1,10,275.87,1,187,1,0,0.5764
-NC-001674,18-29,Greater Cairo,monthly,1,11,233.37,1,145,1,1,0.5764
-NC-008578,30-44,Alexandria,monthly,0,6,343.66,1,47,0,1,0.5758
-NC-003854,45+,Delta,monthly,1,10,322.2,0,37,1,1,0.5755
-NC-008976,30-44,Greater Cairo,monthly,0,8,326.74,2,74,0,1,0.575
-NC-011793,30-44,Alexandria,monthly,0,15,289.87,0,9,1,1,0.575
-NC-004166,30-44,Greater Cairo,annual,0,6,250.63,0,51,1,0,0.5746
-NC-003125,45+,Delta,monthly,0,8,272.41,1,89,0,1,0.5745
-NC-009343,30-44,Greater Cairo,monthly,0,17,272.31,1,42,1,1,0.5743
-NC-007419,18-29,Greater Cairo,monthly,0,9,282.61,1,17,1,0,0.574
-NC-011890,18-29,Greater Cairo,monthly,0,13,364.07,2,145,0,1,0.5735
-NC-004990,18-29,Alexandria,monthly,0,2,336.1,0,3,0,1,0.573
-NC-005282,30-44,Greater Cairo,monthly,0,10,217.49,1,2,0,1,0.5729
-NC-010007,45+,Delta,monthly,0,19,287.56,2,40,1,0,0.5729
-NC-002904,18-29,Alexandria,monthly,1,4,439.18,1,27,0,1,0.5729
-NC-001727,30-44,Alexandria,monthly,0,3,279.56,2,106,0,1,0.5728
-NC-008574,18-29,Greater Cairo,monthly,0,12,350.74,2,83,0,0,0.5717
-NC-011548,30-44,Alexandria,monthly,0,17,344.13,0,28,0,1,0.5716
-NC-008677,18-29,Greater Cairo,monthly,0,15,391.66,1,9,0,1,0.5706
-NC-006633,30-44,Greater Cairo,monthly,1,7,262.48,0,32,1,0,0.5706
-NC-007664,18-29,Canal,monthly,0,7,387.12,0,36,0,0,0.5702
+customer_id,age_group,region,plan_type,contract,tenure_months,monthly_charges,data_usage_gb,support_calls_90d,late_payments_6m,churn,churn_probability
+6727,18-30,Upper Egypt,prepaid,month-to-month,7,156.49,11.7,4,4,1,0.6858
+5846,51+,Cairo,prepaid,month-to-month,25,108.53,4.3,3,6,1,0.6438
+9735,18-30,Delta,prepaid,month-to-month,4,194.5,21.5,2,3,0,0.6317
+1288,31-50,Upper Egypt,prepaid,month-to-month,1,98.98,6.7,2,4,0,0.6314
+2234,51+,Cairo,postpaid,month-to-month,4,229.3,5.7,4,6,1,0.629
+2479,31-50,Upper Egypt,prepaid,one-year,4,160.68,14.0,2,6,1,0.6244
+8810,51+,Alexandria,prepaid,month-to-month,12,103.85,5.1,1,6,0,0.6147
+2893,31-50,Cairo,prepaid,month-to-month,6,107.21,2.7,3,3,1,0.6087
+7029,31-50,Alexandria,prepaid,month-to-month,3,150.55,14.9,2,2,0,0.6014
+2399,18-30,Cairo,prepaid,month-to-month,2,158.13,18.3,0,4,1,0.6011
+7572,51+,Cairo,prepaid,one-year,4,143.05,5.7,2,5,0,0.6008
+5650,18-30,Cairo,prepaid,month-to-month,5,130.97,7.0,4,1,1,0.5999
+7938,18-30,Delta,prepaid,month-to-month,2,197.36,24.2,2,2,0,0.5997
+9732,31-50,Cairo,prepaid,month-to-month,2,125.03,10.3,3,2,0,0.5977
+2126,31-50,Delta,prepaid,month-to-month,12,148.04,16.3,2,4,1,0.5976
+1393,18-30,Delta,prepaid,month-to-month,20,139.19,11.8,0,6,0,0.5855
+2970,18-30,Cairo,prepaid,month-to-month,19,157.61,13.6,3,3,1,0.5804
+2845,18-30,Cairo,prepaid,month-to-month,1,251.16,38.2,1,1,1,0.5692
+3579,51+,Delta,prepaid,month-to-month,4,107.44,7.9,4,0,1,0.5677
+191,51+,Upper Egypt,prepaid,month-to-month,4,135.26,6.3,0,4,1,0.5653
+650,18-30,Cairo,prepaid,month-to-month,42,142.74,14.3,3,5,0,0.5645
+1185,18-30,Cairo,prepaid,month-to-month,1,156.37,15.2,0,3,1,0.5624
+2636,31-50,Delta,prepaid,month-to-month,1,143.99,12.9,2,1,1,0.5589
+547,31-50,Alexandria,postpaid,month-to-month,7,280.13,11.4,3,4,1,0.5572
+2844,18-30,Cairo,prepaid,month-to-month,3,135.88,12.7,3,0,0,0.555
+2557,18-30,Cairo,prepaid,month-to-month,5,170.79,22.0,3,0,0,0.5536
+6145,31-50,Delta,prepaid,month-to-month,3,173.55,14.8,1,2,0,0.5507
+5218,18-30,Delta,prepaid,month-to-month,19,160.54,11.5,4,1,0,0.5453
+5102,18-30,Cairo,prepaid,month-to-month,7,165.43,12.6,0,4,0,0.5447
+9218,51+,Delta,prepaid,month-to-month,16,159.29,3.9,2,3,0,0.5442
+9874,18-30,Cairo,prepaid,one-year,6,211.42,25.6,2,3,0,0.5418
+9738,18-30,Upper Egypt,prepaid,month-to-month,3,158.48,11.6,0,4,1,0.541
+9530,18-30,Delta,prepaid,month-to-month,40,134.9,14.1,2,6,1,0.5405
+412,31-50,Cairo,prepaid,month-to-month,5,112.63,11.1,0,3,0,0.5393
+2660,18-30,Cairo,postpaid,month-to-month,7,295.21,19.1,0,6,1,0.5382
+4629,18-30,Delta,prepaid,month-to-month,10,116.27,8.1,1,3,0,0.5381
+5730,18-30,Upper Egypt,postpaid,month-to-month,5,308.63,24.2,2,4,1,0.5334
+3080,18-30,Upper Egypt,prepaid,month-to-month,5,187.8,17.9,1,3,1,0.5329
+8458,51+,Cairo,prepaid,month-to-month,10,108.39,5.6,4,1,0,0.5316
+752,31-50,Cairo,postpaid,month-to-month,10,284.81,14.1,1,6,0,0.531
+3426,31-50,Cairo,prepaid,month-to-month,22,145.71,16.4,2,3,1,0.5307
+3664,31-50,Alexandria,prepaid,month-to-month,20,151.1,16.4,1,4,1,0.53
+7196,51+,Upper Egypt,postpaid,month-to-month,4,207.13,4.9,2,6,1,0.5287
+1540,31-50,Delta,prepaid,month-to-month,6,114.6,8.2,2,2,0,0.5267
+4162,18-30,Delta,prepaid,month-to-month,2,184.01,28.9,1,0,0,0.526
+8442,31-50,Cairo,prepaid,month-to-month,22,151.88,8.3,0,5,1,0.5254
+7247,51+,Cairo,prepaid,month-to-month,17,119.62,8.5,3,2,1,0.5217
+5704,51+,Delta,prepaid,month-to-month,36,74.87,2.9,5,3,0,0.5203
+7230,51+,Delta,prepaid,month-to-month,21,128.01,5.0,1,5,0,0.5203
+3789,31-50,Cairo,prepaid,one-year,12,115.86,15.9,2,5,0,0.5202
+740,31-50,Cairo,prepaid,month-to-month,13,145.91,12.4,2,1,1,0.5199
+5529,51+,Alexandria,prepaid,month-to-month,9,104.15,4.4,1,3,0,0.519
+7420,18-30,Alexandria,prepaid,month-to-month,1,177.6,22.0,1,0,1,0.5173
+826,18-30,Delta,prepaid,month-to-month,58,168.46,19.8,4,6,1,0.517
+2220,31-50,Delta,prepaid,month-to-month,33,89.16,5.2,3,5,1,0.5137
+6772,31-50,Upper Egypt,prepaid,month-to-month,18,104.33,5.8,4,2,1,0.5133
+9982,18-30,Alexandria,prepaid,month-to-month,20,113.18,6.6,2,3,0,0.5132
+8076,31-50,Delta,prepaid,month-to-month,28,123.07,7.0,1,5,1,0.513
+9613,31-50,Alexandria,prepaid,month-to-month,20,142.04,7.4,4,1,0,0.5088
+7814,18-30,Alexandria,prepaid,month-to-month,1,98.52,4.6,3,0,1,0.5049
+8078,18-30,Alexandria,prepaid,month-to-month,3,182.37,15.9,2,0,1,0.5031
+6134,18-30,Cairo,prepaid,month-to-month,12,163.2,20.1,2,1,0,0.5012
+1672,31-50,Delta,prepaid,month-to-month,4,128.48,11.1,2,0,0,0.5
+4152,31-50,Alexandria,prepaid,month-to-month,3,186.88,21.1,1,0,1,0.4999
+8148,18-30,Delta,prepaid,month-to-month,28,147.84,13.8,1,4,0,0.499
+1790,18-30,Cairo,postpaid,month-to-month,14,302.0,14.7,2,4,1,0.4977
+4114,31-50,Cairo,prepaid,month-to-month,3,123.73,6.0,2,0,0,0.4973
+7154,31-50,Cairo,prepaid,month-to-month,7,102.15,8.2,1,2,1,0.4967
+2512,31-50,Cairo,postpaid,month-to-month,11,231.98,8.7,2,5,1,0.4963
+431,51+,Cairo,prepaid,month-to-month,1,138.83,7.5,2,0,0,0.4959
+6186,51+,Cairo,prepaid,month-to-month,1,89.94,2.9,1,2,1,0.4944
+884,31-50,Upper Egypt,prepaid,month-to-month,25,117.79,5.9,0,6,1,0.4933
+4613,31-50,Cairo,prepaid,month-to-month,3,119.69,8.2,2,0,1,0.4929
+5731,18-30,Alexandria,prepaid,month-to-month,19,205.08,23.6,1,2,0,0.4919
+6246,18-30,Cairo,prepaid,one-year,27,169.01,22.3,2,4,1,0.4914
+6711,18-30,Cairo,prepaid,month-to-month,4,107.4,14.7,0,2,1,0.4903
+8987,18-30,Cairo,prepaid,month-to-month,6,148.32,7.7,2,0,1,0.4894
+3917,31-50,Cairo,prepaid,month-to-month,5,109.54,5.2,1,1,0,0.4893
+7785,31-50,Alexandria,prepaid,month-to-month,16,144.07,10.6,4,0,1,0.4892
+3349,51+,Alexandria,prepaid,month-to-month,11,107.1,7.2,3,0,0,0.4883
+5449,31-50,Upper Egypt,prepaid,month-to-month,17,159.81,11.5,2,2,1,0.4871
+1356,18-30,Cairo,prepaid,month-to-month,5,157.13,12.3,1,1,1,0.4863
+3484,31-50,Cairo,prepaid,month-to-month,10,93.87,4.2,2,2,0,0.4857
+6411,18-30,Cairo,prepaid,month-to-month,8,140.21,8.7,3,0,1,0.4855
+4606,31-50,Delta,prepaid,month-to-month,7,185.46,9.6,2,0,1,0.4851
+5057,31-50,Delta,prepaid,month-to-month,3,122.29,6.9,1,1,0,0.4843
+3650,51+,Alexandria,prepaid,month-to-month,17,94.37,3.2,1,3,0,0.4825
+4982,18-30,Delta,prepaid,one-year,13,126.14,8.7,2,3,0,0.4823
+3267,18-30,Delta,prepaid,month-to-month,15,172.57,20.3,2,0,0,0.4819
+7064,18-30,Alexandria,postpaid,month-to-month,9,331.93,20.7,1,4,1,0.4817
+2758,31-50,Cairo,postpaid,month-to-month,24,302.44,25.3,3,4,1,0.4815
+525,18-30,Upper Egypt,prepaid,month-to-month,6,129.82,11.7,3,0,0,0.4779
+4859,18-30,Cairo,prepaid,month-to-month,23,247.32,25.9,3,0,1,0.4764
+3691,18-30,Cairo,prepaid,month-to-month,4,147.34,10.4,1,1,0,0.4763
+7940,31-50,Delta,prepaid,month-to-month,33,111.99,11.8,3,2,1,0.474
+9302,31-50,Upper Egypt,prepaid,month-to-month,33,127.99,3.9,2,5,0,0.4729
+7043,18-30,Cairo,prepaid,month-to-month,6,168.91,15.1,1,0,0,0.4728
+3946,51+,Delta,prepaid,month-to-month,17,168.64,6.6,1,2,1,0.4723
+4887,18-30,Alexandria,prepaid,month-to-month,18,131.59,10.7,1,2,0,0.4718
+7846,18-30,Cairo,postpaid,month-to-month,14,287.08,14.3,0,6,1,0.4714
+654,18-30,Cairo,prepaid,month-to-month,25,126.34,8.0,2,2,1,0.4712
+8591,31-50,Cairo,prepaid,month-to-month,25,121.91,4.9,0,5,0,0.4711
+9699,18-30,Cairo,prepaid,month-to-month,11,155.72,12.9,1,1,0,0.4704
+6451,18-30,Delta,prepaid,month-to-month,14,139.41,9.3,1,1,0,0.4701
+8813,31-50,Upper Egypt,prepaid,month-to-month,7,140.05,6.7,2,1,0,0.4697
+4281,18-30,Alexandria,prepaid,month-to-month,7,104.13,14.2,2,0,0,0.4696
+7838,31-50,Alexandria,postpaid,month-to-month,1,258.8,14.7,1,3,1,0.4695
+3729,31-50,Cairo,prepaid,month-to-month,43,131.57,11.5,1,5,1,0.4682
+9289,31-50,Cairo,prepaid,month-to-month,22,182.61,18.8,1,2,0,0.4682
+7553,18-30,Cairo,prepaid,month-to-month,44,167.57,26.7,2,4,1,0.468
+3814,18-30,Delta,prepaid,month-to-month,1,182.13,7.7,1,0,0,0.4673
+1594,31-50,Delta,prepaid,month-to-month,21,166.41,13.1,2,1,1,0.4664
+3805,18-30,Alexandria,prepaid,month-to-month,48,177.66,14.2,2,5,1,0.4662
+8582,31-50,Delta,prepaid,month-to-month,23,124.04,2.4,0,5,1,0.4658
+9370,51+,Delta,prepaid,two-year,4,90.61,3.9,0,6,0,0.4656
+2115,18-30,Delta,prepaid,month-to-month,2,109.5,7.4,1,0,1,0.4653
+7447,31-50,Cairo,prepaid,month-to-month,31,156.98,13.6,1,4,0,0.4647
+6130,18-30,Alexandria,prepaid,month-to-month,11,145.0,13.1,2,0,1,0.4644
+6298,31-50,Upper Egypt,prepaid,month-to-month,13,121.88,10.0,3,0,0,0.4638
+6399,31-50,Alexandria,postpaid,month-to-month,1,222.87,4.7,2,2,1,0.4621
+8645,31-50,Alexandria,prepaid,month-to-month,15,132.65,14.1,3,0,0,0.4621
+9088,51+,Alexandria,prepaid,month-to-month,1,121.64,1.8,1,0,1,0.4611
+3523,18-30,Alexandria,prepaid,month-to-month,3,182.58,19.4,0,0,1,0.4605
+3647,31-50,Delta,prepaid,month-to-month,20,162.3,9.3,0,3,1,0.4595
+5649,31-50,Alexandria,prepaid,one-year,3,106.98,5.4,1,3,0,0.459
+9849,31-50,Delta,prepaid,month-to-month,15,143.76,6.1,1,1,1,0.458
+2597,18-30,Upper Egypt,prepaid,month-to-month,14,153.91,13.0,1,1,0,0.4566
+8974,18-30,Cairo,prepaid,month-to-month,26,138.59,9.9,1,3,0,0.4565
+6047,31-50,Alexandria,prepaid,month-to-month,43,118.74,6.1,4,3,0,0.4563
+3645,18-30,Cairo,prepaid,month-to-month,17,178.85,18.4,2,0,0,0.456
+6564,51+,Alexandria,prepaid,month-to-month,8,132.73,7.2,2,0,0,0.4545
+6971,51+,Delta,postpaid,month-to-month,6,235.24,4.9,3,2,1,0.4542
+2795,51+,Cairo,prepaid,month-to-month,12,101.72,4.3,3,0,1,0.453
+2288,51+,Delta,prepaid,month-to-month,21,124.67,4.1,3,1,0,0.4529
+9459,31-50,Delta,prepaid,month-to-month,42,116.98,4.8,3,3,0,0.4523
+2607,31-50,Delta,prepaid,month-to-month,13,168.45,13.7,1,1,1,0.4518
+4481,31-50,Delta,postpaid,month-to-month,10,263.46,9.2,0,5,1,0.4512
+400,31-50,Delta,prepaid,month-to-month,8,139.55,14.1,0,1,1,0.4506
+1973,51+,Upper Egypt,prepaid,one-year,7,114.8,3.3,1,4,0,0.4504
+3252,31-50,Cairo,postpaid,month-to-month,7,288.16,12.0,3,1,1,0.45
+6239,51+,Cairo,prepaid,month-to-month,22,98.24,3.2,4,0,1,0.4487
+9881,18-30,Cairo,prepaid,one-year,2,115.66,13.5,2,1,0,0.4484
+2396,51+,Cairo,prepaid,month-to-month,14,97.75,3.9,3,0,0,0.4482
+2027,51+,Upper Egypt,prepaid,month-to-month,7,117.05,5.0,0,3,1,0.4478
+9434,31-50,Cairo,prepaid,month-to-month,5,126.09,8.9,1,1,0,0.4472
+5131,18-30,Delta,prepaid,month-to-month,5,148.37,6.4,0,1,1,0.4462
+9267,31-50,Upper Egypt,prepaid,month-to-month,23,72.03,2.8,2,3,0,0.4457
+482,18-30,Cairo,prepaid,month-to-month,19,132.66,12.2,3,0,0,0.4443
+9060,51+,Cairo,prepaid,month-to-month,7,184.94,6.6,1,1,0,0.4441
+5101,31-50,Delta,prepaid,month-to-month,17,153.33,7.6,2,0,0,0.4435
+9940,31-50,Cairo,prepaid,month-to-month,2,114.43,7.9,0,1,0,0.4424
+5290,31-50,Alexandria,postpaid,month-to-month,2,301.19,13.1,3,1,0,0.4418
+2672,31-50,Upper Egypt,prepaid,month-to-month,18,169.14,13.0,1,2,1,0.4416
+2209,18-30,Cairo,prepaid,month-to-month,11,122.21,8.6,1,1,1,0.4411
+2727,51+,Upper Egypt,prepaid,month-to-month,18,88.65,3.9,2,2,0,0.4409
+9884,31-50,Alexandria,prepaid,month-to-month,3,119.86,5.4,1,0,0,0.4407
+8617,31-50,Cairo,prepaid,one-year,10,121.13,7.7,4,0,0,0.4392
+3051,51+,Cairo,prepaid,month-to-month,16,139.64,6.3,2,0,0,0.4389
+4724,31-50,Alexandria,prepaid,month-to-month,15,136.55,8.7,0,2,1,0.4386
+5538,31-50,Cairo,prepaid,month-to-month,1,136.52,4.7,1,0,0,0.4386
+3845,51+,Delta,prepaid,month-to-month,17,92.48,3.6,0,2,1,0.4385
+8917,31-50,Cairo,prepaid,month-to-month,26,117.48,2.7,3,1,0,0.4356
+9961,31-50,Delta,prepaid,month-to-month,18,151.46,10.3,1,1,0,0.4355
+8452,18-30,Upper Egypt,prepaid,month-to-month,15,183.92,18.2,1,1,0,0.4349
+1397,31-50,Delta,prepaid,month-to-month,28,185.01,16.7,3,0,0,0.4348
+1850,51+,Cairo,prepaid,month-to-month,11,118.93,1.4,0,2,0,0.4345
+8004,18-30,Cairo,prepaid,month-to-month,19,209.9,21.3,1,0,0,0.434
+3138,18-30,Cairo,prepaid,month-to-month,26,133.98,10.5,1,3,0,0.434
+274,31-50,Cairo,prepaid,month-to-month,6,143.51,9.3,1,0,1,0.4337
+4921,31-50,Alexandria,prepaid,one-year,4,103.67,8.8,0,3,1,0.4327
+8776,18-30,Alexandria,prepaid,month-to-month,20,107.6,6.6,0,3,1,0.4326
+9702,18-30,Delta,prepaid,one-year,37,135.6,6.6,1,6,0,0.4326
+9497,18-30,Cairo,prepaid,one-year,5,147.73,12.3,1,1,0,0.4321
+771,18-30,Cairo,prepaid,month-to-month,3,139.28,8.6,0,0,0,0.4311
+1386,18-30,Cairo,prepaid,month-to-month,8,146.25,9.4,1,0,0,0.4301
+2888,51+,Cairo,prepaid,month-to-month,2,113.92,4.7,1,0,0,0.4297
+4290,31-50,Cairo,prepaid,month-to-month,21,140.69,12.4,2,1,1,0.4293
+6689,31-50,Alexandria,prepaid,one-year,3,123.7,8.8,3,0,0,0.4292
+552,18-30,Cairo,prepaid,month-to-month,22,138.17,14.7,1,1,1,0.4286
+3068,18-30,Delta,prepaid,month-to-month,11,142.14,12.2,1,0,1,0.4284
+1231,18-30,Cairo,prepaid,month-to-month,38,155.82,12.8,2,2,1,0.4274
+9318,31-50,Cairo,prepaid,one-year,15,131.61,9.4,1,3,1,0.4273
+7095,31-50,Upper Egypt,prepaid,month-to-month,19,130.87,8.2,3,0,0,0.4265
+8862,31-50,Cairo,prepaid,month-to-month,9,162.93,11.4,1,0,1,0.4252
+5233,31-50,Cairo,postpaid,month-to-month,4,256.24,4.9,1,3,0,0.4248
+9928,18-30,Alexandria,postpaid,month-to-month,27,264.71,13.2,2,4,0,0.4244
+45,51+,Cairo,prepaid,month-to-month,13,73.03,2.0,1,1,0,0.424
+7623,18-30,Delta,prepaid,month-to-month,1,144.1,5.9,0,0,0,0.4236
+2890,18-30,Alexandria,prepaid,month-to-month,15,162.03,18.0,0,0,0,0.4235
+7457,51+,Delta,prepaid,month-to-month,13,133.68,4.0,2,0,0,0.423
+6707,18-30,Cairo,prepaid,month-to-month,5,126.27,8.0,0,0,0,0.423
+6012,31-50,Alexandria,prepaid,month-to-month,11,241.42,27.9,0,0,0,0.422
+1167,51+,Cairo,prepaid,month-to-month,28,99.59,4.8,1,3,0,0.4218
+4951,18-30,Delta,prepaid,month-to-month,43,136.28,15.7,2,3,0,0.4217
+5337,31-50,Alexandria,prepaid,month-to-month,28,104.48,5.0,4,0,1,0.4213
+4616,18-30,Cairo,prepaid,month-to-month,26,183.75,11.9,0,3,0,0.4211
+9815,51+,Delta,prepaid,month-to-month,4,119.35,3.7,0,0,1,0.4209
+9495,18-30,Upper Egypt,prepaid,month-to-month,66,117.3,4.8,4,6,0,0.4206
+7423,18-30,Cairo,prepaid,month-to-month,11,146.05,13.4,1,0,1,0.4194
+8687,51+,Cairo,prepaid,month-to-month,26,174.9,9.8,3,0,0,0.4182
+3767,31-50,Delta,prepaid,month-to-month,4,127.66,8.8,1,0,0,0.4178
+2737,18-30,Cairo,prepaid,month-to-month,22,162.37,13.9,1,1,0,0.4175
+5405,31-50,Alexandria,postpaid,month-to-month,6,255.27,7.3,4,0,1,0.4174
+7178,51+,Delta,prepaid,month-to-month,7,114.71,4.4,1,0,1,0.4171
+7998,31-50,Alexandria,prepaid,month-to-month,14,111.24,5.2,0,2,0,0.4168
+9502,31-50,Cairo,postpaid,month-to-month,16,289.25,17.8,1,3,1,0.4167
+2897,51+,Cairo,prepaid,one-year,39,95.05,3.1,3,4,1,0.4165
+6737,18-30,Delta,prepaid,month-to-month,25,161.67,13.6,3,0,0,0.4165
+8023,51+,Cairo,prepaid,one-year,8,85.55,2.3,1,3,1,0.4164
+3447,31-50,Upper Egypt,prepaid,month-to-month,38,104.23,9.1,0,6,0,0.4163
+3234,18-30,Delta,prepaid,month-to-month,24,181.03,24.7,2,0,0,0.416
+6754,51+,Delta,postpaid,one-year,15,231.13,3.2,3,4,1,0.416
+5530,51+,Cairo,prepaid,month-to-month,26,112.68,7.1,1,3,1,0.4147
+768,18-30,Alexandria,prepaid,month-to-month,11,171.74,14.4,0,1,0,0.4144
+9161,31-50,Alexandria,prepaid,two-year,14,137.38,13.5,4,1,0,0.4142
+2388,18-30,Alexandria,prepaid,month-to-month,16,170.26,12.9,1,0,1,0.4142
+4541,18-30,Delta,prepaid,month-to-month,7,102.9,6.6,0,0,0,0.4141
+7466,18-30,Alexandria,prepaid,month-to-month,20,216.57,30.8,0,0,0,0.414
+1159,31-50,Cairo,postpaid,month-to-month,13,258.99,11.0,0,4,0,0.414
+4496,31-50,Delta,postpaid,month-to-month,12,254.15,7.6,0,4,1,0.4137
+2295,18-30,Delta,prepaid,month-to-month,16,101.71,8.0,0,2,1,0.4127
+798,18-30,Cairo,prepaid,one-year,26,186.05,20.0,4,0,0,0.4123
+3226,51+,Cairo,prepaid,month-to-month,29,109.0,3.5,4,0,1,0.4118
+6370,31-50,Cairo,prepaid,month-to-month,22,148.22,6.1,1,2,1,0.4114
+3467,31-50,Cairo,prepaid,month-to-month,33,165.56,17.8,3,1,0,0.4114
+3747,18-30,Delta,prepaid,month-to-month,37,181.09,23.2,2,1,0,0.4104
+6272,18-30,Upper Egypt,prepaid,one-year,11,98.44,6.3,0,5,0,0.4103
+6823,31-50,Delta,prepaid,one-year,1,122.12,6.5,1,1,0,0.4091
+1232,31-50,Upper Egypt,prepaid,two-year,1,123.67,13.1,1,3,0,0.4083
+2037,51+,Alexandria,postpaid,month-to-month,40,212.88,1.3,5,4,0,0.4081
+2097,18-30,Cairo,prepaid,month-to-month,34,117.12,6.5,1,3,1,0.4078
+6976,18-30,Cairo,prepaid,month-to-month,47,157.19,14.8,0,6,1,0.4077
+3318,18-30,Cairo,prepaid,month-to-month,36,119.94,9.3,5,0,0,0.4072
+6665,18-30,Delta,prepaid,month-to-month,3,119.41,12.1,0,0,0,0.407
+7496,51+,Cairo,prepaid,one-year,13,70.18,1.7,3,1,0,0.4069
+4782,51+,Delta,prepaid,month-to-month,3,141.13,3.3,0,0,0,0.4066
+1600,18-30,Cairo,postpaid,month-to-month,40,301.58,21.9,1,6,1,0.4065
+2394,18-30,Cairo,prepaid,month-to-month,7,112.52,11.8,1,0,0,0.4062
+6327,51+,Alexandria,prepaid,one-year,9,88.37,3.6,2,2,0,0.4061
+5482,18-30,Cairo,prepaid,month-to-month,34,154.48,19.2,2,2,0,0.406
+8400,51+,Alexandria,postpaid,two-year,6,249.35,4.7,2,6,1,0.4057
+604,51+,Delta,postpaid,month-to-month,20,277.19,11.3,3,1,1,0.4057
+7959,18-30,Delta,prepaid,month-to-month,6,168.27,10.9,0,0,0,0.4056
+5219,18-30,Cairo,prepaid,month-to-month,20,182.43,16.6,1,0,0,0.4051
+9276,18-30,Cairo,prepaid,one-year,18,91.12,6.5,0,4,1,0.4048
+156,31-50,Cairo,postpaid,one-year,6,245.23,5.2,3,3,1,0.4042
+5641,31-50,Cairo,prepaid,month-to-month,17,76.95,3.9,1,1,0,0.404
+6774,51+,Cairo,prepaid,month-to-month,24,138.93,3.4,2,1,1,0.404
+7843,18-30,Delta,prepaid,month-to-month,10,158.58,20.2,0,0,1,0.4038
+2810,18-30,Cairo,prepaid,month-to-month,11,138.82,7.0,2,0,1,0.4038
+7944,31-50,Cairo,prepaid,one-year,27,124.25,11.0,1,4,0,0.4033
+9039,31-50,Alexandria,prepaid,month-to-month,16,118.24,7.5,1,0,0,0.4032
+3909,31-50,Alexandria,prepaid,one-year,12,98.98,5.7,3,1,1,0.4022
+7308,51+,Upper Egypt,prepaid,month-to-month,13,116.51,5.7,0,2,0,0.4011
+4257,18-30,Cairo,prepaid,one-year,38,124.77,13.5,2,4,1,0.3995
+320,51+,Alexandria,prepaid,month-to-month,22,138.1,5.2,2,0,0,0.3994
+5151,31-50,Cairo,prepaid,month-to-month,4,118.53,5.1,0,0,0,0.3994
+1656,31-50,Alexandria,prepaid,month-to-month,12,139.14,15.0,1,0,1,0.3987
+6886,51+,Cairo,postpaid,month-to-month,2,279.16,6.8,0,2,1,0.3987
+1804,31-50,Delta,prepaid,month-to-month,20,148.27,12.4,0,2,1,0.3983
+3161,51+,Cairo,prepaid,month-to-month,14,130.42,9.3,1,0,1,0.398
+7848,18-30,Cairo,prepaid,month-to-month,13,148.67,9.2,1,0,0,0.3976
+9481,51+,Delta,prepaid,month-to-month,19,114.38,3.2,2,0,0,0.3974
+7682,31-50,Alexandria,prepaid,one-year,1,99.77,12.1,1,0,0,0.397
+173,18-30,Upper Egypt,prepaid,month-to-month,22,140.14,12.5,1,2,1,0.3967
+507,31-50,Alexandria,prepaid,one-year,20,131.91,11.1,3,0,0,0.3963
+560,31-50,Delta,prepaid,one-year,8,158.38,11.9,1,1,0,0.3961
+3015,18-30,Cairo,prepaid,month-to-month,15,112.56,4.7,1,0,0,0.3959
+9713,51+,Alexandria,postpaid,month-to-month,18,220.23,5.3,0,5,0,0.3948
+6235,31-50,Upper Egypt,prepaid,one-year,15,112.09,5.8,1,3,0,0.3945
+8221,31-50,Delta,postpaid,month-to-month,12,215.96,4.7,2,2,1,0.3939
+9087,18-30,Alexandria,prepaid,month-to-month,7,106.5,13.2,0,0,1,0.3939
+8315,18-30,Cairo,postpaid,month-to-month,14,250.69,9.4,4,0,0,0.3938
+9871,18-30,Cairo,prepaid,month-to-month,12,95.84,9.1,1,0,0,0.3934
+1245,31-50,Delta,prepaid,month-to-month,13,136.17,13.4,0,0,0,0.393
+2925,18-30,Upper Egypt,prepaid,one-year,11,173.56,21.7,2,1,1,0.3924
+4697,31-50,Cairo,postpaid,month-to-month,6,220.77,6.1,3,0,0,0.3922
+6336,31-50,Cairo,prepaid,two-year,3,73.28,7.8,1,3,0,0.3912
+7510,31-50,Cairo,prepaid,month-to-month,18,115.15,5.8,2,0,0,0.3911
+4984,18-30,Delta,prepaid,one-year,38,203.25,26.9,3,1,0,0.3909
+7607,51+,Delta,prepaid,one-year,10,79.8,3.5,1,2,1,0.3906
+2764,31-50,Delta,prepaid,month-to-month,15,107.52,3.3,0,1,0,0.3905
+4805,51+,Alexandria,prepaid,month-to-month,20,94.38,1.7,3,0,1,0.3901
+4294,31-50,Upper Egypt,prepaid,two-year,25,130.97,6.3,2,6,0,0.3898
+4762,31-50,Alexandria,postpaid,month-to-month,2,255.83,13.1,2,0,0,0.3893
+6017,18-30,Cairo,prepaid,month-to-month,8,126.45,6.5,0,1,0,0.3883
+906,31-50,Cairo,prepaid,month-to-month,32,141.5,7.2,2,2,0,0.3882
+3142,18-30,Cairo,prepaid,month-to-month,59,216.63,28.6,2,4,0,0.3877
+6878,31-50,Cairo,prepaid,month-to-month,40,137.39,7.0,3,2,1,0.3875
+9197,31-50,Cairo,prepaid,month-to-month,1,110.36,7.1,0,0,0,0.3873
+3583,31-50,Delta,prepaid,two-year,5,138.7,9.0,0,3,0,0.3869
+4436,31-50,Delta,postpaid,month-to-month,16,238.28,7.2,2,2,1,0.3867
+4746,18-30,Delta,postpaid,month-to-month,4,244.16,9.9,2,1,1,0.3865
+7219,18-30,Cairo,postpaid,month-to-month,5,242.71,9.3,0,3,0,0.3864
+7957,31-50,Delta,prepaid,month-to-month,59,192.97,19.3,3,3,0,0.3863
+151,51+,Alexandria,postpaid,month-to-month,2,266.15,13.8,2,0,1,0.3862
+8388,31-50,Cairo,prepaid,month-to-month,12,101.61,7.0,1,0,0,0.3861
+7086,51+,Cairo,postpaid,one-year,28,230.08,3.9,5,4,0,0.3858
+4511,31-50,Upper Egypt,postpaid,month-to-month,6,227.91,6.6,3,1,0,0.3856
+7948,31-50,Alexandria,prepaid,month-to-month,17,188.33,22.5,0,0,1,0.3851
+2625,31-50,Upper Egypt,prepaid,month-to-month,48,151.73,8.5,2,4,0,0.3849
+7902,31-50,Alexandria,prepaid,one-year,13,96.51,4.3,1,2,0,0.3845
+7863,18-30,Cairo,prepaid,month-to-month,22,138.09,8.7,2,0,1,0.384
+3102,18-30,Cairo,prepaid,month-to-month,18,133.63,11.1,1,0,0,0.3838
+9213,18-30,Upper Egypt,prepaid,month-to-month,23,157.47,10.4,1,1,1,0.3836
+9951,18-30,Delta,prepaid,month-to-month,26,141.75,12.2,2,0,0,0.3835
+3317,51+,Cairo,prepaid,month-to-month,14,124.33,2.9,0,1,0,0.3835
+3146,31-50,Cairo,prepaid,month-to-month,31,137.73,9.5,3,0,1,0.383
+4193,31-50,Delta,prepaid,month-to-month,22,132.7,9.7,0,1,1,0.3822

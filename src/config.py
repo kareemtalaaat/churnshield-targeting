@@ -9,21 +9,21 @@ DATA = ROOT / "data"
 OUT = ROOT / "outputs"
 FIG = ROOT / "figures"
 
-SEED = 2026
-N_CUSTOMERS = 12_000
+SEED = 42  # the brief fixes the seed
+N_CUSTOMERS = 10_000  # the brief fixes the row count
 
 COST_FN = 600.0
 COST_FP = 60.0
 BREAK_EVEN = COST_FP / (COST_FN + COST_FP)
 
-AGE_GROUPS = ["18-29", "30-44", "45+"]
-REGIONS = ["Greater Cairo", "Alexandria", "Delta", "Upper Egypt", "Canal"]
-CONTRACTS = ["monthly", "annual", "two-year"]
-CONTRACT_ORDER = {"monthly": 0, "annual": 1, "two-year": 2}
-PAYMENT_METHODS = ["card", "wallet", "cash"]
+AGE_GROUPS = ["18-30", "31-50", "51+"]
+REGIONS = ["Cairo", "Alexandria", "Delta", "Upper Egypt"]
+CONTRACTS = ["month-to-month", "one-year", "two-year"]
+CONTRACT_ORDER = {"month-to-month": 0, "one-year": 1, "two-year": 2}
+PLANS = ["prepaid", "postpaid"]
 
 CAPACITY_BUDGETS = [300, 600, 1200]
-COST_SENSITIVITY_FN = [400.0, 600.0, 800.0]
+COST_SENSITIVITY_FN = [300.0, 600.0, 1200.0]  # the brief names 300 and 1200
 
 TEST_SIZE = 0.20
 VAL_SIZE = 0.20

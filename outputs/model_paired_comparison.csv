@@ -1,2 +1,2 @@
 model_a,model_b,mean_pr_auc_a,mean_pr_auc_b,mean_fold_difference,sd_fold_difference,folds_favouring_a,folds,inside_fold_noise
-lightgbm_tuned,logistic_elasticnet_tuned,0.501522,0.5129416000000001,-0.011419599999999985,0.011031265625484676,1,5,False
+lightgbm_tuned,logistic_elasticnet_tuned,0.36877719999999997,0.3872192,-0.018442000000000004,0.008709648442962528,0,5,False

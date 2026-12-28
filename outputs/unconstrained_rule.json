@@ -1,9 +1,9 @@
 {
-  "unconstrained_threshold": 0.12,
-  "unconstrained_calls_on_training": 6263,
-  "unconstrained_cost_egp": 310920.0,
-  "training_rows": 7200,
-  "training_base_rate": 0.25708333333333333,
+  "unconstrained_threshold": 0.1,
+  "unconstrained_calls_on_training": 5608,
+  "unconstrained_cost_egp": 259440.0,
+  "training_rows": 6000,
+  "training_base_rate": 0.25433333333333336,
   "break_even_probability": 0.09090909090909091,
   "note": "the break-even probability is below the base rate, so the cost-optimal threshold calls almost everyone; that threshold is the rule and the call list follows it, with the capacity view kept as a secondary table"
 }

@@ -1,8 +1,8 @@
 {
-  "call_nobody_egp": 370200.0,
-  "call_everyone_egp": 106980.0,
-  "n_churners": 617,
-  "n_stayers": 1783,
+  "call_nobody_egp": 305400.0,
+  "call_everyone_egp": 89460.0,
+  "n_churners": 509,
+  "n_stayers": 1491,
   "call_nobody_calls": 0,
-  "call_everyone_calls": 2400
+  "call_everyone_calls": 2000
 }

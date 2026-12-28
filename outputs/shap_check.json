@@ -1,6 +1,6 @@
 {
   "rows_explained": 1200,
-  "max_abs_additivity_gap": 5.551115123125783e-16,
+  "max_abs_additivity_gap": 4.440892098500626e-16,
   "tolerance": 1e-06,
   "passed": true
 }

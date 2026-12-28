@@ -1,12 +1,12 @@
 {
-  "chosen_threshold": 0.12,
-  "chosen_threshold_p05": 0.1,
-  "chosen_threshold_p95": 0.15,
+  "chosen_threshold": 0.1,
+  "chosen_threshold_p05": 0.09,
+  "chosen_threshold_p95": 0.12,
   "break_even_probability": 0.09090909090909091,
   "bootstrap_rounds": 300,
-  "cost_at_chosen_threshold_egp": 310920.0,
-  "calls_at_chosen_threshold": 6263,
+  "cost_at_chosen_threshold_egp": 259440.0,
+  "calls_at_chosen_threshold": 5608,
   "policy_budget": 600,
-  "policy_cutoff": 0.46199078667938787,
-  "training_base_rate": 0.25708333333333333
+  "policy_cutoff": 0.3129637687991452,
+  "training_base_rate": 0.25433333333333336
 }

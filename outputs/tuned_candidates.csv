@@ -1,3 +1,3 @@
 model,treatment,pr_auc_mean,pr_auc_std,roc_auc_mean,roc_auc_std,params
-lightgbm_tuned,oversample,0.5015217471939842,0.02097047450178636,0.737885204607645,0.012042399845644012,"{""subsample"": 0.85, ""reg_lambda"": 0.0, ""num_leaves"": 7, ""n_estimators"": 300, ""min_child_samples"": 15, ""learning_rate"": 0.02, ""colsample_bytree"": 1.0}"
-logistic_elasticnet_tuned,oversample,0.5129417106867816,0.02628918425667502,0.7449276873268158,0.01115471068544528,"{""l1_ratio"": 0.75, ""C"": 0.03}"
+lightgbm_tuned,none,0.3687768698571662,0.018949699094742208,0.6587152282519975,0.012735559449687375,"{""subsample"": 0.7, ""reg_lambda"": 1.0, ""num_leaves"": 7, ""n_estimators"": 800, ""min_child_samples"": 15, ""learning_rate"": 0.02, ""colsample_bytree"": 1.0}"
+logistic_elasticnet_tuned,none,0.38721932930918335,0.02101859803432968,0.6761057992439241,0.016559230826482453,"{""l1_ratio"": 0.75, ""C"": 0.3}"

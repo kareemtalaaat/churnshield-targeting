@@ -1,0 +1,4 @@
+customer_id,churn_probability,actual_churn,flagged,figure,what_it_shows
+1761,0.6857625157985213,1,True,shap_waterfall_highest_risk.png,Highest-scoring customer on the call list
+442,0.2508954572210837,1,True,shap_waterfall_middle_risk.png,A customer near the middle of the call list
+303,0.10000176096014608,0,True,shap_waterfall_threshold_edge.png,The lowest-scoring customer still on the call list

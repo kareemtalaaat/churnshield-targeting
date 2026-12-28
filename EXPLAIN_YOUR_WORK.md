@@ -13,26 +13,26 @@ put a defensible cutoff on the list.
 
 - **The cutoff comes from the money, not from accuracy.** A missed churner costs 600 EGP and a wasted
   call 60 EGP, so a call is worth making above a break-even probability of
-  0.0909. The actual cutoff, 0.12, is read
+  0.0909. The actual cutoff, 0.10, is read
   from the out-of-fold cost curve and comes with an interval of
-  0.10 to 0.15.
+  0.09 to 0.12.
 - **The winner is chosen on the same folds, with a tie rule.** The tuned candidates were compared
-  fold by fold; the two tuned candidates are 0.0114 PR-AUC apart, inside the 0.0263 fold-to-fold spread, so the simpler model wins the tie.
+  fold by fold; the two tuned candidates are 0.0184 PR-AUC apart, inside the 0.0210 fold-to-fold spread, so the simpler model wins the tie.
 - **Resampling has to earn its place.** Class weights, undersampling and oversampling were all tried
   against the plain run. Where the gain was inside one fold's spread, the plain run stayed: that is
-  0 of the three families tested.
+  2 of the three families tested.
 - **The test rows are scored once.** The cutoff, the model and the calibration decision were all
   fixed on training and validation rows before the test set was opened.
 
 ## The numbers that matter
 
-- **PR-AUC 0.5021** on 2,400 test customers, against
-  0.2571 for a constant score.
-- **Recall 96.3%** while calling 2,104 customers, with
-  23 churners missed and 1,510 wasted calls.
-- **104,400 EGP** to run the rule, against 370,200 EGP
+- **PR-AUC 0.3998** on 2,000 test customers, against
+  0.2545 for a constant score.
+- **Recall 98.0%** while calling 1,888 customers, with
+  10 churners missed and 1,389 wasted calls.
+- **89,340 EGP** to run the rule, against 305,400 EGP
   for calling nobody.
-- **19.7%** gap in selection rates between age bands, which is
+- **3.9%** gap in selection rates between age bands, which is
   reported rather than argued away.
 
 ## How the AI was used

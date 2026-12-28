@@ -94,7 +94,7 @@ def plot_waterfall(explanation, index: int, title: str, path) -> None:
     plt.close(fig)
 
 
-def run(pipe, test: pd.DataFrame, proba: np.ndarray) -> dict:
+def run(pipe, test: pd.DataFrame, proba: np.ndarray, threshold: float | None = None) -> dict:
     X = test[FEATURES]
     y = test[TARGET].to_numpy()
 
@@ -123,25 +123,31 @@ def run(pipe, test: pd.DataFrame, proba: np.ndarray) -> dict:
     explanation = shap.Explanation(values=values, base_values=np.ravel(explainer.expected_value)[0],
                                    data=np.asarray(matrix), feature_names=list(sample.columns))
     sample_positions = {index: position for position, index in enumerate(sample.index)}
-    ranked = np.argsort(-proba)
-    chosen = []
-    for index in ranked:
-        if X.index[index] in sample_positions:
-            chosen.append(X.index[index])
-        if len(chosen) >= 1:
-            break
-    missed = [index for index in np.argsort(proba) if y[index] == 1 and X.index[index] in sample_positions]
-    picked = [(chosen[0], "shap_waterfall_highest_risk.png", "Highest-scoring customer in the test rows")]
-    if missed:
-        picked.append((missed[0], "shap_waterfall_missed_churner.png",
-                       "A churner the rule scores lowest"))
-    middle = [index for index in ranked if X.index[index] in sample_positions]
-    if middle:
-        picked.append((middle[len(middle) // 2], "shap_waterfall_middle_risk.png",
-                       "A customer in the middle of the ranked list"))
-    for index, filename, title in picked:
+    # Three customers the operating rule actually flags, at three different score levels, so the
+    # waterfalls explain the list the retention team is given rather than arbitrary rows.
+    cut = float(threshold) if threshold is not None else 0.5
+    ranked = [index for index in np.argsort(-proba) if X.index[index] in sample_positions]
+    flagged = [index for index in ranked if proba[index] >= cut]
+    if len(flagged) < 3:
+        flagged = ranked[:3]
+    positions = [0, len(flagged) // 2, len(flagged) - 1]
+    titles = ["Highest-scoring customer on the call list",
+              "A customer near the middle of the call list",
+              "The lowest-scoring customer still on the call list"]
+    files = ["shap_waterfall_highest_risk.png", "shap_waterfall_middle_risk.png",
+             "shap_waterfall_threshold_edge.png"]
+    rows = []
+    for position, title, filename in zip(positions, titles, files):
+        index = flagged[position]
         plot_waterfall(explanation, sample_positions[X.index[index]], title, FIG / filename)
-    return {"additivity_check": check, "top_features": summary.head(5)["feature"].tolist()}
+        rows.append({"customer_id": int(X.index[index]), "churn_probability": float(proba[index]),
+                     "actual_churn": int(y[index]), "flagged": bool(proba[index] >= cut),
+                     "figure": filename, "what_it_shows": title})
+    (OUT / "shap_waterfall_customers.csv").write_text(
+        pd.DataFrame(rows).to_csv(index=False), encoding="utf-8")
+    print(pd.DataFrame(rows).to_string(index=False))
+    return {"additivity_check": check, "top_features": summary.head(5)["feature"].tolist(),
+            "waterfall_customers": rows}
 
 
 if __name__ == "__main__":
