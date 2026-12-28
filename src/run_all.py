@@ -198,15 +198,7 @@ def main() -> None:
     # these two candidates, not the larger of their own fold standard deviations: the candidates are
     # scored on the same folds, so the paired spread is the one that answers "is this gap real?".
     spread = float(paired.iloc[0]["sd_fold_difference"])
-    if abs(difference) <= spread:
-        winner = "logistic_elasticnet"
-        reason = (f"the two tuned candidates are {abs(difference):.4f} PR-AUC apart, inside the "
-                  f"{spread:.4f} standard deviation of their paired fold-by-fold differences, so the "
-                  f"simpler model wins the tie")
-    else:
-        winner = "lightgbm" if difference > 0 else "logistic_elasticnet"
-        reason = (f"{winner} leads the other tuned candidate by {abs(difference):.4f} PR-AUC, wider "
-                  f"than the {spread:.4f} standard deviation of their paired fold-by-fold differences")
+    winner, reason = models.choose_winner(difference, spread)
     print(f"winner: {winner} ({reason})")
 
     # The brief asks for the boosted model to be tuned and its tree count chosen by early stopping

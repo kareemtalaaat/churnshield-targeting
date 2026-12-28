@@ -208,6 +208,25 @@ def paired_comparison(rows: list[dict], names: list[str]) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+def choose_winner(difference: float, spread: float) -> tuple[str, str]:
+    """Pick the frozen model from a paired difference and the spread of the paired fold differences.
+
+    The rule the round-8 review asked for: a gap smaller than the spread of the two candidates'
+    fold-by-fold differences is not a ranking, and the simpler model takes the tie. It is a function
+    rather than three lines inside the pipeline so the rule can be tested on its own, which is what
+    tests/test_contracts.py does with a synthetic clear lead and a synthetic tie.
+    """
+    if abs(difference) <= spread:
+        return "logistic_elasticnet", (
+            f"the two tuned candidates are {abs(difference):.4f} PR-AUC apart, inside the "
+            f"{spread:.4f} standard deviation of their paired fold-by-fold differences, so the "
+            f"simpler model wins the tie")
+    winner = "lightgbm" if difference > 0 else "logistic_elasticnet"
+    return winner, (
+        f"{winner} leads the other tuned candidate by {abs(difference):.4f} PR-AUC, wider than the "
+        f"{spread:.4f} standard deviation of their paired fold-by-fold differences")
+
+
 def cross_validate_tuned(name: str, treatment: str, params: dict, train: pd.DataFrame) -> dict:
     """The same folds again, with the tuned parameters, so the winner is judged on identical rows."""
     pipe = family(name, treatment)

@@ -22,6 +22,6 @@ jobs:
       - name: Run the whole pipeline from a clean state
         run: python -m src.run_all
       - name: Contract tests
-        run: python -m tests.test_contracts
+        run: python -m pytest tests -q
       - name: The documents still match the evidence after the run
         run: python -m src.report_numbers --check
