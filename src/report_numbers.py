@@ -64,7 +64,8 @@ def evidence() -> dict:
         "capacity_policies_test.csv", "capacity_cutoffs.csv", "lift_deciles.csv",
         "fairness_by_age.csv", "segment_errors_validation.csv", "segment_errors_test.csv",
         "permutation_importance.csv",
-        "shap_summary.csv", "explanation_comparison.csv", "test_predictions.csv")}
+        "shap_summary.csv", "explanation_comparison.csv", "test_predictions.csv",
+        "timings.csv")}
     jsons = {name: read_json(name) for name in (
         "selection.json", "threshold_summary.json", "test_metrics.json", "reference_costs_test.json",
         "reference_costs_oof.json", "fairness_gaps.json", "shap_check.json", "run_summary.json",
@@ -137,10 +138,12 @@ def build_readme(ev: dict) -> str:
     cap = ev["rows"]["capacity_policies_test.csv"]
     gaps = ev["json"]["fairness_gaps.json"]
     churn_rate = sum(ev["churn"]) / len(ev["churn"])
+    fit_seconds = {(row["model"], row["treatment"]): float(row["fit_seconds"])
+                   for row in ev["rows"]["timings.csv"]}
 
     candidate_rows = [
         [row["model"], number(row["pr_auc_mean"]), number(row["pr_auc_std"]),
-         number(row["roc_auc_mean"]), number(row["fit_seconds"], 2)]
+         number(row["roc_auc_mean"]), number(fit_seconds[(row["model"], row["treatment"])], 2)]
         for row in comp
     ]
     capacity_table = [
@@ -282,6 +285,8 @@ carry with them. Section 10 of `model_selection_report.md` has the intervals.
 def build_data_card(ev: dict) -> str:
     from src.generate_data import CHURN_RULE as rule
     churn_rate = sum(ev["churn"]) / len(ev["churn"])
+    fit_seconds = {(row["model"], row["treatment"]): float(row["fit_seconds"])
+                   for row in ev["rows"]["timings.csv"]}
     group_rows = [[name, f"{len(values):,}", percent(sum(values) / len(values))]
                   for name, values in sorted(ev["by_contract"].items())]
     age_rows = [[name, f"{len(values):,}", percent(sum(values) / len(values))]
@@ -395,8 +400,11 @@ def build_report(ev: dict) -> str:
     sens = ev["rows"]["cost_sensitivity.csv"]
     shap_check = ev["json"]["shap_check.json"]
 
+    fit_seconds = {(row["model"], row["treatment"]): float(row["fit_seconds"])
+                   for row in ev["rows"]["timings.csv"]}
     comp_rows = [[row["model"], number(row["pr_auc_mean"]), number(row["pr_auc_std"]),
-                  number(row["roc_auc_mean"]), number(row["fit_seconds"], 2)] for row in comp]
+                  number(row["roc_auc_mean"]), number(fit_seconds[(row["model"], row["treatment"])], 2)]
+                 for row in comp]
     imb_rows = [[row["model"], row["treatment"], number(row["pr_auc_mean"]),
                  number(row["mean_oof_probability"], 3)] for row in imb]
     dec_rows = [[row["model"], row["best_treatment"], number(row["best_pr_auc"]),

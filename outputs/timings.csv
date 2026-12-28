@@ -1,0 +1,6 @@
+model,treatment,fit_seconds
+baseline_stratified,none,0.0006290666000268175
+logistic_elasticnet,none,0.011144759199987675
+random_forest,none,1.0849021810000294
+extra_trees,none,0.7616270213999542
+lightgbm,none,0.2587374116000092

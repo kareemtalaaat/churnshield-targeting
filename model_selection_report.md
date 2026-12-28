@@ -29,7 +29,7 @@ fitted preprocessing is the scaler inside the logistic pipeline.
 | --- | --- | --- | --- | --- |
 | baseline_stratified | 0.2527 | 0.0025 | 0.4954 | 0.00 |
 | logistic_elasticnet | 0.3876 | 0.0209 | 0.6759 | 0.01 |
-| random_forest | 0.3719 | 0.0179 | 0.6543 | 1.07 |
+| random_forest | 0.3719 | 0.0179 | 0.6543 | 1.08 |
 | extra_trees | 0.3634 | 0.0228 | 0.6366 | 0.76 |
 | lightgbm | 0.3635 | 0.0286 | 0.6461 | 0.26 |
 

@@ -160,7 +160,10 @@ def main() -> None:
 
     print("\n=== 1. the brief's four candidates, plus one more, on the same folds")
     family_rows = models.compare_families(train)
-    save(pd.DataFrame(family_rows).drop(columns=["fold_pr_auc"]), "model_comparison.csv")
+    family = pd.DataFrame(family_rows)
+    # Wall-clock fit time cannot repeat between runs, so it is written beside the table, not in it.
+    save(family[["model", "treatment", "fit_seconds"]], "timings.csv")
+    save(family.drop(columns=["fold_pr_auc", "fit_seconds"]), "model_comparison.csv")
 
     print("\n=== 2. the imbalance experiment: none, class weights, undersampling, oversampling")
     imbalance_rows = models.imbalance_experiment(train)

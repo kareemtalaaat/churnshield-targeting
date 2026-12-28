@@ -110,7 +110,9 @@ def cross_validate_candidate(name: str, treatment: str, train: pd.DataFrame) -> 
         "roc_auc_mean": float(np.mean(roc)),
         "roc_auc_std": float(np.std(roc)),
         "fit_seconds": float(np.mean(fit_times)),
-        "mean_oof_probability": float(oof.mean()),
+        # Rounded so the table reproduces exactly: the last digits of a float mean move with thread
+        # scheduling, and this table is compared between runs.
+        "mean_oof_probability": round(float(oof.mean()), 10),
         "fold_pr_auc": json.dumps([round(float(value), 6) for value in pr]),
     }
     print(f"{name:18s} {treatment:12s} PR-AUC {row['pr_auc_mean']:.4f} +/- {row['pr_auc_std']:.4f} | "
