@@ -1,0 +1,12 @@
+{
+  "chosen_model": [
+    "contract_ord",
+    "household_size",
+    "autopay"
+  ],
+  "tuned_lightgbm": [
+    "contract_ord",
+    "tenure_months",
+    "price_shock"
+  ]
+}

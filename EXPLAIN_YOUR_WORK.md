@@ -13,9 +13,9 @@ put a defensible cutoff on the list.
 
 - **The cutoff comes from the money, not from accuracy.** A missed churner costs 600 EGP and a wasted
   call 60 EGP, so a call is worth making above a break-even probability of
-  0.0909. The actual cutoff, 0.02, is read
+  0.0909. The actual cutoff, 0.12, is read
   from the out-of-fold cost curve and comes with an interval of
-  0.02 to 0.02.
+  0.10 to 0.15.
 - **The winner is chosen on the same folds, with a tie rule.** The tuned candidates were compared
   fold by fold; the two tuned candidates are 0.0114 PR-AUC apart, inside the 0.0263 fold-to-fold spread, so the simpler model wins the tie.
 - **Resampling has to earn its place.** Class weights, undersampling and oversampling were all tried
@@ -28,9 +28,9 @@ put a defensible cutoff on the list.
 
 - **PR-AUC 0.5021** on 2,400 test customers, against
   0.2571 for a constant score.
-- **Recall 48.8%** while calling 580 customers, with
-  316 churners missed and 279 wasted calls.
-- **206,340 EGP** to run the rule, against 370,200 EGP
+- **Recall 96.3%** while calling 2,104 customers, with
+  23 churners missed and 1,510 wasted calls.
+- **104,400 EGP** to run the rule, against 370,200 EGP
   for calling nobody.
 - **19.7%** gap in selection rates between age bands, which is
   reported rather than argued away.

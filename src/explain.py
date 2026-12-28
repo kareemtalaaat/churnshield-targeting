@@ -146,3 +146,27 @@ def run(pipe, test: pd.DataFrame, proba: np.ndarray) -> dict:
 
 if __name__ == "__main__":
     raise SystemExit("run this through src.run_all, which freezes the model first")
+
+def compare_with_tree(pipe_winner, pipe_tree, test: pd.DataFrame) -> pd.DataFrame:
+    """Explain both the chosen model and the tuned boosted model on the same rows."""
+    X = test[FEATURES]
+    y = test[TARGET].to_numpy()
+    sample = X.sample(n=min(1200, len(X)), random_state=SEED)
+    rows = []
+    for label, pipe in (("chosen_model", pipe_winner), ("tuned_lightgbm", pipe_tree)):
+        perm = permutation_table(pipe, X, y).set_index("feature")["importance_mean"]
+        _, values, _, _ = shap_values(pipe, sample)
+        shap_mean = pd.Series(np.abs(values).mean(axis=0), index=sample.columns)
+        for feature in sample.columns:
+            rows.append({"model": label, "feature": feature,
+                         "permutation_pr_auc_drop": float(perm.get(feature, np.nan)),
+                         "mean_abs_shap": float(shap_mean.get(feature, np.nan))})
+    table = (pd.DataFrame(rows)
+             .sort_values(["model", "mean_abs_shap"], ascending=[True, False])
+             .reset_index(drop=True))
+    table.to_csv(OUT / "explanation_comparison.csv", index=False)
+    top = {label: list(part.head(3)["feature"]) for label, part in table.groupby("model")}
+    (OUT / "explanation_comparison_top.json").write_text(
+        json.dumps(top, indent=2), encoding="utf-8")
+    print("top features by mean |SHAP|: " + "; ".join(f"{k}: {', '.join(v)}" for k, v in top.items()))
+    return table

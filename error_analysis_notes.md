@@ -8,9 +8,9 @@ pre-registered, small ones are flagged, and the intervals are in
 
 ## The size of the error
 
-On the test rows at the 600-call budget the rule misses **316**
-churners and makes **279** wasted calls out of 2,400 customers. Misses carry
-189,600 EGP of the bill at 600 EGP each; wasted calls carry 16,740 EGP.
+On the test rows at the 600-call budget the rule misses **23**
+churners and makes **1,510** wasted calls out of 2,400 customers. Misses carry
+13,800 EGP of the bill at 600 EGP each; wasted calls carry 90,600 EGP.
 
 ## Three segmentations, one of them a binned numeric column
 

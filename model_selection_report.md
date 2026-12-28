@@ -29,10 +29,10 @@ logistic pipeline.
 | Model | CV PR-AUC | SD | CV ROC-AUC | Fit seconds |
 | --- | --- | --- | --- | --- |
 | baseline_stratified | 0.2525 | 0.0028 | 0.4866 | 0.00 |
-| logistic_elasticnet | 0.5126 | 0.0252 | 0.7446 | 0.05 |
-| random_forest | 0.4865 | 0.0186 | 0.7310 | 1.66 |
-| extra_trees | 0.4572 | 0.0206 | 0.7100 | 1.57 |
-| lightgbm | 0.4761 | 0.0131 | 0.7208 | 0.30 |
+| logistic_elasticnet | 0.5126 | 0.0252 | 0.7446 | 0.04 |
+| random_forest | 0.4865 | 0.0186 | 0.7310 | 1.47 |
+| extra_trees | 0.4572 | 0.0206 | 0.7100 | 1.28 |
+| lightgbm | 0.4761 | 0.0131 | 0.7208 | 0.32 |
 
 The baseline is a stratified dummy, which is the honest floor for a 25% positive class. The brief
 asks for a baseline, a logistic regression, a random forest and a boosted model; extremely
@@ -86,22 +86,24 @@ than the fold-to-fold spread, in which case the simpler model wins the tie. The 
 `outputs/selection.json`, and for the boosted model the tree count was chosen by early stopping on
 the validation rows.
 
-## 6. The cutoff: what the prices say, and why capacity overrules them
+## 6. The cutoff: the cost threshold, and the capacity view beside it
 
 A call is worth making when the churn probability exceeds the break-even point,
 **0.0909** = 60 / (600 + 60). With a churn rate of
 **25.7%** that threshold sits far below almost every customer's
-probability, and the out-of-fold cost curve confirms it: the minimum is at the bottom of the grid,
-calling **7,200 of 7,200** training rows. The
+probability, and the out-of-fold cost curve puts its minimum at the threshold that calls **6,263 of 7,200** training rows. The
 honest reading is not "the model found a tight segment", it is "at these two prices the campaign
 should go to almost everyone".
 
-That is why the decision this repository supports is a capacity decision. The retention team can
-work a fixed number of calls, so the cutoff is the score of the
-600-th riskiest customer on the validation rows, which is
-**0.462**. Resampling the out-of-fold rows 300 times kept the cost-optimal cutoff at
-the bottom of the grid in every redraw, so the cutoff itself carries no useful uncertainty: the
-ranking is what the model contributes.
+The rule is therefore the cost threshold itself: **0.1200**, taken from
+the out-of-fold cost curve, and the call list follows it. Beside it, because the retention team can
+work only a fixed number of calls, the same ranking is also cut at the score of the
+600-th riskiest validation customer, **0.462**. That
+capacity cut is a second view of one ranking, reported with its own precision, recall and cost so a
+manager with a weekly call budget can read the campaign they can actually run. Resampling the
+out-of-fold rows 300 times put the cost-optimal cutoff at
+0.10 to 0.15: the
+cutoff has an interval, and the ranking is what the model contributes.
 
 | Price of a missed churner | Break-even probability | Cost-optimal cutoff | Calls |
 | --- | --- | --- | --- |
@@ -115,8 +117,9 @@ a single probability cut.
 
 ## 7. The one look at the test rows
 
-The rule is scored at the 600-call budget, and against the only fair
-comparison for a capacity decision: the same number of customers picked at random.
+The rule is scored once at the cost threshold, and the 600-call capacity view
+is scored beside it against the only fair comparison for a smaller campaign: the same number of
+customers picked at random.
 
 | Calls | Who | Precision | Recall | Cost |
 | --- | --- | --- | --- | --- |
@@ -128,21 +131,21 @@ comparison for a capacity decision: the same number of customers picked at rando
 | PR-AUC | 0.5021 |
 | PR-AUC of a constant score | 0.2571 |
 | ROC-AUC | 0.7436 |
-| Recall at the budget | 48.8% |
-| Precision at the budget | 51.9% |
-| Customers called | 580 of 2,400 |
-| Missed churners | 316 |
-| Wasted calls | 279 |
-| Cost at the budget | 206,340 EGP |
+| Recall at the budget | 96.3% |
+| Precision at the budget | 28.2% |
+| Customers called | 2,104 of 2,400 |
+| Missed churners | 23 |
+| Wasted calls | 1,510 |
+| Cost at the budget | 104,400 EGP |
 | Cost of calling everybody | 106,980 EGP |
 | Cost of calling nobody | 370,200 EGP |
-| Cost-optimal rule on the test rows | 106,980 EGP |
+| Cost-optimal rule on the test rows | 104,400 EGP |
 
-The last row is the point: calling everybody is cheaper than any capacity-limited rule at these
-prices, so the model cannot save money by being clever about *whom* to call. What it can do is find
-the churners inside the calls the team can actually make, and the table above shows how much better
-it is at that than a random list of the same length. One test split, one seed: a direction, not a
-promise.
+Read the first table as the rule and the second as the campaign: at these prices the cost-optimal
+threshold calls almost everyone, and the model cannot save money by being clever about *whom* to
+call. What it can do is find the churners inside the calls the team can actually make, and the
+capacity table shows how much better it is at that than a random list of the same length. One test
+split, one seed: a direction, not a promise.
 
 ## 8. Calibration, and what the probabilities mean
 
@@ -194,6 +197,12 @@ SHAP, mean absolute value on a sample of 1200 test rows:
 | outage_step | 0.0382 |
 | avg_monthly_gb | 0.0375 |
 | outage_hours_per_month | 0.0275 |
+
+The chosen model is explained here, and because the brief asks for the boosted model to be tuned, the
+tuned LightGBM is explained on the same rows and the two rankings are compared in
+`outputs/explanation_comparison.csv`: for each feature it holds the permutation drop in test PR-AUC
+and the mean absolute SHAP value for both models, so the tree's explanation is a full comparison
+rather than a footnote.
 
 The SHAP values were checked against the model's own margin before anything was plotted: the largest
 absolute gap between the summed contributions and the raw score is

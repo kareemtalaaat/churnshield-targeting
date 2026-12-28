@@ -5,7 +5,7 @@ carries an offer. This repository turns the customer table into a ranked call li
 mistakes: a churner nobody calls costs **600 EGP** in lost margin, a call to someone who would have
 stayed costs **60 EGP**.
 
-The team can work about **600 calls a week**. At that capacity the frozen **logistic elasticnet** reaches **49.8%** of the churners in the test rows, against **24.9%** for the same number of customers picked at random: **2.0 times as many**, at a test PR-AUC of **0.5021** against **0.2571** for a constant score. The prices do not bind here: with a missed churner at 600 EGP and a wasted call at 60 EGP the break-even probability is 0.0909, far below the 25.7% churn rate, so the cost-optimal rule is to call the whole training set (7,200 of 7,200 rows). What the model decides is **which** 600 customers to call.
+At the cost assumptions in the brief, a missed churner at 600 EGP and a wasted call at 60 EGP, the break-even probability is 0.0909, far below the 25.7% churn rate. The cost-optimal threshold on the out-of-fold rows is therefore **0.1200** and it calls 6,263 of 7,200 training rows; the frozen **logistic elasticnet** is scored once on the test rows at that threshold, with a test PR-AUC of **0.5021** against **0.2571** for a constant score, and `retention_call_list.csv` is every test customer at or above it. Because the team can work only about **600 calls a week**, the same ranking is also cut at that capacity: there it reaches **49.8%** of the churners, against **24.9%** for the same number of customers picked at random, **2.0 times as many**.
 
 ## How to run it
 
@@ -46,30 +46,34 @@ ones.
 | Model | CV PR-AUC | SD | CV ROC-AUC | Fit seconds |
 | --- | --- | --- | --- | --- |
 | baseline_stratified | 0.2525 | 0.0028 | 0.4866 | 0.00 |
-| logistic_elasticnet | 0.5126 | 0.0252 | 0.7446 | 0.05 |
-| random_forest | 0.4865 | 0.0186 | 0.7310 | 1.66 |
-| extra_trees | 0.4572 | 0.0206 | 0.7100 | 1.57 |
-| lightgbm | 0.4761 | 0.0131 | 0.7208 | 0.30 |
+| logistic_elasticnet | 0.5126 | 0.0252 | 0.7446 | 0.04 |
+| random_forest | 0.4865 | 0.0186 | 0.7310 | 1.47 |
+| extra_trees | 0.4572 | 0.0206 | 0.7100 | 1.28 |
+| lightgbm | 0.4761 | 0.0131 | 0.7208 | 0.32 |
 
 The winner was chosen after tuning, by comparing the two tunable families on the same folds:
 **logistic elasticnet**, on the grounds that the two tuned candidates are 0.0114 PR-AUC apart, inside the 0.0263 fold-to-fold spread, so the simpler model wins the tie.
 
-## The rule, and why capacity decides it
+## The rule: the cost threshold, with capacity as the second view
 
 A call is worth making when the churn probability is above **0.0909**
-= 60 / (600 + 60). That number is the whole cost model, and here it is far below the
-25.7% churn rate: the out-of-fold cost curve is still falling at the
-bottom of its grid, which is the arithmetic saying that at these prices the team should call almost
-everyone (7,200 of
-7,200 training rows, which is the bottom of the
-grid). No manager can run a campaign like that, so the decision this repository supports is the
-other one: **which 600 customers to call when the team cannot call everyone**.
+= 60 / (600 + 60). That number is the whole cost model, and here it sits far below the
+25.7% churn rate, so the cost-optimal threshold on the out-of-fold rows
+is **0.1200** and it calls
+6,263 of
+7,200 training rows. That is the rule this
+repository uses: the frozen model is scored once on the test rows at that threshold, and
+`retention_call_list.csv` holds every test customer at or above it, sorted by probability. The list
+is long because at these two prices that is what the arithmetic says.
 
-The ranked list's cutoff is the score of the 600-th riskiest customer on the
-validation rows, which is **0.462**. Resampling the out-of-fold rows
-300 times kept the cost-optimal cutoff at the bottom of the grid in every
-single redraw, which is the same message in another form: at these prices the cutoff is not what
-decides the campaign, the ranking is.
+The team cannot work a list that size, so the repository also prices the campaign it can run:
+**which 600 customers to call**, using the validation score of the
+600-th riskiest customer, **0.462**, as a cutoff. That
+is a secondary view of the same ranking, not a replacement for the rule, and both policies are
+reported side by side below. Resampling the out-of-fold rows
+300 times put the cost-optimal cutoff at
+0.10 to 0.15, so the
+cutoff carries an interval and the ranking is what the model contributes.
 
 If the price of a missed churner is wrong by a third, the break-even probability moves and the
 cost-optimal cutoff moves with it, but the ranking does not:

@@ -260,8 +260,9 @@ def main() -> None:
                "training_rows": int(len(train)),
                "training_base_rate": base_rate,
                "break_even_probability": evaluate.break_even(),
-               "note": "the break-even probability is below the base rate, so the unconstrained "
-                       "optimum is to call almost everyone; the capacity rule is the decision"},
+               "note": "the break-even probability is below the base rate, so the cost-optimal "
+                       "threshold calls almost everyone; that threshold is the rule and the call "
+                       "list follows it, with the capacity view kept as a secondary table"},
               "unconstrained_rule.json")
 
     capacity_rows, capacity_lists = [], {}
@@ -286,13 +287,19 @@ def main() -> None:
 
     print("\n=== 8. the test rows, scored once with the frozen model and the frozen rule")
     test_proba = pipe.predict_proba(test[FEATURES])[:, 1]
-    metrics = evaluate.test_metrics(test[TARGET].to_numpy(), test_proba, policy_cutoff)
+    metrics = evaluate.test_metrics(test[TARGET].to_numpy(), test_proba, threshold)
     metrics["selected_model"] = winner
-    metrics["policy"] = f"capacity {planned_budget}"
+    metrics["policy"] = (f"cost threshold {threshold:.4f} from the 600/60 assumptions on "
+                         f"out-of-fold rows")
+    metrics["threshold"] = float(threshold)
     save_json(metrics, "test_metrics.json")
-    bound = evaluate.test_metrics(test[TARGET].to_numpy(), test_proba, threshold)
-    bound["policy"] = "unconstrained cost-optimal"
-    save_json(bound, "test_metrics_unconstrained.json")
+    unconstrained = dict(metrics)
+    unconstrained["policy"] = "unconstrained cost-optimal threshold"
+    save_json(unconstrained, "test_metrics_unconstrained.json")
+    capacity_metrics = evaluate.test_metrics(test[TARGET].to_numpy(), test_proba, policy_cutoff)
+    capacity_metrics["policy"] = f"capacity {planned_budget}"
+    capacity_metrics["threshold"] = float(policy_cutoff)
+    save_json(capacity_metrics, "capacity_policy_test.json")
     test_reference = evaluate.reference_costs(test[TARGET].to_numpy())
     save_json(test_reference, "reference_costs_test.json")
 
@@ -339,12 +346,26 @@ def main() -> None:
                               "cost_high": random_row["cost_high"], "model": "random"})
     save(pd.DataFrame(capacity_test), "capacity_policies_test.csv")
 
-    main_list = call_list(test, test_proba, policy_cutoff)
+    main_list = call_list(test, test_proba, threshold)
     main_list.to_csv(report_numbers.ROOT / "retention_call_list.csv", index=False)
-    print(f"wrote retention_call_list.csv with {len(main_list)} customers")
+    print(f"wrote retention_call_list.csv with {len(main_list)} customers at the cost threshold "
+          f"{threshold:.4f}")
 
     from src import explain
     explanation = explain.run(pipe, test, test_proba)
+
+    # The brief asks for permutation importance and SHAP on the chosen model, and the boosted
+    # model is the one it asks to be tuned, so both are explained on the same rows and the two
+    # rankings are compared instead of the tree being a footnote.
+    tuned_tree = pd.read_csv(OUT / "tuned_candidates.csv")
+    tree_row = tuned_tree[tuned_tree["model"] == "lightgbm_tuned"]
+    if len(tree_row):
+        params = json.loads(tree_row.iloc[0]["params"])
+        tree_pipe = models.family("lightgbm", str(tree_row.iloc[0]["treatment"]))
+        tree_pipe.set_params(**{f"model__{key}": value for key, value in params.items()})
+        tree_pipe.fit(train[FEATURES], train[TARGET])
+        comparison = explain.compare_with_tree(pipe, tree_pipe, test)
+        print(comparison.head(12).to_string(index=False))
 
     elapsed = time.perf_counter() - started
     save_json({"elapsed_seconds": round(elapsed, 1), "seed": SEED, "rows": int(len(df)),

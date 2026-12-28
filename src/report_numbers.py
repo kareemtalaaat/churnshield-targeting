@@ -64,11 +64,11 @@ def evidence() -> dict:
         "capacity_policies_test.csv", "capacity_cutoffs.csv", "lift_deciles.csv",
         "fairness_by_age.csv", "segment_errors_validation.csv", "segment_errors_test.csv",
         "permutation_importance.csv",
-        "shap_summary.csv")}
+        "shap_summary.csv", "explanation_comparison.csv")}
     jsons = {name: read_json(name) for name in (
         "selection.json", "threshold_summary.json", "test_metrics.json", "reference_costs_test.json",
         "reference_costs_oof.json", "fairness_gaps.json", "shap_check.json", "run_summary.json",
-        "unconstrained_rule.json", "test_metrics_unconstrained.json")}
+        "unconstrained_rule.json", "test_metrics_unconstrained.json", "capacity_policy_test.json")}
     customers = list(csv.DictReader((ROOT / "data" / "customers.csv").open(encoding="utf-8")))
     churn = [int(row["churn"]) for row in customers]
     by_contract: dict[str, list[int]] = {}
@@ -110,17 +110,19 @@ def headline(ev: dict) -> str:
     drawn = next(row for row in random if int(float(row["budget"])) == budget)
     multiple = float(chosen["recall"]) / float(drawn["recall"])
     return (
-        f"The team can work about **{budget} calls a week**. At that capacity the frozen "
-        f"**{m['selected_model'].replace('_', ' ')}** reaches **{percent(chosen['recall'])}** of the "
-        f"churners in the test rows, against **{percent(drawn['recall'])}** for the same number "
-        f"of customers picked at random: **{multiple:.1f} times as many**, at a test PR-AUC of "
-        f"**{number(m['pr_auc'])}** against **{number(m['constant_score_pr_auc'])}** for a constant "
-        f"score. The prices do not bind here: with a missed churner at 600 EGP and a wasted call at "
-        f"60 EGP the break-even probability is {number(t['break_even_probability'], 4)}, far below "
-        f"the {percent(un['training_base_rate'])} churn rate, so the cost-optimal rule is to call "
-        f"the whole training set ({un['unconstrained_calls_on_training']:,} of "
-        f"{un['training_rows']:,} rows). What the model decides is **which** "
-        f"{budget} customers to call."
+        f"At the cost assumptions in the brief, a missed churner at 600 EGP and a wasted call at "
+        f"60 EGP, the break-even probability is {number(t['break_even_probability'], 4)}, far below "
+        f"the {percent(un['training_base_rate'])} churn rate. The cost-optimal threshold on the "
+        f"out-of-fold rows is therefore **{float(t['chosen_threshold']):.4f}** and it calls "
+        f"{un['unconstrained_calls_on_training']:,} of {un['training_rows']:,} training rows; the "
+        f"frozen **{m['selected_model'].replace('_', ' ')}** is scored once on the test rows at that "
+        f"threshold, with a test PR-AUC of **{number(m['pr_auc'])}** against "
+        f"**{number(m['constant_score_pr_auc'])}** for a constant score, and "
+        f"`retention_call_list.csv` is every test customer at or above it. Because the team can work "
+        f"only about **{budget} calls a week**, the same ranking is also cut at that capacity: there "
+        f"it reaches **{percent(chosen['recall'])}** of the churners, against "
+        f"**{percent(drawn['recall'])}** for the same number of customers picked at random, "
+        f"**{multiple:.1f} times as many**."
     )
 
 
@@ -206,22 +208,26 @@ ones.
 The winner was chosen after tuning, by comparing the two tunable families on the same folds:
 **{sel['winner'].replace('_', ' ')}**, on the grounds that {sel['reason']}.
 
-## The rule, and why capacity decides it
+## The rule: the cost threshold, with capacity as the second view
 
 A call is worth making when the churn probability is above **{number(t['break_even_probability'], 4)}**
-= 60 / (600 + 60). That number is the whole cost model, and here it is far below the
-{percent(t['training_base_rate'])} churn rate: the out-of-fold cost curve is still falling at the
-bottom of its grid, which is the arithmetic saying that at these prices the team should call almost
-everyone ({ev['json']['unconstrained_rule.json']['unconstrained_calls_on_training']:,} of
-{ev['json']['unconstrained_rule.json']['training_rows']:,} training rows, which is the bottom of the
-grid). No manager can run a campaign like that, so the decision this repository supports is the
-other one: **which {int(t['policy_budget'])} customers to call when the team cannot call everyone**.
+= 60 / (600 + 60). That number is the whole cost model, and here it sits far below the
+{percent(t['training_base_rate'])} churn rate, so the cost-optimal threshold on the out-of-fold rows
+is **{float(t['chosen_threshold']):.4f}** and it calls
+{ev['json']['unconstrained_rule.json']['unconstrained_calls_on_training']:,} of
+{ev['json']['unconstrained_rule.json']['training_rows']:,} training rows. That is the rule this
+repository uses: the frozen model is scored once on the test rows at that threshold, and
+`retention_call_list.csv` holds every test customer at or above it, sorted by probability. The list
+is long because at these two prices that is what the arithmetic says.
 
-The ranked list's cutoff is the score of the {int(t['policy_budget'])}-th riskiest customer on the
-validation rows, which is **{float(t['policy_cutoff']):.3f}**. Resampling the out-of-fold rows
-{int(t['bootstrap_rounds'])} times kept the cost-optimal cutoff at the bottom of the grid in every
-single redraw, which is the same message in another form: at these prices the cutoff is not what
-decides the campaign, the ranking is.
+The team cannot work a list that size, so the repository also prices the campaign it can run:
+**which {int(t['policy_budget'])} customers to call**, using the validation score of the
+{int(t['policy_budget'])}-th riskiest customer, **{float(t['policy_cutoff']):.3f}**, as a cutoff. That
+is a secondary view of the same ranking, not a replacement for the rule, and both policies are
+reported side by side below. Resampling the out-of-fold rows
+{int(t['bootstrap_rounds'])} times put the cost-optimal cutoff at
+{number(float(t['chosen_threshold_p05']), 2)} to {number(float(t['chosen_threshold_p95']), 2)}, so the
+cutoff carries an interval and the ranking is what the model contributes.
 
 If the price of a missed churner is wrong by a third, the break-even probability moves and the
 cost-optimal cutoff moves with it, but the ranking does not:
@@ -491,22 +497,24 @@ than the fold-to-fold spread, in which case the simpler model wins the tie. The 
 `outputs/selection.json`, and for the boosted model the tree count was chosen by early stopping on
 the validation rows.
 
-## 6. The cutoff: what the prices say, and why capacity overrules them
+## 6. The cutoff: the cost threshold, and the capacity view beside it
 
 A call is worth making when the churn probability exceeds the break-even point,
 **{number(t['break_even_probability'], 4)}** = 60 / (600 + 60). With a churn rate of
 **{percent(un['training_base_rate'])}** that threshold sits far below almost every customer's
-probability, and the out-of-fold cost curve confirms it: the minimum is at the bottom of the grid,
-calling **{un['unconstrained_calls_on_training']:,} of {un['training_rows']:,}** training rows. The
+probability, and the out-of-fold cost curve puts its minimum at the threshold that calls **{un['unconstrained_calls_on_training']:,} of {un['training_rows']:,}** training rows. The
 honest reading is not "the model found a tight segment", it is "at these two prices the campaign
 should go to almost everyone".
 
-That is why the decision this repository supports is a capacity decision. The retention team can
-work a fixed number of calls, so the cutoff is the score of the
-{int(t['policy_budget'])}-th riskiest customer on the validation rows, which is
-**{float(t['policy_cutoff']):.3f}**. Resampling the out-of-fold rows {int(t['bootstrap_rounds'])} times kept the cost-optimal cutoff at
-the bottom of the grid in every redraw, so the cutoff itself carries no useful uncertainty: the
-ranking is what the model contributes.
+The rule is therefore the cost threshold itself: **{float(t['chosen_threshold']):.4f}**, taken from
+the out-of-fold cost curve, and the call list follows it. Beside it, because the retention team can
+work only a fixed number of calls, the same ranking is also cut at the score of the
+{int(t['policy_budget'])}-th riskiest validation customer, **{float(t['policy_cutoff']):.3f}**. That
+capacity cut is a second view of one ranking, reported with its own precision, recall and cost so a
+manager with a weekly call budget can read the campaign they can actually run. Resampling the
+out-of-fold rows {int(t['bootstrap_rounds'])} times put the cost-optimal cutoff at
+{number(float(t['chosen_threshold_p05']), 2)} to {number(float(t['chosen_threshold_p95']), 2)}: the
+cutoff has an interval, and the ranking is what the model contributes.
 
 {table(["Price of a missed churner", "Break-even probability", "Cost-optimal cutoff", "Calls"], sens_rows)}
 
@@ -516,8 +524,9 @@ a single probability cut.
 
 ## 7. The one look at the test rows
 
-The rule is scored at the {int(t['policy_budget'])}-call budget, and against the only fair
-comparison for a capacity decision: the same number of customers picked at random.
+The rule is scored once at the cost threshold, and the {int(t['policy_budget'])}-call capacity view
+is scored beside it against the only fair comparison for a smaller campaign: the same number of
+customers picked at random.
 
 {table(["Calls", "Who", "Precision", "Recall", "Cost"], capacity_pairs)}
 
@@ -536,11 +545,11 @@ comparison for a capacity decision: the same number of customers picked at rando
     ["Cost-optimal rule on the test rows", money(ev['json']['test_metrics_unconstrained.json']['cost_egp'])],
 ])}
 
-The last row is the point: calling everybody is cheaper than any capacity-limited rule at these
-prices, so the model cannot save money by being clever about *whom* to call. What it can do is find
-the churners inside the calls the team can actually make, and the table above shows how much better
-it is at that than a random list of the same length. One test split, one seed: a direction, not a
-promise.
+Read the first table as the rule and the second as the campaign: at these prices the cost-optimal
+threshold calls almost everyone, and the model cannot save money by being clever about *whom* to
+call. What it can do is find the churners inside the calls the team can actually make, and the
+capacity table shows how much better it is at that than a random list of the same length. One test
+split, one seed: a direction, not a promise.
 
 ## 8. Calibration, and what the probabilities mean
 
@@ -565,6 +574,12 @@ Permutation importance on the test rows, scored by PR-AUC:
 SHAP, mean absolute value on a sample of {shap_check['rows_explained']} test rows:
 
 {table(["Feature", "Mean absolute SHAP"], shap_rows_fmt)}
+
+The chosen model is explained here, and because the brief asks for the boosted model to be tuned, the
+tuned LightGBM is explained on the same rows and the two rankings are compared in
+`outputs/explanation_comparison.csv`: for each feature it holds the permutation drop in test PR-AUC
+and the mean absolute SHAP value for both models, so the tree's explanation is a full comparison
+rather than a footnote.
 
 The SHAP values were checked against the model's own margin before anything was plotted: the largest
 absolute gap between the summed contributions and the raw score is

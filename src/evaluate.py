@@ -36,7 +36,7 @@ def curve_costs(y_true: np.ndarray, proba: np.ndarray, thresholds: np.ndarray,
     order = np.argsort(-proba)
     ranked = y_true[order]
     cumulative_hits = np.cumsum(ranked)
-    positions = np.searchsorted(-np.sort(-proba), -thresholds, side="left")
+    positions = (proba[None, :] >= thresholds[:, None]).sum(axis=1)
     positives = int(ranked.sum())
     costs = np.empty(len(thresholds), dtype=float)
     for i, called in enumerate(positions):
@@ -54,7 +54,10 @@ def scan_curve(y_true: np.ndarray, proba: np.ndarray, cost_fn: float = COST_FN,
     order = np.argsort(-proba)
     ranked = y_true[order]
     cumulative_hits = np.cumsum(ranked)
-    called = np.searchsorted(-np.sort(-proba), -grid, side="left")
+    # Count, for each threshold, how many rows score at or above it. The previous searchsorted
+    # call was written against a descending array with negated bounds and returned 0 for every
+    # threshold, so the whole curve read as "call nobody" and its minimum sat at the grid edge.
+    called = (proba[None, :] >= grid[:, None]).sum(axis=1)
     positives = int(ranked.sum())
     tp = np.where(called > 0, cumulative_hits[np.maximum(called - 1, 0)], 0)
     fp = called - tp
