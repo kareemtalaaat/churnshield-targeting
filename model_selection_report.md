@@ -14,7 +14,7 @@ in section 9.
 
 10,000 customers, churn rate **25.4%**.
 The split is drawn once, stratified, with seed 42:
-train 7,200 at rate=25.708%, validation 2,400 at rate=25.708%, test 2,400 at rate=25.708%. The split check
+train 6,000 at rate=25.433%, validation 2,000 at rate=25.450%, test 2,000 at rate=25.450%. The split check
 (`outputs/split_check.txt`) counts zero shared customer ids and is regenerated on every run.
 
 `age_group` never enters the model matrix. The feature list is fixed in `src/features.py`: tenure in
@@ -29,9 +29,9 @@ fitted preprocessing is the scaler inside the logistic pipeline.
 | --- | --- | --- | --- | --- |
 | baseline_stratified | 0.2527 | 0.0025 | 0.4954 | 0.00 |
 | logistic_elasticnet | 0.3876 | 0.0209 | 0.6759 | 0.01 |
-| random_forest | 0.3719 | 0.0179 | 0.6543 | 1.05 |
-| extra_trees | 0.3634 | 0.0228 | 0.6366 | 0.77 |
-| lightgbm | 0.3635 | 0.0286 | 0.6461 | 0.26 |
+| random_forest | 0.3719 | 0.0179 | 0.6543 | 1.03 |
+| extra_trees | 0.3634 | 0.0228 | 0.6366 | 0.74 |
+| lightgbm | 0.3635 | 0.0286 | 0.6461 | 0.25 |
 
 The baseline is a stratified dummy, which is the honest floor for a 25% positive class. The brief
 asks for a baseline, a logistic regression, a random forest and a boosted model; extremely

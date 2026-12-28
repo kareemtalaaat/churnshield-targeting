@@ -1,9 +1,11 @@
 ChurnShield split check
-rows in the table: 12,000
+rows in the table: 10,000
+seed: 42
 customer_id overlaps across the three splits: 0
+customers covered by the three splits: 10,000 of 10,000
 
-train      n=7,200 churn rate=25.708%
-validation n=2,400 churn rate=25.708%
-test       n=2,400 churn rate=25.708%
+train      n=6,000 churn rate=25.433%
+validation n=2,000 churn rate=25.450%
+test       n=2,000 churn rate=25.450%
 
-features used: 22; excluded: customer_id, age_group, churn
+features used: 15; excluded: customer_id, age_group, churn

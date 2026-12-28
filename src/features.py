@@ -72,3 +72,52 @@ def split(df: pd.DataFrame):
     val, test = train_test_split(rest, test_size=TEST_SIZE / (TEST_SIZE + VAL_SIZE),
                                  stratify=rest[TARGET], random_state=SEED)
     return train.reset_index(drop=True), val.reset_index(drop=True), test.reset_index(drop=True)
+
+
+def write_split_check(df: pd.DataFrame, train: pd.DataFrame, val: pd.DataFrame,
+                      test: pd.DataFrame, path) -> dict:
+    """Write outputs/split_check.txt from the table this run actually split, and refuse to write a
+    check that disagrees with the data.
+
+    The round-8 review found this file describing a 12,000-row table while the data had 10,000 rows:
+    nothing in the pipeline regenerated it, so a stale file from an earlier build was read by the
+    report and its figures were carried into the documents. The assertions below are the fix - a
+    check that cannot describe the wrong table, because it refuses to run on one.
+    """
+    from src.config import N_CUSTOMERS, SEED, TEST_SIZE, VAL_SIZE
+
+    n = len(df)
+    assert n == N_CUSTOMERS, (
+        f"the table has {n:,} rows but config.N_CUSTOMERS is {N_CUSTOMERS:,}; the split check "
+        f"refuses to describe a table that is not the one the brief specifies"
+    )
+    expected = {"train": 1 - TEST_SIZE - VAL_SIZE, "validation": VAL_SIZE, "test": TEST_SIZE}
+    for name, part in (("train", train), ("validation", val), ("test", test)):
+        want = round(N_CUSTOMERS * expected[name])
+        assert abs(len(part) - want) <= 1, (
+            f"{name} has {len(part):,} rows, expected about {want:,} for a "
+            f"{expected[name]:.0%} share of {N_CUSTOMERS:,}"
+        )
+    ids = [set(part["customer_id"]) for part in (train, val, test)]
+    overlaps = (len(ids[0] & ids[1]) + len(ids[0] & ids[2]) + len(ids[1] & ids[2]))
+    covered = len(ids[0] | ids[1] | ids[2])
+    assert overlaps == 0, f"{overlaps} customer ids appear in more than one split"
+    assert covered == n, f"the three splits cover {covered:,} of {n:,} customers"
+
+    lines = [
+        "ChurnShield split check",
+        f"rows in the table: {n:,}",
+        f"seed: {SEED}",
+        f"customer_id overlaps across the three splits: {overlaps}",
+        f"customers covered by the three splits: {covered:,} of {n:,}",
+        "",
+    ]
+    for name, part in (("train", train), ("validation", val), ("test", test)):
+        lines.append(f"{name:<10} n={len(part):,} churn rate={part[TARGET].mean():.3%}")
+    lines += [
+        "",
+        f"features used: {len([c for c in df.columns if c not in (ID, 'age_group', TARGET)])}; "
+        f"excluded: {ID}, age_group, {TARGET}",
+    ]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {"rows": n, "overlaps": overlaps, "covered": covered}

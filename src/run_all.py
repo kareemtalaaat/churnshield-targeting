@@ -154,6 +154,8 @@ def main() -> None:
         generate_data.main()
     df = features.load()
     train, val, test = features.split(df)
+    # The check is written here, from this run's table, and it asserts before writing.
+    features.write_split_check(df, train, val, test, OUT / "split_check.txt")
     plot_churn_by_contract(df)
 
     print("\n=== 1. the brief's four candidates, plus one more, on the same folds")
