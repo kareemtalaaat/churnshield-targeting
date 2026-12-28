@@ -191,15 +191,19 @@ def main() -> None:
     lg_cv = lg_row["pr_auc_mean"]
     lo_cv = lo_row["pr_auc_mean"]
     difference = lg_cv - lo_cv
-    noise = max(lg_row["pr_auc_std"], lo_row["pr_auc_std"])
-    if abs(difference) < noise:
+    # The spread that matters is the standard deviation of the fold-by-fold differences between
+    # these two candidates, not the larger of their own fold standard deviations: the candidates are
+    # scored on the same folds, so the paired spread is the one that answers "is this gap real?".
+    spread = float(paired.iloc[0]["sd_fold_difference"])
+    if abs(difference) <= spread:
         winner = "logistic_elasticnet"
         reason = (f"the two tuned candidates are {abs(difference):.4f} PR-AUC apart, inside the "
-                  f"{noise:.4f} fold-to-fold spread, so the simpler model wins the tie")
+                  f"{spread:.4f} standard deviation of their paired fold-by-fold differences, so the "
+                  f"simpler model wins the tie")
     else:
         winner = "lightgbm" if difference > 0 else "logistic_elasticnet"
-        reason = (f"{winner} leads the other tuned candidate by {abs(difference):.4f} PR-AUC, "
-                  f"more than the {noise:.4f} fold-to-fold spread")
+        reason = (f"{winner} leads the other tuned candidate by {abs(difference):.4f} PR-AUC, wider "
+                  f"than the {spread:.4f} standard deviation of their paired fold-by-fold differences")
     print(f"winner: {winner} ({reason})")
 
     # The brief asks for the boosted model to be tuned and its tree count chosen by early stopping
@@ -219,7 +223,10 @@ def main() -> None:
                "trees_note": "early stopping on the validation rows for the tuned LightGBM, recorded "
                              "whether or not the boosted model is the one that is frozen",
                "tuned_cv_pr_auc": {"lightgbm": lg_cv, "logistic_elasticnet": lo_cv},
-               "fold_noise": noise}, "selection.json")
+               "paired_fold_spread": spread,
+               "spread_note": "standard deviation of the fold-by-fold PR-AUC differences between the "
+                              "two tuned candidates, which is the spread the tie rule compares with"},
+              "selection.json")
 
     print("\n=== 5. the cutoff, from out-of-fold probabilities on the training rows")
     oof = out_of_fold(pipe, train)

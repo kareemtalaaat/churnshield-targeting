@@ -17,7 +17,7 @@ put a defensible cutoff on the list.
   from the out-of-fold cost curve and comes with an interval of
   0.09 to 0.12.
 - **The winner is chosen on the same folds, with a tie rule.** The tuned candidates were compared
-  fold by fold; the two tuned candidates are 0.0184 PR-AUC apart, inside the 0.0210 fold-to-fold spread, so the simpler model wins the tie.
+  fold by fold; logistic_elasticnet leads the other tuned candidate by 0.0184 PR-AUC, wider than the 0.0087 standard deviation of their paired fold-by-fold differences.
 - **Resampling has to earn its place.** Class weights, undersampling and oversampling were all tried
   against the plain run. Where the gain was inside one fold's spread, the plain run stayed: that is
   2 of the three families tested.

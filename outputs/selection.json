@@ -1,6 +1,6 @@
 {
   "winner": "logistic_elasticnet",
-  "reason": "the two tuned candidates are 0.0184 PR-AUC apart, inside the 0.0210 fold-to-fold spread, so the simpler model wins the tie",
+  "reason": "logistic_elasticnet leads the other tuned candidate by 0.0184 PR-AUC, wider than the 0.0087 standard deviation of their paired fold-by-fold differences",
   "treatment": "none",
   "params": {
     "l1_ratio": 0.75,
@@ -12,5 +12,6 @@
     "lightgbm": 0.3687768698571662,
     "logistic_elasticnet": 0.38721932930918335
   },
-  "fold_noise": 0.02101859803432968
+  "paired_fold_spread": 0.008709648442962528,
+  "spread_note": "standard deviation of the fold-by-fold PR-AUC differences between the two tuned candidates, which is the spread the tie rule compares with"
 }

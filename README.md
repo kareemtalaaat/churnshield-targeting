@@ -48,12 +48,12 @@ ones.
 | --- | --- | --- | --- | --- |
 | baseline_stratified | 0.2527 | 0.0025 | 0.4954 | 0.00 |
 | logistic_elasticnet | 0.3876 | 0.0209 | 0.6759 | 0.01 |
-| random_forest | 0.3719 | 0.0179 | 0.6543 | 1.03 |
-| extra_trees | 0.3634 | 0.0228 | 0.6366 | 0.74 |
-| lightgbm | 0.3635 | 0.0286 | 0.6461 | 0.25 |
+| random_forest | 0.3719 | 0.0179 | 0.6543 | 1.07 |
+| extra_trees | 0.3634 | 0.0228 | 0.6366 | 0.76 |
+| lightgbm | 0.3635 | 0.0286 | 0.6461 | 0.26 |
 
 The winner was chosen after tuning, by comparing the two tunable families on the same folds:
-**logistic elasticnet**, on the grounds that the two tuned candidates are 0.0184 PR-AUC apart, inside the 0.0210 fold-to-fold spread, so the simpler model wins the tie.
+**logistic elasticnet**, on the grounds that logistic_elasticnet leads the other tuned candidate by 0.0184 PR-AUC, wider than the 0.0087 standard deviation of their paired fold-by-fold differences.
 
 ## The rule: the cost threshold, with capacity as the second view
 
