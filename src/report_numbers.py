@@ -358,10 +358,13 @@ method and household size all shift with age, so a model that never sees age can
 proxy for it. That is why the fairness table exists, and why the selection gap between age bands is
 reported with intervals rather than dismissed.
 
-One segment is deliberately weaker than the rest: the **two-year contract** group. The generator caps
-the log-odds of a long-tenure two-year customer at -2.6, so within that group the risk barely varies
-and the model has little to rank. The segment error table in `error_analysis_notes.md` shows the
-result: a low churn rate, a low recall and the smallest AUC of the contract groups.
+One segment is deliberately weaker than the rest, and it is the **prepaid** plan, not a contract
+group. The generator scales prepaid log-odds by {number(rule['prepaid_scale'], 2)} and adds a
+normal(0, {number(rule['prepaid_noise'], 2)}) term, so inside that segment the risk varies less and
+the model has less to rank. The segment error table in `error_analysis_notes.md` shows the result.
+The two-year contract group is different: it is the *lowest-churn* group, because the rule subtracts
+for longer contracts, and a low base rate leaves few positives to learn from. Neither statement is a
+finding about customers; both are properties of the generator, written down before the first fit.
 
 ## What the table cannot support
 
@@ -639,10 +642,12 @@ measured on. Three groupings are covered, one of them a binned numeric column (t
 intervals are in `outputs/segment_errors_validation.csv`, and every segment under 150 customers is
 flagged rather than read as a pattern. These are descriptive, not tests.
 
-The weakest group is the two-year contract: the churn rule subtracts for tenure and for longer
-contracts, so inside that segment the scores are compressed and there is little for the model to rank,
-which is why its AUC and recall sit at the bottom of the table. That is a property of the design,
-written down in `data_card.md` before the model was fitted, not a finding about customers.
+Two groups are worth reading carefully, for different reasons. The **prepaid** plan is the segment
+the generator deliberately makes harder to rank, by scaling its log-odds and adding noise to them. The
+**two-year contract** group is the lowest-churn group, because the rule subtracts for longer
+contracts, and a low base rate leaves few positives; its AUC and recall sit at the bottom of the
+table for that reason. Both are properties of the design, written down in `data_card.md` before the
+model was fitted, not findings about customers.
 
 ## 13. The churners the rule misses
 
@@ -678,6 +683,7 @@ long-tenure two-year accounts instead of treating the list as the whole answer.
 
 
 def build_notes(ev: dict) -> str:
+    from src.generate_data import CHURN_RULE as rule
     seg = ev["rows"]["segment_errors_validation.csv"]
     lift = ev["rows"]["lift_deciles.csv"]
     fair = ev["rows"]["fairness_by_age.csv"]
@@ -712,10 +718,10 @@ into four tenure bands. Each row carries its own recall interval and a small-seg
 
 ## The weak segment, and why it is weak
 
-The two-year contract group is the weak one{"" if two_year is None else f": {percent(two_year['churn_rate'])} churn on {int(float(two_year['n'])):,} validation customers, error rate {percent(two_year['error_rate'])}, recall {percent(two_year['recall'])}"}. The generator caps the log-odds of a
-long-tenure two-year customer, so inside that group there is very little for the model to rank; the
-low churn rate also means few positives to learn from. The design is written down in `data_card.md`
-before the fit, so this is a property of the data, not a surprise found afterwards.
+The segment the generator deliberately weakens is the **prepaid** plan: its log-odds are scaled by
+{number(rule['prepaid_scale'], 2)} and given a normal(0, {number(rule['prepaid_noise'], 2)}) term, so
+its risk varies less and there is less for the model to rank. The two-year contract group is a
+different case - the lowest churn rate in the table{"" if two_year is None else f" ({percent(two_year['churn_rate'])} on {int(float(two_year['n'])):,} validation customers, error rate {percent(two_year['error_rate'])}, recall {percent(two_year['recall'])})"} - and a low base rate means few positives to learn from. Both are properties of the design written down in `data_card.md` before the fit, not surprises found afterwards.
 
 The rule never calls a two-year customer at the {float(t['policy_cutoff']):.3f} cutoff, and it calls
 almost nobody past 37 months of tenure. That is defensible on the numbers and it is still a policy

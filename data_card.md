@@ -78,10 +78,13 @@ method and household size all shift with age, so a model that never sees age can
 proxy for it. That is why the fairness table exists, and why the selection gap between age bands is
 reported with intervals rather than dismissed.
 
-One segment is deliberately weaker than the rest: the **two-year contract** group. The generator caps
-the log-odds of a long-tenure two-year customer at -2.6, so within that group the risk barely varies
-and the model has little to rank. The segment error table in `error_analysis_notes.md` shows the
-result: a low churn rate, a low recall and the smallest AUC of the contract groups.
+One segment is deliberately weaker than the rest, and it is the **prepaid** plan, not a contract
+group. The generator scales prepaid log-odds by 0.55 and adds a
+normal(0, 0.90) term, so inside that segment the risk varies less and
+the model has less to rank. The segment error table in `error_analysis_notes.md` shows the result.
+The two-year contract group is different: it is the *lowest-churn* group, because the rule subtracts
+for longer contracts, and a low base rate leaves few positives to learn from. Neither statement is a
+finding about customers; both are properties of the generator, written down before the first fit.
 
 ## What the table cannot support
 

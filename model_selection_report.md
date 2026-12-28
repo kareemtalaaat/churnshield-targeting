@@ -267,10 +267,12 @@ measured on. Three groupings are covered, one of them a binned numeric column (t
 intervals are in `outputs/segment_errors_validation.csv`, and every segment under 150 customers is
 flagged rather than read as a pattern. These are descriptive, not tests.
 
-The weakest group is the two-year contract: the churn rule subtracts for tenure and for longer
-contracts, so inside that segment the scores are compressed and there is little for the model to rank,
-which is why its AUC and recall sit at the bottom of the table. That is a property of the design,
-written down in `data_card.md` before the model was fitted, not a finding about customers.
+Two groups are worth reading carefully, for different reasons. The **prepaid** plan is the segment
+the generator deliberately makes harder to rank, by scaling its log-odds and adding noise to them. The
+**two-year contract** group is the lowest-churn group, because the rule subtracts for longer
+contracts, and a low base rate leaves few positives; its AUC and recall sit at the bottom of the
+table for that reason. Both are properties of the design, written down in `data_card.md` before the
+model was fitted, not findings about customers.
 
 ## 13. The churners the rule misses
 

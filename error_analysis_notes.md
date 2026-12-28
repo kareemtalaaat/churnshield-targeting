@@ -34,10 +34,10 @@ into four tenure bands. Each row carries its own recall interval and a small-seg
 
 ## The weak segment, and why it is weak
 
-The two-year contract group is the weak one: 17.8% churn on 366 validation customers, error rate 63.1%, recall 95.4%. The generator caps the log-odds of a
-long-tenure two-year customer, so inside that group there is very little for the model to rank; the
-low churn rate also means few positives to learn from. The design is written down in `data_card.md`
-before the fit, so this is a property of the data, not a surprise found afterwards.
+The segment the generator deliberately weakens is the **prepaid** plan: its log-odds are scaled by
+0.55 and given a normal(0, 0.90) term, so
+its risk varies less and there is less for the model to rank. The two-year contract group is a
+different case - the lowest churn rate in the table (17.8% on 366 validation customers, error rate 63.1%, recall 95.4%) - and a low base rate means few positives to learn from. Both are properties of the design written down in `data_card.md` before the fit, not surprises found afterwards.
 
 The rule never calls a two-year customer at the 0.313 cutoff, and it calls
 almost nobody past 37 months of tenure. That is defensible on the numbers and it is still a policy
